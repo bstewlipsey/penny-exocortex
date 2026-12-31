@@ -2,8 +2,8 @@
 
 // Generates a real Lean 4-verified Exocortex V4 example modeling core rules and
 // superseded amendments of the U.S. Constitution:
-//   - examples/us_constitution_model.json
-//   - examples/US_CONSTITUTION_MODEL.md
+//   - examples/json/us_constitution_model.json
+//   - examples/md/US_CONSTITUTION_MODEL.md
 
 const fs = require('fs');
 const path = require('path');
@@ -12,9 +12,10 @@ const PROJECT_DIR = path.resolve(__dirname, '..');
 const Engine = require(path.join(PROJECT_DIR, 'exocortex_engine.js'));
 const leanRunner = require(path.join(PROJECT_DIR, 'lean_runner.js'));
 
-const OUT_DIR = path.join(PROJECT_DIR, 'examples');
-const JSON_PATH = path.join(OUT_DIR, 'us_constitution_model.json');
-const MD_PATH = path.join(OUT_DIR, 'US_CONSTITUTION_MODEL.md');
+const MD_DIR = path.join(PROJECT_DIR, 'examples', 'md');
+const JSON_DIR = path.join(PROJECT_DIR, 'examples', 'json');
+const JSON_PATH = path.join(JSON_DIR, 'us_constitution_model.json');
+const MD_PATH = path.join(MD_DIR, 'US_CONSTITUTION_MODEL.md');
 
 const ACTIVE_ROOMS = [
   {
@@ -473,7 +474,8 @@ async function main() {
   const roomIds = new Set(constRooms.map(r => r.id));
   const constEdges = (state.edges || []).filter(e => e && roomIds.has(e.source_id) && roomIds.has(e.target_id));
 
-  fs.mkdirSync(OUT_DIR, { recursive: true });
+  fs.mkdirSync(MD_DIR, { recursive: true });
+  fs.mkdirSync(JSON_DIR, { recursive: true });
   const exportObj = {
     version: '4.0',
     exported_at: new Date().toISOString(),
@@ -504,11 +506,11 @@ async function main() {
     '',
     'A public, browsable example of **Penny (Exocortex V3.6)** modeling core constitutional decision rules in **Formal STE → Lean 4** while preserving repealed/amended clauses as **`STALE` rooms linked by `SUPERSEDES` edges (`INV_3`)**—no download required.',
     '',
-    '- **Raw JSON state:** [`us_constitution_model.json`](us_constitution_model.json)',
+    '- **Raw JSON state:** [`us_constitution_model.json`](../json/us_constitution_model.json)',
     `- **Rooms:** **${constRooms.length}** total (**${verifiedCount}** \`VERIFIED_COLLAPSED\` with real Lean 4 proofs, **${staleCount}** \`STALE\` repealed/amended clauses)`,
     `- **Web Edges:** **${constEdges.length}** typed links (\`DERIVED_FROM\`, \`SUPERSEDES\`)`,
     `- **Verified with:** ${rootVer.lean_version || 'Lean 4'} (\`exit_code: 0\`, zero \`sorry\`/\`admit\`)`,
-    '- **Generator script:** [`scripts/build_us_constitution_example.js`](../scripts/build_us_constitution_example.js)',
+    '- **Generator script:** [`scripts/build_us_constitution_example.js`](../../scripts/build_us_constitution_example.js)',
     '',
     '*(Note: This is an educational software-modeling example of core constitutional rules, not legal advice. Simplified boolean abstractions are listed under each clause\'s limitations.)*',
     '',

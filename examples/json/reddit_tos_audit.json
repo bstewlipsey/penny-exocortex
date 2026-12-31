@@ -1,0 +1,320 @@
+{
+  "version": "4.0",
+  "exported_at": "2026-12-31T18:48:21.642Z",
+  "note": "Standalone example of Penny (Exocortex V3.6) auditing Reddit User Agreement (Sec. 5 vs. Sec. 15) for formal contradictions/loopholes, then proving the patched Formal STE clause in real Lean 4. Formal logic analysis only, not legal advice.",
+  "active_project_id": "proj-tos-reddit",
+  "active_room_id": "room-tos-audit-root",
+  "projects": {
+    "proj-tos-reddit": {
+      "id": "proj-tos-reddit",
+      "title": "Reddit User Agreement — Contradiction & Loophole Audit",
+      "root_room_id": "room-tos-audit-root",
+      "description": "Demonstrate Penny acting as a deterministic formal logic auditor on real-world policy text.",
+      "core_goal": "Formalize published Reddit User Agreement (Sec. 5 vs. Sec. 15) in Formal STE to catch Ownership & Deletion vs. Perpetual Sublicense with an exact counterexample and prove the patched clause in real Lean 4.",
+      "created_at": "2026-12-31T18:48:20.717Z",
+      "updated_at": "2026-12-31T18:48:20.717Z"
+    }
+  },
+  "rooms": {
+    "room-tos-audit-root": {
+      "id": "room-tos-audit-root",
+      "project_id": "proj-tos-reddit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Consumer Promise Precedence Rule",
+      "subject": "Root invariant: fine-print clauses cannot silently override an explicit user promise without new explicit consent.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:20.717Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:20.717Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Reddit User Agreement — Contradiction & Loophole Audit\""
+        }
+      ],
+      "parent_room_id": "room-general",
+      "derived_from_id": "room-general",
+      "reason": "Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "explicit_user_promise_exists",
+          "fine_print_override_claimed",
+          "user_gave_new_explicit_consent"
+        ],
+        "do_action": "Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.",
+        "then_outputs": [
+          "override_permitted"
+        ],
+        "limitations": [
+          "Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [
+        "room-tos-reddit-broken",
+        "room-tos-reddit-fixed"
+      ],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 0,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 7da7627254116fc8)\nstructure RoomTosAuditRootInput where\n  explicit_user_promise_exists : Bool\n  fine_print_override_claimed : Bool\n  user_gave_new_explicit_consent : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosAuditRootOutput where\n  override_permitted : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_audit_root_eval (s : RoomTosAuditRootInput) : RoomTosAuditRootOutput :=\n  {\n  override_permitted := if ((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) then false else if ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true)) then true else if (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true)) then true else false\n  }\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_2 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_3 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_inv_never_1 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((room_tos_audit_root_eval s).override_permitted == true)) = false := by\n  grind [room_tos_audit_root_eval]\n",
+        "spec_hash": "7da7627254116fc8",
+        "verified_at": "2026-12-31T18:48:20.720Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT explicit_user_promise_exists : Bool\nINPUT fine_print_override_claimed : Bool\nINPUT user_gave_new_explicit_consent : Bool\nOUTPUT override_permitted : Bool DEFAULT false\nFORBID override_permitted WHEN explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false\nWHEN explicit_user_promise_exists IS false AND fine_print_override_claimed IS true THEN override_permitted MUST BE true\nWHEN explicit_user_promise_exists IS true AND fine_print_override_claimed IS true AND user_gave_new_explicit_consent IS true THEN override_permitted MUST BE true\nNEVER explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false AND override_permitted IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-audit-root",
+        "spec_hash": "7da7627254116fc8",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:48:20.720Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:20.720Z",
+      "yaml_spec": "id: room-tos-audit-root\ntitle: Consumer Promise Precedence Rule\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-tos-reddit\nmodified_at: \"2026-12-31T18:48:20.717Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [explicit_user_promise_exists, fine_print_override_claimed, user_gave_new_explicit_consent]\n  do_action: Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.\n  then_outputs: [override_permitted]\n  limitations: [\"Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100",
+      "last_entered_at": "2026-12-31T18:48:20.717Z"
+    },
+    "room-tos-reddit-broken": {
+      "id": "room-tos-reddit-broken",
+      "project_id": "proj-tos-reddit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Reddit User Agreement — Sec. 5 vs. Sec. 15 (Ownership & Deletion vs. Perpetual Sublicense)",
+      "subject": "Pairs ownership and termination/deletion rights with a perpetual, irrevocable sublicense that survives termination.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:21.642Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:20.720Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Reddit User Agreement — Sec. 5 vs. Sec. 15 (Ownership & Deletion vs. Perpetual Sublicense)\""
+        },
+        {
+          "ts": "2026-12-31T18:48:21.642Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-tos-reddit-fixed (STALE, weight 0): Supersedes conflicting survival rule with Lean 4-verified deletion revocation."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-audit-root",
+      "reason": "Formalizes the collision between post-deletion termination expectations and perpetual survival of Sec. 5.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "user_deleted_account",
+          "content_created_before_delete"
+        ],
+        "do_action": "Determine whether the platform may continue sublicensing a user's content after account deletion.",
+        "then_outputs": [
+          "platform_may_sublicense"
+        ],
+        "limitations": [
+          "Focuses on ongoing commercial/AI sublicensing rather than narrow legal-hold or backup retention."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "FAILED",
+        "error_code": "ERR_STE_CONTRADICTION",
+        "error": "Rule conflict on \"platform_may_sublicense\": assigns both false and true for state {\"user_deleted_account\":true,\"content_created_before_delete\":true}.",
+        "conflicts": [
+          {
+            "output": "platform_may_sublicense",
+            "rule_a": "FORBID platform_may_sublicense WHEN user_deleted_account IS true",
+            "value_a": "false",
+            "rule_b": "WHEN content_created_before_delete IS true THEN platform_may_sublicense MUST BE true",
+            "value_b": "true",
+            "counterexample": {
+              "user_deleted_account": true,
+              "content_created_before_delete": true
+            }
+          }
+        ],
+        "invariant_failures": [],
+        "checked_at": "2026-12-31T18:48:20.720Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT user_deleted_account : Bool\nINPUT content_created_before_delete : Bool\nOUTPUT platform_may_sublicense : Bool DEFAULT false\nFORBID platform_may_sublicense WHEN user_deleted_account IS true\nWHEN content_created_before_delete IS true THEN platform_may_sublicense MUST BE true\nNEVER user_deleted_account IS true AND platform_may_sublicense IS true",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:21.642Z",
+      "yaml_spec": "id: room-tos-reddit-broken\ntitle: \"Reddit User Agreement — Sec. 5 vs. Sec. 15 (Ownership & Deletion vs. Perpetual Sublicense)\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Formalizes the collision between post-deletion termination expectations and perpetual survival of Sec. 5.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-audit-root\nproject_id: proj-tos-reddit\nmodified_at: \"2026-12-31T18:48:21.642Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [user_deleted_account, content_created_before_delete]\n  do_action: \"Determine whether the platform may continue sublicensing a user's content after account deletion.\"\n  then_outputs: [platform_may_sublicense]\n  limitations: [Focuses on ongoing commercial/AI sublicensing rather than narrow legal-hold or backup retention.]\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\nste_spec_lines: 6",
+      "source_url": "https://redditinc.com/policies/user-agreement"
+    },
+    "room-tos-reddit-fixed": {
+      "id": "room-tos-reddit-fixed",
+      "project_id": "proj-tos-reddit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Reddit User Agreement [PATCHED] — Deletion Revokes Future Sublicensing (Sec. 5 + 15 Reconciled)",
+      "subject": "Aligns Sec. 5 and Sec. 15 so account deletion halts future commercial/AI sublicensing while leaving active accounts unchanged.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:21.642Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:20.720Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Reddit User Agreement [PATCHED] — Deletion Revokes Future Sublicensing (Sec. 5 + 15 Reconciled)\""
+        },
+        {
+          "ts": "2026-12-31T18:48:21.642Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-tos-reddit-broken: Supersedes conflicting survival rule with Lean 4-verified deletion revocation."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-reddit-broken",
+      "reason": "Scopes ongoing sublicensing strictly to non-deleted accounts so termination meaningfully ends future commercial reuse.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "user_deleted_account",
+          "content_created_before_delete"
+        ],
+        "do_action": "Determine ongoing sublicensing rights while honoring account deletion.",
+        "then_outputs": [
+          "platform_may_sublicense"
+        ],
+        "limitations": [
+          "Excludes narrow encrypted backup purge windows and statutory legal-hold retention, which should be modeled as separate outputs."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 920,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 808993840b616c1b)\nstructure RoomTosRedditFixedInput where\n  user_deleted_account : Bool\n  content_created_before_delete : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosRedditFixedOutput where\n  platform_may_sublicense : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_reddit_fixed_eval (s : RoomTosRedditFixedInput) : RoomTosRedditFixedOutput :=\n  {\n  platform_may_sublicense := if (s.user_deleted_account == true) then false else if ((s.user_deleted_account == false) && (s.content_created_before_delete == true)) then true else false\n  }\n\ntheorem room_tos_reddit_fixed_disjoint_platform_may_sublicense_1_2 (s : RoomTosRedditFixedInput) :\n    ((s.user_deleted_account == true) && ((s.user_deleted_account == false) && (s.content_created_before_delete == true))) = false := by\n  grind\n\ntheorem room_tos_reddit_fixed_inv_never_1 (s : RoomTosRedditFixedInput) :\n    ((s.user_deleted_account == true) && ((room_tos_reddit_fixed_eval s).platform_may_sublicense == true)) = false := by\n  grind [room_tos_reddit_fixed_eval]\n",
+        "spec_hash": "808993840b616c1b",
+        "verified_at": "2026-12-31T18:48:21.642Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT user_deleted_account : Bool\nINPUT content_created_before_delete : Bool\nOUTPUT platform_may_sublicense : Bool DEFAULT false\nFORBID platform_may_sublicense WHEN user_deleted_account IS true\nWHEN user_deleted_account IS false AND content_created_before_delete IS true THEN platform_may_sublicense MUST BE true\nNEVER user_deleted_account IS true AND platform_may_sublicense IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-reddit-fixed",
+        "spec_hash": "808993840b616c1b",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:48:21.642Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:20.720Z",
+      "yaml_spec": "id: room-tos-reddit-fixed\ntitle: \"Reddit User Agreement [PATCHED] — Deletion Revokes Future Sublicensing (Sec. 5 + 15 Reconciled)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Scopes ongoing sublicensing strictly to non-deleted accounts so termination meaningfully ends future commercial reuse.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-reddit-broken\nproject_id: proj-tos-reddit\nmodified_at: \"2026-12-31T18:48:21.642Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [user_deleted_account, content_created_before_delete]\n  do_action: Determine ongoing sublicensing rights while honoring account deletion.\n  then_outputs: [platform_may_sublicense]\n  limitations: [\"Excludes narrow encrypted backup purge windows and statutory legal-hold retention, which should be modeled as separate outputs.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 6\nformal_accuracy: CERTIFIED_100",
+      "source_url": "https://redditinc.com/policies/user-agreement"
+    }
+  },
+  "edges": [
+    {
+      "id": "edge-mybx2wvk-5oxecw",
+      "source_id": "room-tos-reddit-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Formalizes the collision between post-deletion termination expectations and perpetual survival of Sec. 5.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:48:20.720Z"
+    },
+    {
+      "id": "edge-mybx2wvk-lyqmdk",
+      "source_id": "room-tos-reddit-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "CONTRADICTS",
+      "salience_weight": 0.85,
+      "reason": "Perpetual survival clause overrides account termination and deletion expectations.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:48:20.720Z"
+    },
+    {
+      "id": "edge-mybx2wvk-jasgki",
+      "source_id": "room-tos-reddit-fixed",
+      "target_id": "room-tos-reddit-broken",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Scopes ongoing sublicensing strictly to non-deleted accounts so termination meaningfully ends future commercial reuse.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:48:20.720Z"
+    },
+    {
+      "id": "edge-mybx2xl6-ya5nst",
+      "source_id": "room-tos-reddit-fixed",
+      "target_id": "room-tos-reddit-broken",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "Supersedes conflicting survival rule with Lean 4-verified deletion revocation.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:48:21.642Z"
+    }
+  ],
+  "messages": [],
+  "proposals": [],
+  "trace_log": []
+}

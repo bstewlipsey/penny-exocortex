@@ -2,7 +2,7 @@
 
 This is a sanitized, read-only export of **Penny modeling its own architecture** so you can browse the real Rooms, Web edges, `IF -> DO -> THEN` contracts, Formal STE specs, and Lean 4 proofs directly on GitHub—**no download required**.
 
-- **Raw JSON state:** [`penny_self_model.json`](penny_self_model.json) (valid Exocortex V4 state; personal projects, messages, and credentials excluded)
+- **Raw JSON state:** [`penny_self_model.json`](../json/penny_self_model.json) (valid Exocortex V4 state; personal projects, messages, and credentials excluded)
 - **Rooms:** **26** total (**21** `VERIFIED_COLLAPSED`, **5** `STALE` retired/superseded)
 - **Web Edges:** **31** typed graph links (`SUPPORTS`, `CONTRADICTS`, `SUPERSEDES`, `BRIDGES_TO`, `DERIVED_FROM`)
 - **Core Goal:** Enforce deterministic formal verification, Lean 4 proof conformance, Locked Lean Column integrity, non-monotonic abduction tracking, 6+9 Emotion Focus diagnostics, atomic storage and auth security, and unified Console/Visual/MCP parity across Exocortex Penny.

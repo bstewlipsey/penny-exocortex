@@ -1,0 +1,324 @@
+{
+  "version": "4.0",
+  "exported_at": "2026-12-31T18:48:23.614Z",
+  "note": "Standalone example of Penny (Exocortex V3.6) auditing Google Gemini Apps (ToS & Privacy Hub) (Activity Deletion vs. 3-Year Human Review Retention) for formal contradictions/loopholes, then proving the patched Formal STE clause in real Lean 4. Formal logic analysis only, not legal advice.",
+  "active_project_id": "proj-tos-google-gemini",
+  "active_room_id": "room-tos-audit-root",
+  "projects": {
+    "proj-tos-google-gemini": {
+      "id": "proj-tos-google-gemini",
+      "title": "Google Gemini Apps (ToS & Privacy Hub) — Contradiction & Loophole Audit",
+      "root_room_id": "room-tos-audit-root",
+      "description": "Demonstrate Penny acting as a deterministic formal logic auditor on real-world policy text.",
+      "core_goal": "Formalize published Google Gemini Apps (ToS & Privacy Hub) (Activity Deletion vs. 3-Year Human Review Retention) in Formal STE to catch Account-Disconnection Deletion Loophole with an exact counterexample and prove the patched clause in real Lean 4.",
+      "created_at": "2026-12-31T18:48:22.628Z",
+      "updated_at": "2026-12-31T18:48:22.628Z"
+    }
+  },
+  "rooms": {
+    "room-tos-audit-root": {
+      "id": "room-tos-audit-root",
+      "project_id": "proj-tos-google-gemini",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Consumer Promise Precedence Rule",
+      "subject": "Root invariant: fine-print clauses cannot silently override an explicit user promise without new explicit consent.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:22.628Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:22.628Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Google Gemini Apps (ToS & Privacy Hub) — Contradiction & Loophole Audit\""
+        }
+      ],
+      "parent_room_id": "room-general",
+      "derived_from_id": "room-general",
+      "reason": "Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "explicit_user_promise_exists",
+          "fine_print_override_claimed",
+          "user_gave_new_explicit_consent"
+        ],
+        "do_action": "Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.",
+        "then_outputs": [
+          "override_permitted"
+        ],
+        "limitations": [
+          "Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [
+        "room-tos-gemini-broken",
+        "room-tos-gemini-fixed"
+      ],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 0,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 7da7627254116fc8)\nstructure RoomTosAuditRootInput where\n  explicit_user_promise_exists : Bool\n  fine_print_override_claimed : Bool\n  user_gave_new_explicit_consent : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosAuditRootOutput where\n  override_permitted : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_audit_root_eval (s : RoomTosAuditRootInput) : RoomTosAuditRootOutput :=\n  {\n  override_permitted := if ((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) then false else if ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true)) then true else if (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true)) then true else false\n  }\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_2 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_3 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_inv_never_1 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((room_tos_audit_root_eval s).override_permitted == true)) = false := by\n  grind [room_tos_audit_root_eval]\n",
+        "spec_hash": "7da7627254116fc8",
+        "verified_at": "2026-12-31T18:48:22.630Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT explicit_user_promise_exists : Bool\nINPUT fine_print_override_claimed : Bool\nINPUT user_gave_new_explicit_consent : Bool\nOUTPUT override_permitted : Bool DEFAULT false\nFORBID override_permitted WHEN explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false\nWHEN explicit_user_promise_exists IS false AND fine_print_override_claimed IS true THEN override_permitted MUST BE true\nWHEN explicit_user_promise_exists IS true AND fine_print_override_claimed IS true AND user_gave_new_explicit_consent IS true THEN override_permitted MUST BE true\nNEVER explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false AND override_permitted IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-audit-root",
+        "spec_hash": "7da7627254116fc8",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:48:22.630Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:22.630Z",
+      "yaml_spec": "id: room-tos-audit-root\ntitle: Consumer Promise Precedence Rule\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-tos-google-gemini\nmodified_at: \"2026-12-31T18:48:22.628Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [explicit_user_promise_exists, fine_print_override_claimed, user_gave_new_explicit_consent]\n  do_action: Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.\n  then_outputs: [override_permitted]\n  limitations: [\"Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100",
+      "last_entered_at": "2026-12-31T18:48:22.628Z"
+    },
+    "room-tos-gemini-broken": {
+      "id": "room-tos-gemini-broken",
+      "project_id": "proj-tos-google-gemini",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Google Gemini ToS — Activity Deletion vs. 3-Year Human Review Loophole",
+      "subject": "Deleting Gemini Apps Activity fails to remove chats already pulled for human review because they are disconnected from the user account and kept up to 3 years.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:23.614Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:22.630Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Google Gemini ToS — Activity Deletion vs. 3-Year Human Review Loophole\""
+        },
+        {
+          "ts": "2026-12-31T18:48:23.614Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-tos-gemini-fixed (STALE, weight 0): Supersedes deletion-loophole draft with Lean 4-verified deletion propagation."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-audit-root",
+      "reason": "Formalizes the account-disconnection loophole between Gemini chat deletion and 3-year human review retention.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "user_deleted_chat",
+          "selected_for_human_review",
+          "disconnected_from_account"
+        ],
+        "do_action": "Determine whether a Gemini conversation is retained for up to 3 years after user deletion.",
+        "then_outputs": [
+          "retained_for_3_years"
+        ],
+        "limitations": [
+          "Focuses on 3-year human-review retention vs. user deletion; does not model the separate 72-hour temporary operational window when Gemini Apps Activity is off."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "FAILED",
+        "error_code": "ERR_STE_INVARIANT_VIOLATION",
+        "error": "Invariant \"inv_never_1\" violated (NEVER user_deleted_chat IS true AND retained_for_3_years IS true) for state {\"user_deleted_chat\":true,\"selected_for_human_review\":true,\"disconnected_from_account\":true}.",
+        "conflicts": [],
+        "invariant_failures": [
+          {
+            "invariant": "inv_never_1",
+            "kind": "NEVER",
+            "rule": "NEVER user_deleted_chat IS true AND retained_for_3_years IS true",
+            "counterexample": {
+              "user_deleted_chat": true,
+              "selected_for_human_review": true,
+              "disconnected_from_account": true
+            },
+            "output_at_counterexample": {
+              "retained_for_3_years": true
+            }
+          }
+        ],
+        "checked_at": "2026-12-31T18:48:22.630Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT user_deleted_chat : Bool\nINPUT selected_for_human_review : Bool\nINPUT disconnected_from_account : Bool\nOUTPUT retained_for_3_years : Bool DEFAULT false\nWHEN selected_for_human_review IS true AND disconnected_from_account IS true THEN retained_for_3_years MUST BE true\nNEVER user_deleted_chat IS true AND retained_for_3_years IS true",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:23.614Z",
+      "yaml_spec": "id: room-tos-gemini-broken\ntitle: \"Google Gemini ToS — Activity Deletion vs. 3-Year Human Review Loophole\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Formalizes the account-disconnection loophole between Gemini chat deletion and 3-year human review retention.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-audit-root\nproject_id: proj-tos-google-gemini\nmodified_at: \"2026-12-31T18:48:23.614Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [user_deleted_chat, selected_for_human_review, disconnected_from_account]\n  do_action: Determine whether a Gemini conversation is retained for up to 3 years after user deletion.\n  then_outputs: [retained_for_3_years]\n  limitations: [\"Focuses on 3-year human-review retention vs. user deletion; does not model the separate 72-hour temporary operational window when Gemini Apps Activity is off.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\nste_spec_lines: 6",
+      "source_url": "https://support.google.com/gemini/answer/13594961"
+    },
+    "room-tos-gemini-fixed": {
+      "id": "room-tos-gemini-fixed",
+      "project_id": "proj-tos-google-gemini",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Google Gemini ToS [PATCHED] — Deletion Propagates Past Disassociation (3-Year Review Reconciled)",
+      "subject": "Reconciles Gemini chat deletion with human review by blocking 3-year retention whenever the user deletes the chat.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:23.614Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:22.630Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Google Gemini ToS [PATCHED] — Deletion Propagates Past Disassociation (3-Year Review Reconciled)\""
+        },
+        {
+          "ts": "2026-12-31T18:48:23.614Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-tos-gemini-broken: Supersedes deletion-loophole draft with Lean 4-verified deletion propagation."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-gemini-broken",
+      "reason": "Closes the disconnection loophole so user deletion overrides 3-year human-review retention.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "user_deleted_chat",
+          "selected_for_human_review",
+          "disconnected_from_account"
+        ],
+        "do_action": "Determine 3-year human-review retention while strictly honoring user chat deletion.",
+        "then_outputs": [
+          "retained_for_3_years"
+        ],
+        "limitations": [
+          "Assumes an opaque tombstone token or pre-disassociation hold window exists to propagate deletion without re-identifying the user."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 982,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 3a47fc01d1153017)\nstructure RoomTosGeminiFixedInput where\n  user_deleted_chat : Bool\n  selected_for_human_review : Bool\n  disconnected_from_account : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosGeminiFixedOutput where\n  retained_for_3_years : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_gemini_fixed_eval (s : RoomTosGeminiFixedInput) : RoomTosGeminiFixedOutput :=\n  {\n  retained_for_3_years := if (s.user_deleted_chat == true) then false else if (((s.user_deleted_chat == false) && (s.selected_for_human_review == true)) && (s.disconnected_from_account == true)) then true else false\n  }\n\ntheorem room_tos_gemini_fixed_disjoint_retained_for_3_years_1_2 (s : RoomTosGeminiFixedInput) :\n    ((s.user_deleted_chat == true) && (((s.user_deleted_chat == false) && (s.selected_for_human_review == true)) && (s.disconnected_from_account == true))) = false := by\n  grind\n\ntheorem room_tos_gemini_fixed_inv_never_1 (s : RoomTosGeminiFixedInput) :\n    ((s.user_deleted_chat == true) && ((room_tos_gemini_fixed_eval s).retained_for_3_years == true)) = false := by\n  grind [room_tos_gemini_fixed_eval]\n",
+        "spec_hash": "3a47fc01d1153017",
+        "verified_at": "2026-12-31T18:48:23.614Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT user_deleted_chat : Bool\nINPUT selected_for_human_review : Bool\nINPUT disconnected_from_account : Bool\nOUTPUT retained_for_3_years : Bool DEFAULT false\nFORBID retained_for_3_years WHEN user_deleted_chat IS true\nWHEN user_deleted_chat IS false AND selected_for_human_review IS true AND disconnected_from_account IS true THEN retained_for_3_years MUST BE true\nNEVER user_deleted_chat IS true AND retained_for_3_years IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-gemini-fixed",
+        "spec_hash": "3a47fc01d1153017",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:48:23.614Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:22.630Z",
+      "yaml_spec": "id: room-tos-gemini-fixed\ntitle: \"Google Gemini ToS [PATCHED] — Deletion Propagates Past Disassociation (3-Year Review Reconciled)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Closes the disconnection loophole so user deletion overrides 3-year human-review retention.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-gemini-broken\nproject_id: proj-tos-google-gemini\nmodified_at: \"2026-12-31T18:48:23.614Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [user_deleted_chat, selected_for_human_review, disconnected_from_account]\n  do_action: Determine 3-year human-review retention while strictly honoring user chat deletion.\n  then_outputs: [retained_for_3_years]\n  limitations: [Assumes an opaque tombstone token or pre-disassociation hold window exists to propagate deletion without re-identifying the user.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 7\nformal_accuracy: CERTIFIED_100",
+      "source_url": "https://support.google.com/gemini/answer/13594961"
+    }
+  },
+  "edges": [
+    {
+      "id": "edge-mybx2ycm-mjzlbd",
+      "source_id": "room-tos-gemini-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Formalizes the account-disconnection loophole between Gemini chat deletion and 3-year human review retention.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:48:22.630Z"
+    },
+    {
+      "id": "edge-mybx2ycm-3bms7p",
+      "source_id": "room-tos-gemini-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "CONTRADICTS",
+      "salience_weight": 0.85,
+      "reason": "Disassociating human-reviewed chats silently bypasses user chat deletion requests for up to 3 years.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:48:22.630Z"
+    },
+    {
+      "id": "edge-mybx2ycn-h325ym",
+      "source_id": "room-tos-gemini-fixed",
+      "target_id": "room-tos-gemini-broken",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Closes the disconnection loophole so user deletion overrides 3-year human-review retention.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:48:22.630Z"
+    },
+    {
+      "id": "edge-mybx2z3y-rdqa7z",
+      "source_id": "room-tos-gemini-fixed",
+      "target_id": "room-tos-gemini-broken",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "Supersedes deletion-loophole draft with Lean 4-verified deletion propagation.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:48:23.614Z"
+    }
+  ],
+  "messages": [],
+  "proposals": [],
+  "trace_log": []
+}

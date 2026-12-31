@@ -1,0 +1,324 @@
+{
+  "version": "4.0",
+  "exported_at": "2026-12-31T18:48:22.625Z",
+  "note": "Standalone example of Penny (Exocortex V3.6) auditing Zoom Terms of Service (Sec. 10 vs. Sec. 10.2) for formal contradictions/loopholes, then proving the patched Formal STE clause in real Lean 4. Formal logic analysis only, not legal advice.",
+  "active_project_id": "proj-tos-zoom",
+  "active_room_id": "room-tos-audit-root",
+  "projects": {
+    "proj-tos-zoom": {
+      "id": "proj-tos-zoom",
+      "title": "Zoom Terms of Service — Contradiction & Loophole Audit",
+      "root_room_id": "room-tos-audit-root",
+      "description": "Demonstrate Penny acting as a deterministic formal logic auditor on real-world policy text.",
+      "core_goal": "Formalize published Zoom Terms of Service (Sec. 10 vs. Sec. 10.2) in Formal STE to catch \"Service-Generated Data\" ML Loophole with an exact counterexample and prove the patched clause in real Lean 4.",
+      "created_at": "2026-12-31T18:48:21.645Z",
+      "updated_at": "2026-12-31T18:48:21.645Z"
+    }
+  },
+  "rooms": {
+    "room-tos-audit-root": {
+      "id": "room-tos-audit-root",
+      "project_id": "proj-tos-zoom",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Consumer Promise Precedence Rule",
+      "subject": "Root invariant: fine-print clauses cannot silently override an explicit user promise without new explicit consent.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:21.645Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:21.645Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Zoom Terms of Service — Contradiction & Loophole Audit\""
+        }
+      ],
+      "parent_room_id": "room-general",
+      "derived_from_id": "room-general",
+      "reason": "Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "explicit_user_promise_exists",
+          "fine_print_override_claimed",
+          "user_gave_new_explicit_consent"
+        ],
+        "do_action": "Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.",
+        "then_outputs": [
+          "override_permitted"
+        ],
+        "limitations": [
+          "Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [
+        "room-tos-zoom-broken",
+        "room-tos-zoom-fixed"
+      ],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 0,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 7da7627254116fc8)\nstructure RoomTosAuditRootInput where\n  explicit_user_promise_exists : Bool\n  fine_print_override_claimed : Bool\n  user_gave_new_explicit_consent : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosAuditRootOutput where\n  override_permitted : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_audit_root_eval (s : RoomTosAuditRootInput) : RoomTosAuditRootOutput :=\n  {\n  override_permitted := if ((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) then false else if ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true)) then true else if (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true)) then true else false\n  }\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_2 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_3 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_inv_never_1 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((room_tos_audit_root_eval s).override_permitted == true)) = false := by\n  grind [room_tos_audit_root_eval]\n",
+        "spec_hash": "7da7627254116fc8",
+        "verified_at": "2026-12-31T18:48:21.647Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT explicit_user_promise_exists : Bool\nINPUT fine_print_override_claimed : Bool\nINPUT user_gave_new_explicit_consent : Bool\nOUTPUT override_permitted : Bool DEFAULT false\nFORBID override_permitted WHEN explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false\nWHEN explicit_user_promise_exists IS false AND fine_print_override_claimed IS true THEN override_permitted MUST BE true\nWHEN explicit_user_promise_exists IS true AND fine_print_override_claimed IS true AND user_gave_new_explicit_consent IS true THEN override_permitted MUST BE true\nNEVER explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false AND override_permitted IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-audit-root",
+        "spec_hash": "7da7627254116fc8",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:48:21.647Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:21.648Z",
+      "yaml_spec": "id: room-tos-audit-root\ntitle: Consumer Promise Precedence Rule\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-tos-zoom\nmodified_at: \"2026-12-31T18:48:21.645Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [explicit_user_promise_exists, fine_print_override_claimed, user_gave_new_explicit_consent]\n  do_action: Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.\n  then_outputs: [override_permitted]\n  limitations: [\"Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100",
+      "last_entered_at": "2026-12-31T18:48:21.645Z"
+    },
+    "room-tos-zoom-broken": {
+      "id": "room-tos-zoom-broken",
+      "project_id": "proj-tos-zoom",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Zoom Terms of Service — Sec. 10 vs. Sec. 10.2 (\"Service-Generated Data\" ML Loophole)",
+      "subject": "Promise against consent-free AI training on Customer Content fails when call interaction data is labeled Service-Generated Data.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:22.625Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:21.647Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Zoom Terms of Service — Sec. 10 vs. Sec. 10.2 (\"Service-Generated Data\" ML Loophole)\""
+        },
+        {
+          "ts": "2026-12-31T18:48:22.625Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-tos-zoom-fixed (STALE, weight 0): Supersedes loophole draft with Lean 4-verified consent boundary."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-audit-root",
+      "reason": "Demonstrates an invariant-violation loophole where rules do not syntactically collide yet silently break a safety promise.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "contains_call_interaction_data",
+          "classified_service_generated",
+          "user_ai_consent"
+        ],
+        "do_action": "Determine whether call-related data may be used for ML/AI model training.",
+        "then_outputs": [
+          "ml_training_allowed"
+        ],
+        "limitations": [
+          "Models classification boundary between communications-like content/interaction metadata and non-content infrastructure diagnostics."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "FAILED",
+        "error_code": "ERR_STE_INVARIANT_VIOLATION",
+        "error": "Invariant \"inv_never_1\" violated (NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true) for state {\"contains_call_interaction_data\":true,\"classified_service_generated\":true,\"user_ai_consent\":false}.",
+        "conflicts": [],
+        "invariant_failures": [
+          {
+            "invariant": "inv_never_1",
+            "kind": "NEVER",
+            "rule": "NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true",
+            "counterexample": {
+              "contains_call_interaction_data": true,
+              "classified_service_generated": true,
+              "user_ai_consent": false
+            },
+            "output_at_counterexample": {
+              "ml_training_allowed": true
+            }
+          }
+        ],
+        "checked_at": "2026-12-31T18:48:21.648Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT contains_call_interaction_data : Bool\nINPUT classified_service_generated : Bool\nINPUT user_ai_consent : Bool\nOUTPUT ml_training_allowed : Bool DEFAULT false\nWHEN classified_service_generated IS true THEN ml_training_allowed MUST BE true\nNEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:22.625Z",
+      "yaml_spec": "id: room-tos-zoom-broken\ntitle: \"Zoom Terms of Service — Sec. 10 vs. Sec. 10.2 (\\\"Service-Generated Data\\\" ML Loophole)\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Demonstrates an invariant-violation loophole where rules do not syntactically collide yet silently break a safety promise.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-audit-root\nproject_id: proj-tos-zoom\nmodified_at: \"2026-12-31T18:48:22.625Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [contains_call_interaction_data, classified_service_generated, user_ai_consent]\n  do_action: Determine whether call-related data may be used for ML/AI model training.\n  then_outputs: [ml_training_allowed]\n  limitations: [Models classification boundary between communications-like content/interaction metadata and non-content infrastructure diagnostics.]\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\nste_spec_lines: 6",
+      "source_url": "https://www.zoom.com/en/trust/terms/"
+    },
+    "room-tos-zoom-fixed": {
+      "id": "room-tos-zoom-fixed",
+      "project_id": "proj-tos-zoom",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Zoom ToS [PATCHED] — Close \"Service-Generated Data\" ML Loophole (Sec. 10 + 10.2 Reconciled)",
+      "subject": "Restricts consent-free ML training strictly to non-content infrastructure diagnostics, protecting all call interaction data.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:48:22.625Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:48:21.648Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Zoom ToS [PATCHED] — Close \"Service-Generated Data\" ML Loophole (Sec. 10 + 10.2 Reconciled)\""
+        },
+        {
+          "ts": "2026-12-31T18:48:22.625Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-tos-zoom-broken: Supersedes loophole draft with Lean 4-verified consent boundary."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-zoom-broken",
+      "reason": "Closes the classification loophole by blocking any call-derived interaction data from ML training without explicit opt-in consent.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "contains_call_interaction_data",
+          "classified_service_generated",
+          "user_ai_consent"
+        ],
+        "do_action": "Determine ML training eligibility while blocking unconsented call-derived interaction data.",
+        "then_outputs": [
+          "ml_training_allowed"
+        ],
+        "limitations": [
+          "Assumes accurate upstream tagging of whether telemetry records contain call-interaction data."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 975,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 74994733c31fe3f2)\nstructure RoomTosZoomFixedInput where\n  contains_call_interaction_data : Bool\n  classified_service_generated : Bool\n  user_ai_consent : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosZoomFixedOutput where\n  ml_training_allowed : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_zoom_fixed_eval (s : RoomTosZoomFixedInput) : RoomTosZoomFixedOutput :=\n  {\n  ml_training_allowed := if ((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) then false else if ((s.classified_service_generated == true) && (s.contains_call_interaction_data == false)) then true else if ((s.contains_call_interaction_data == true) && (s.user_ai_consent == true)) then true else false\n  }\n\ntheorem room_tos_zoom_fixed_disjoint_ml_training_allowed_1_2 (s : RoomTosZoomFixedInput) :\n    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((s.classified_service_generated == true) && (s.contains_call_interaction_data == false))) = false := by\n  grind\n\ntheorem room_tos_zoom_fixed_disjoint_ml_training_allowed_1_3 (s : RoomTosZoomFixedInput) :\n    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((s.contains_call_interaction_data == true) && (s.user_ai_consent == true))) = false := by\n  grind\n\ntheorem room_tos_zoom_fixed_inv_never_1 (s : RoomTosZoomFixedInput) :\n    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((room_tos_zoom_fixed_eval s).ml_training_allowed == true)) = false := by\n  grind [room_tos_zoom_fixed_eval]\n",
+        "spec_hash": "74994733c31fe3f2",
+        "verified_at": "2026-12-31T18:48:22.625Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT contains_call_interaction_data : Bool\nINPUT classified_service_generated : Bool\nINPUT user_ai_consent : Bool\nOUTPUT ml_training_allowed : Bool DEFAULT false\nFORBID ml_training_allowed WHEN contains_call_interaction_data IS true AND user_ai_consent IS false\nWHEN classified_service_generated IS true AND contains_call_interaction_data IS false THEN ml_training_allowed MUST BE true\nWHEN contains_call_interaction_data IS true AND user_ai_consent IS true THEN ml_training_allowed MUST BE true\nNEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-zoom-fixed",
+        "spec_hash": "74994733c31fe3f2",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:48:22.625Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:48:21.648Z",
+      "yaml_spec": "id: room-tos-zoom-fixed\ntitle: \"Zoom ToS [PATCHED] — Close \\\"Service-Generated Data\\\" ML Loophole (Sec. 10 + 10.2 Reconciled)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Closes the classification loophole by blocking any call-derived interaction data from ML training without explicit opt-in consent.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-zoom-broken\nproject_id: proj-tos-zoom\nmodified_at: \"2026-12-31T18:48:22.625Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [contains_call_interaction_data, classified_service_generated, user_ai_consent]\n  do_action: Determine ML training eligibility while blocking unconsented call-derived interaction data.\n  then_outputs: [ml_training_allowed]\n  limitations: [Assumes accurate upstream tagging of whether telemetry records contain call-interaction data.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100",
+      "source_url": "https://www.zoom.com/en/trust/terms/"
+    }
+  },
+  "edges": [
+    {
+      "id": "edge-mybx2xlb-pj0f97",
+      "source_id": "room-tos-zoom-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Demonstrates an invariant-violation loophole where rules do not syntactically collide yet silently break a safety promise.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:48:21.647Z"
+    },
+    {
+      "id": "edge-mybx2xlc-a3h9e3",
+      "source_id": "room-tos-zoom-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "CONTRADICTS",
+      "salience_weight": 0.85,
+      "reason": "Unrestricted Service-Generated Data ML rule silently bypasses the user AI consent invariant.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:48:21.648Z"
+    },
+    {
+      "id": "edge-mybx2xlc-4i8mff",
+      "source_id": "room-tos-zoom-fixed",
+      "target_id": "room-tos-zoom-broken",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Closes the classification loophole by blocking any call-derived interaction data from ML training without explicit opt-in consent.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:48:21.648Z"
+    },
+    {
+      "id": "edge-mybx2ych-hrp69m",
+      "source_id": "room-tos-zoom-fixed",
+      "target_id": "room-tos-zoom-broken",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "Supersedes loophole draft with Lean 4-verified consent boundary.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:48:22.625Z"
+    }
+  ],
+  "messages": [],
+  "proposals": [],
+  "trace_log": []
+}

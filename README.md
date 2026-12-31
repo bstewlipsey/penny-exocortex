@@ -10,11 +10,15 @@ Instead of dumping bloated chat transcripts into a context window and hoping the
 
 ## Browse Live Examples (No Download Needed)
 
-Want to see real verified Exocortex graphs directly in your browser?
+Examples are split cleanly into **`examples/md/`** (GitHub-browsable Markdown reports) and **`examples/json/`** (raw Exocortex V4 JSON graphs):
 
-1. **[`examples/PENNY_SELF_MODEL.md`](examples/PENNY_SELF_MODEL.md)** ([JSON](examples/penny_self_model.json)) — Penny modeling its own codebase (**26 Rooms**: 21 `VERIFIED_COLLAPSED` with Formal STE specs + Lean 4 proofs, 5 `STALE` retired/superseded rooms, **31 typed Web edges**).
-2. **[`examples/US_CONSTITUTION_MODEL.md`](examples/US_CONSTITUTION_MODEL.md)** ([JSON](examples/us_constitution_model.json)) — Core U.S. Constitutional rules & amendments (**18 Rooms**: 12 `VERIFIED_COLLAPSED` Lean 4 proofs + 6 `STALE` repealed/amended clauses showing `SUPERSEDES` revision history in action).
-3. **[`examples/TOS_CONTRADICTIONS_AUDIT.md`](examples/TOS_CONTRADICTIONS_AUDIT.md)** ([JSON](examples/tos_contradictions_audit.json)) — Real-world Terms of Service bug hunt (**GitHub ToS**, **Reddit User Agreement**, **Zoom ToS**, **Google Gemini ToS**): shows Penny rejecting live clause contradictions & loopholes with exact counterexamples (`ERR_STE_CONTRADICTION` / `ERR_STE_INVARIANT_VIOLATION`), then proving the patched clauses in real Lean 4.
+1. **[`examples/md/PENNY_SELF_MODEL.md`](examples/md/PENNY_SELF_MODEL.md)** ([JSON](examples/json/penny_self_model.json)) — Penny modeling its own codebase (**26 Rooms**: 21 `VERIFIED_COLLAPSED` with Formal STE specs + Lean 4 proofs, 5 `STALE` retired/superseded rooms, **31 typed Web edges**).
+2. **[`examples/md/US_CONSTITUTION_MODEL.md`](examples/md/US_CONSTITUTION_MODEL.md)** ([JSON](examples/json/us_constitution_model.json)) — Core U.S. Constitutional rules & amendments (**18 Rooms**: 12 `VERIFIED_COLLAPSED` Lean 4 proofs + 6 `STALE` repealed/amended clauses showing `SUPERSEDES` revision history in action).
+3. **Terms of Service Audits** (live contradictions/loopholes caught with exact counterexamples via `ERR_STE_CONTRADICTION` / `ERR_STE_INVARIANT_VIOLATION`, plus Lean 4-verified patches):
+   - **GitHub ToS:** [`examples/md/GITHUB_TOS_AUDIT.md`](examples/md/GITHUB_TOS_AUDIT.md) ([JSON](examples/json/github_tos_audit.json))
+   - **Reddit User Agreement:** [`examples/md/REDDIT_TOS_AUDIT.md`](examples/md/REDDIT_TOS_AUDIT.md) ([JSON](examples/json/reddit_tos_audit.json))
+   - **Zoom ToS:** [`examples/md/ZOOM_TOS_AUDIT.md`](examples/md/ZOOM_TOS_AUDIT.md) ([JSON](examples/json/zoom_tos_audit.json))
+   - **Google Gemini ToS:** [`examples/md/GOOGLE_GEMINI_TOS_AUDIT.md`](examples/md/GOOGLE_GEMINI_TOS_AUDIT.md) ([JSON](examples/json/google_gemini_tos_audit.json))
 
 ---
 

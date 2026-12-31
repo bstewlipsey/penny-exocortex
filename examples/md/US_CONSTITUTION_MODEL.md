@@ -2,11 +2,11 @@
 
 A public, browsable example of **Penny (Exocortex V3.6)** modeling core constitutional decision rules in **Formal STE → Lean 4** while preserving repealed/amended clauses as **`STALE` rooms linked by `SUPERSEDES` edges (`INV_3`)**—no download required.
 
-- **Raw JSON state:** [`us_constitution_model.json`](us_constitution_model.json)
+- **Raw JSON state:** [`us_constitution_model.json`](../json/us_constitution_model.json)
 - **Rooms:** **18** total (**12** `VERIFIED_COLLAPSED` with real Lean 4 proofs, **6** `STALE` repealed/amended clauses)
 - **Web Edges:** **23** typed links (`DERIVED_FROM`, `SUPERSEDES`)
 - **Verified with:** Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release) (`exit_code: 0`, zero `sorry`/`admit`)
-- **Generator script:** [`scripts/build_us_constitution_example.js`](../scripts/build_us_constitution_example.js)
+- **Generator script:** [`scripts/build_us_constitution_example.js`](../../scripts/build_us_constitution_example.js)
 
 *(Note: This is an educational software-modeling example of core constitutional rules, not legal advice. Simplified boolean abstractions are listed under each clause's limitations.)*
 

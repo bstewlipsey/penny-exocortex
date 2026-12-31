@@ -1,10 +1,13 @@
 'use strict';
 
-// Generates a real Exocortex V4 example showing Penny catching live Terms of
-// Service contradictions and loopholes (exact engine counterexamples) and
-// verifying the patched clauses with real Lean 4:
-//   - examples/tos_contradictions_audit.json
-//   - examples/TOS_CONTRADICTIONS_AUDIT.md
+// Generates standalone Exocortex V4 Terms of Service audit examples (one .md
+// report in examples/md/ and one raw JSON state in examples/json/ per service),
+// showing Penny catching real contradictions and loopholes with exact engine
+// counterexamples and proving the patched clauses in real Lean 4:
+//   - examples/md/GITHUB_TOS_AUDIT.md        + examples/json/github_tos_audit.json
+//   - examples/md/REDDIT_TOS_AUDIT.md        + examples/json/reddit_tos_audit.json
+//   - examples/md/ZOOM_TOS_AUDIT.md          + examples/json/zoom_tos_audit.json
+//   - examples/md/GOOGLE_GEMINI_TOS_AUDIT.md + examples/json/google_gemini_tos_audit.json
 
 const fs = require('fs');
 const path = require('path');
@@ -13,13 +16,40 @@ const PROJECT_DIR = path.resolve(__dirname, '..');
 const Engine = require(path.join(PROJECT_DIR, 'exocortex_engine.js'));
 const leanRunner = require(path.join(PROJECT_DIR, 'lean_runner.js'));
 
-const OUT_DIR = path.join(PROJECT_DIR, 'examples');
-const JSON_PATH = path.join(OUT_DIR, 'tos_contradictions_audit.json');
-const MD_PATH = path.join(OUT_DIR, 'TOS_CONTRADICTIONS_AUDIT.md');
+const MD_DIR = path.join(PROJECT_DIR, 'examples', 'md');
+const JSON_DIR = path.join(PROJECT_DIR, 'examples', 'json');
+
+const ROOT_ID = 'room-tos-audit-root';
+const ROOT_DEF = {
+  title: 'Consumer Promise Precedence Rule',
+  subject: 'Root invariant: fine-print clauses cannot silently override an explicit user promise without new explicit consent.',
+  reason: 'Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.',
+  logic_contract: {
+    if_inputs: ['explicit_user_promise_exists', 'fine_print_override_claimed', 'user_gave_new_explicit_consent'],
+    do_action: 'Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.',
+    then_outputs: ['override_permitted'],
+    limitations: ['Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model.'],
+    unbound_ifs: [],
+    allowed_side_effects: []
+  },
+  ste_spec: [
+    'INPUT explicit_user_promise_exists : Bool',
+    'INPUT fine_print_override_claimed : Bool',
+    'INPUT user_gave_new_explicit_consent : Bool',
+    'OUTPUT override_permitted : Bool DEFAULT false',
+    'FORBID override_permitted WHEN explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false',
+    'WHEN explicit_user_promise_exists IS false AND fine_print_override_claimed IS true THEN override_permitted MUST BE true',
+    'WHEN explicit_user_promise_exists IS true AND fine_print_override_claimed IS true AND user_gave_new_explicit_consent IS true THEN override_permitted MUST BE true',
+    'NEVER explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false AND override_permitted IS true'
+  ].join('\n')
+};
 
 const TOS_CASES = [
   {
     key: 'github',
+    project_id: 'proj-tos-github',
+    json_file: 'github_tos_audit.json',
+    md_file: 'GITHUB_TOS_AUDIT.md',
     platform: 'GitHub Terms of Service',
     sections: 'Sec. D.4 vs. Sec. J.3',
     conflict_title: 'AI Training Opt-Out Conflict',
@@ -80,6 +110,9 @@ const TOS_CASES = [
   },
   {
     key: 'reddit',
+    project_id: 'proj-tos-reddit',
+    json_file: 'reddit_tos_audit.json',
+    md_file: 'REDDIT_TOS_AUDIT.md',
     platform: 'Reddit User Agreement',
     sections: 'Sec. 5 vs. Sec. 15',
     conflict_title: 'Ownership & Deletion vs. Perpetual Sublicense',
@@ -140,6 +173,9 @@ const TOS_CASES = [
   },
   {
     key: 'zoom',
+    project_id: 'proj-tos-zoom',
+    json_file: 'zoom_tos_audit.json',
+    md_file: 'ZOOM_TOS_AUDIT.md',
     platform: 'Zoom Terms of Service',
     sections: 'Sec. 10 vs. Sec. 10.2',
     conflict_title: '"Service-Generated Data" ML Loophole',
@@ -202,6 +238,9 @@ const TOS_CASES = [
   },
   {
     key: 'google_gemini',
+    project_id: 'proj-tos-google-gemini',
+    json_file: 'google_gemini_tos_audit.json',
+    md_file: 'GOOGLE_GEMINI_TOS_AUDIT.md',
     platform: 'Google Gemini Apps (ToS & Privacy Hub)',
     sections: 'Activity Deletion vs. 3-Year Human Review Retention',
     conflict_title: 'Account-Disconnection Deletion Loophole',
@@ -308,255 +347,218 @@ function primaryCounterexample(compiled) {
   return {};
 }
 
-async function main() {
+async function buildSingleTosAudit(item) {
   const state = Engine.createInitialConsoleState();
   const proj = Engine.create_project(state, {
-    id: 'proj-tos-contradiction-audit',
-    title: 'Terms of Service — Live Contradiction & Loophole Audit',
-    core_goal: 'Formalize published Terms of Service clauses from GitHub, Reddit, Zoom, and Google Gemini in Formal STE to catch real contradictions/loopholes with exact counterexamples and prove patched clauses in Lean 4.',
+    id: item.project_id,
+    title: `${item.platform} — Contradiction & Loophole Audit`,
+    core_goal: `Formalize published ${item.platform} (${item.sections}) in Formal STE to catch ${item.conflict_title} with an exact counterexample and prove the patched clause in real Lean 4.`,
     reason: 'Demonstrate Penny acting as a deterministic formal logic auditor on real-world policy text.'
   });
-  if (!proj.ok) throw new Error(`create_project failed: ${proj.error}`);
+  if (!proj.ok) throw new Error(`create_project failed for ${item.project_id}: ${proj.error}`);
 
-  const rootId = 'room-tos-audit-root';
   const origRootId = proj.active_room_id;
-  if (origRootId !== rootId) {
-    state.rooms[rootId] = state.rooms[origRootId];
-    state.rooms[rootId].id = rootId;
+  if (origRootId !== ROOT_ID) {
+    state.rooms[ROOT_ID] = state.rooms[origRootId];
+    state.rooms[ROOT_ID].id = ROOT_ID;
     delete state.rooms[origRootId];
-    state.active_room_id = rootId;
-    if (state.projects['proj-tos-contradiction-audit']) {
-      state.projects['proj-tos-contradiction-audit'].root_room_id = rootId;
+    state.active_room_id = ROOT_ID;
+    if (state.projects[item.project_id]) {
+      state.projects[item.project_id].root_room_id = ROOT_ID;
     }
   }
 
-  const rootRoom = state.rooms[rootId];
-  rootRoom.title = 'Consumer Promise Precedence Rule';
-  rootRoom.subject = 'Root invariant: fine-print clauses cannot silently override an explicit user promise without new explicit consent.';
-  rootRoom.reason = 'Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.';
+  const rootRoom = state.rooms[ROOT_ID];
+  rootRoom.title = ROOT_DEF.title;
+  rootRoom.subject = ROOT_DEF.subject;
+  rootRoom.reason = ROOT_DEF.reason;
   rootRoom.visibility = 'PUBLIC_SHARED';
-  rootRoom.logic_contract = {
-    if_inputs: ['explicit_user_promise_exists', 'fine_print_override_claimed', 'user_gave_new_explicit_consent'],
-    do_action: 'Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.',
-    then_outputs: ['override_permitted'],
-    limitations: ['Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model.'],
-    unbound_ifs: [],
-    allowed_side_effects: []
-  };
-  rootRoom.ste_spec = [
-    'INPUT explicit_user_promise_exists : Bool',
-    'INPUT fine_print_override_claimed : Bool',
-    'INPUT user_gave_new_explicit_consent : Bool',
-    'OUTPUT override_permitted : Bool DEFAULT false',
-    'FORBID override_permitted WHEN explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false',
-    'WHEN explicit_user_promise_exists IS false AND fine_print_override_claimed IS true THEN override_permitted MUST BE true',
-    'WHEN explicit_user_promise_exists IS true AND fine_print_override_claimed IS true AND user_gave_new_explicit_consent IS true THEN override_permitted MUST BE true',
-    'NEVER explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false AND override_permitted IS true'
-  ].join('\n');
-
-  console.log(`Verifying root room ${rootId} with real Lean 4...`);
+  rootRoom.logic_contract = ROOT_DEF.logic_contract;
+  rootRoom.ste_spec = ROOT_DEF.ste_spec;
   const rootRes = await verifySteRoom(rootRoom);
-  console.log(`  PASS ${rootId} (${rootRes.ver.duration_ms}ms)`);
 
-  const auditResults = [];
+  // 1. Broken ToS room (must FAIL deterministically)
+  const bc = Engine.create_fractal_room(state, {
+    id: item.broken.id,
+    project_id: item.project_id,
+    parent_room_id: ROOT_ID,
+    derived_from_id: ROOT_ID,
+    title: item.broken.title,
+    subject: item.broken.subject,
+    reason: item.broken.reason,
+    visibility: 'PUBLIC_SHARED',
+    enter: false
+  });
+  if (!bc.ok) throw new Error(`Failed creating ${item.broken.id}: ${bc.error}`);
+  const bRoom = state.rooms[item.broken.id];
+  bRoom.logic_contract = item.broken.logic_contract;
+  bRoom.ste_spec = item.broken.ste_spec;
+  bRoom.source_url = item.source_url;
 
-  for (const item of TOS_CASES) {
-    // 1. Create & check broken ToS room (must FAIL deterministically)
-    const bc = Engine.create_fractal_room(state, {
-      id: item.broken.id,
-      project_id: 'proj-tos-contradiction-audit',
-      parent_room_id: rootId,
-      derived_from_id: rootId,
-      title: item.broken.title,
-      subject: item.broken.subject,
-      reason: item.broken.reason,
-      visibility: 'PUBLIC_SHARED',
-      enter: false
-    });
-    if (!bc.ok) throw new Error(`Failed creating ${item.broken.id}: ${bc.error}`);
-    const bRoom = state.rooms[item.broken.id];
-    bRoom.logic_contract = item.broken.logic_contract;
-    bRoom.ste_spec = item.broken.ste_spec;
-    bRoom.source_url = item.source_url;
-
-    const compiledBroken = Engine.compileSteToLean(bRoom.ste_spec, { room_id: bRoom.id });
-    if (compiledBroken && compiledBroken.ok) {
-      throw new Error(`Expected ${bRoom.id} to FAIL STE compilation, but it unexpectedly passed!`);
-    }
-    bRoom.lean_verification = {
-      status: 'FAILED',
-      error_code: compiledBroken.code,
-      error: compiledBroken.error,
-      conflicts: compiledBroken.conflicts || [],
-      invariant_failures: compiledBroken.invariant_failures || [],
-      checked_at: new Date().toISOString()
-    };
-    bRoom.state = 'CONTESTED';
-    bRoom.yaml_spec = Engine.renderRoomYamlSpec(bRoom);
-
-    const contraEdge = Engine.add_web_edge(state, {
-      source_id: bRoom.id,
-      target_id: rootId,
-      type: 'CONTRADICTS',
-      reason: item.broken.edge_reason
-    });
-    if (!contraEdge.ok) throw new Error(`Failed CONTRADICTS edge for ${bRoom.id}: ${contraEdge.error}`);
-    console.log(`  CAUGHT ${bRoom.id}: ${compiledBroken.code} | witness=${JSON.stringify(primaryCounterexample(compiledBroken))}`);
-
-    // 2. Create & verify patched ToS room (must PASS real Lean 4)
-    const fc = Engine.create_fractal_room(state, {
-      id: item.fixed.id,
-      project_id: 'proj-tos-contradiction-audit',
-      parent_room_id: rootId,
-      derived_from_id: item.broken.id,
-      title: item.fixed.title,
-      subject: item.fixed.subject,
-      reason: item.fixed.reason,
-      visibility: 'PUBLIC_SHARED',
-      enter: false
-    });
-    if (!fc.ok) throw new Error(`Failed creating ${item.fixed.id}: ${fc.error}`);
-    const fRoom = state.rooms[item.fixed.id];
-    fRoom.logic_contract = item.fixed.logic_contract;
-    fRoom.ste_spec = item.fixed.ste_spec;
-    fRoom.source_url = item.source_url;
-
-    const fixedRes = await verifySteRoom(fRoom);
-    const supEdge = Engine.add_web_edge(state, {
-      source_id: fRoom.id,
-      target_id: bRoom.id,
-      type: 'SUPERSEDES',
-      reason: item.fixed.edge_reason
-    });
-    if (!supEdge.ok) throw new Error(`Failed SUPERSEDES edge for ${fRoom.id}: ${supEdge.error}`);
-    console.log(`  PATCHED ${fRoom.id}: VERIFIED (${fixedRes.ver.duration_ms}ms, exit_code=${fixedRes.ver.exit_code})`);
-
-    auditResults.push({ item, bRoom, compiledBroken, fRoom, fixedRes });
+  const compiledBroken = Engine.compileSteToLean(bRoom.ste_spec, { room_id: bRoom.id });
+  if (compiledBroken && compiledBroken.ok) {
+    throw new Error(`Expected ${bRoom.id} to FAIL STE compilation, but it unexpectedly passed!`);
   }
+  bRoom.lean_verification = {
+    status: 'FAILED',
+    error_code: compiledBroken.code,
+    error: compiledBroken.error,
+    conflicts: compiledBroken.conflicts || [],
+    invariant_failures: compiledBroken.invariant_failures || [],
+    checked_at: new Date().toISOString()
+  };
+  bRoom.state = 'CONTESTED';
+  bRoom.yaml_spec = Engine.renderRoomYamlSpec(bRoom);
 
-  const allRooms = Object.values(state.rooms).filter(r => r && r.project_id === 'proj-tos-contradiction-audit');
+  const contraEdge = Engine.add_web_edge(state, {
+    source_id: bRoom.id,
+    target_id: ROOT_ID,
+    type: 'CONTRADICTS',
+    reason: item.broken.edge_reason
+  });
+  if (!contraEdge.ok) throw new Error(`Failed CONTRADICTS edge for ${bRoom.id}: ${contraEdge.error}`);
+
+  // 2. Patched ToS room (must PASS real Lean 4)
+  const fc = Engine.create_fractal_room(state, {
+    id: item.fixed.id,
+    project_id: item.project_id,
+    parent_room_id: ROOT_ID,
+    derived_from_id: item.broken.id,
+    title: item.fixed.title,
+    subject: item.fixed.subject,
+    reason: item.fixed.reason,
+    visibility: 'PUBLIC_SHARED',
+    enter: false
+  });
+  if (!fc.ok) throw new Error(`Failed creating ${item.fixed.id}: ${fc.error}`);
+  const fRoom = state.rooms[item.fixed.id];
+  fRoom.logic_contract = item.fixed.logic_contract;
+  fRoom.ste_spec = item.fixed.ste_spec;
+  fRoom.source_url = item.source_url;
+
+  const fixedRes = await verifySteRoom(fRoom);
+  const supEdge = Engine.add_web_edge(state, {
+    source_id: fRoom.id,
+    target_id: bRoom.id,
+    type: 'SUPERSEDES',
+    reason: item.fixed.edge_reason
+  });
+  if (!supEdge.ok) throw new Error(`Failed SUPERSEDES edge for ${fRoom.id}: ${supEdge.error}`);
+
+  const allRooms = Object.values(state.rooms).filter(r => r && r.project_id === item.project_id);
   const roomIds = new Set(allRooms.map(r => r.id));
   const allEdges = (state.edges || []).filter(e => e && roomIds.has(e.source_id) && roomIds.has(e.target_id));
 
-  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const jsonPath = path.join(JSON_DIR, item.json_file);
+  const mdPath = path.join(MD_DIR, item.md_file);
+
   const exportObj = {
     version: '4.0',
     exported_at: new Date().toISOString(),
-    note: 'Standalone example of Penny (Exocortex V3.6) auditing real published Terms of Service clauses (GitHub, Reddit, Zoom, Google Gemini) for formal contradictions and loopholes, then proving patched Formal STE clauses in real Lean 4. Formal logic analysis only, not legal advice.',
-    active_project_id: 'proj-tos-contradiction-audit',
-    active_room_id: rootId,
-    projects: { 'proj-tos-contradiction-audit': state.projects['proj-tos-contradiction-audit'] },
+    note: `Standalone example of Penny (Exocortex V3.6) auditing ${item.platform} (${item.sections}) for formal contradictions/loopholes, then proving the patched Formal STE clause in real Lean 4. Formal logic analysis only, not legal advice.`,
+    active_project_id: item.project_id,
+    active_room_id: ROOT_ID,
+    projects: { [item.project_id]: state.projects[item.project_id] },
     rooms: allRooms.reduce((acc, r) => { acc[r.id] = r; return acc; }, {}),
     edges: allEdges,
     messages: [],
     proposals: [],
     trace_log: []
   };
-  fs.writeFileSync(JSON_PATH, JSON.stringify(exportObj, null, 2) + '\n', 'utf8');
+  fs.writeFileSync(jsonPath, JSON.stringify(exportObj, null, 2) + '\n', 'utf8');
 
   const verifiedCount = allRooms.filter(r => r.state === 'VERIFIED_COLLAPSED').length;
   const failedCount = allRooms.filter(r => r.lean_verification && r.lean_verification.status === 'FAILED').length;
-  const staleCount = allRooms.filter(r => r.state === 'STALE').length;
+  const invFail = (compiledBroken.invariant_failures && compiledBroken.invariant_failures[0]) || null;
+  const conflict = (compiledBroken.conflicts && compiledBroken.conflicts[0]) || null;
+  const witness = JSON.stringify(primaryCounterexample(compiledBroken));
+
+  const siblings = TOS_CASES.filter(c => c.key !== item.key);
 
   const md = [
-    '# Terms of Service — Live Contradiction & Loophole Audit (`proj-tos-contradiction-audit`)',
+    `# ${item.platform} — Formal Audit (\`${item.project_id}\`)`,
     '',
-    'A real-world demonstration of **Penny (Exocortex V3.6)** acting as a deterministic bug-hunter on published policy documents—**catching real contradictions and loopholes with exact counterexample witnesses**, then **proving the patched clauses in real Lean 4**.',
+    `**${item.sections}: ${item.conflict_title}** — A standalone **Penny (Exocortex V3.6)** audit catching a real clause conflict/loophole with an exact counterexample witness, then proving the patched clause in real Lean 4.`,
     '',
-    '> **Disclaimer:** This is a **formal logic / specification analysis** of published Terms of Service clauses (showing where two plain-English rules collide mathematically when reduced to boolean contracts). It is **not legal advice**. Always read the official linked policies directly.',
+    '> **Disclaimer:** This is a **formal logic / specification analysis** of published Terms of Service clauses (showing where two plain-English rules collide mathematically when reduced to boolean contracts). It is **not legal advice**. Always read the official linked policy directly.',
     '',
-    '- **Raw JSON state:** [`tos_contradictions_audit.json`](tos_contradictions_audit.json)',
-    `- **Rooms:** **${allRooms.length}** total (**${failedCount}** broken ToS drafts rejected as \`CONTESTED\` → automatically archived to \`STALE\` via \`SUPERSEDES\`, **${verifiedCount}** \`VERIFIED_COLLAPSED\` Lean 4 proofs)`,
+    `- **Raw JSON state:** [\`${item.json_file}\`](../json/${item.json_file})`,
+    `- **Official Policy:** [${item.source_url}](${item.source_url})`,
+    `- **Rooms:** **${allRooms.length}** total (**${failedCount}** broken draft rejected as \`CONTESTED\` → automatically archived to \`${bRoom.state}\` via \`SUPERSEDES\`, **${verifiedCount}** \`VERIFIED_COLLAPSED\` Lean 4 proofs)`,
     `- **Web Edges:** **${allEdges.length}** typed links (\`DERIVED_FROM\`, \`CONTRADICTS\`, \`SUPERSEDES\`)`,
-    `- **Verified with:** ${rootRes.ver.lean_version || 'Lean 4'} (\`exit_code: 0\`, zero \`sorry\`/\`admit\`)`,
-    '- **Generator script:** [`scripts/build_tos_audit_example.js`](../scripts/build_tos_audit_example.js)',
+    `- **Verified with:** ${fixedRes.ver.lean_version || 'Lean 4'} (\`exit_code: 0\`, zero \`sorry\`/\`admit\`)`,
+    '- **Generator script:** [`scripts/build_tos_audit_example.js`](../../scripts/build_tos_audit_example.js)',
     '',
     '---',
     '',
-    '## 1. Scorecard: Caught Errors & Verified Fixes',
+    '## 1. Audit Summary',
     '',
-    '| Platform & Clauses | Published Conflict | Penny Error Code | Exact Counterexample Witness | Patched Lean 4 Room |',
-    '| --- | --- | --- | --- | --- |'
+    '| Official Policy & Clauses | Published Conflict | Penny Error Code | Exact Counterexample Witness | Patched Lean 4 Room |',
+    '| --- | --- | --- | --- | --- |',
+    `| **${mdEsc(item.platform)}** (${mdEsc(item.sections)}) | ${mdEsc(item.conflict_title)} | \`${compiledBroken.code}\` | \`${witness}\` | \`${fRoom.id}\` |`,
+    '',
+    `- **The Promise:** ${item.plain_promise}`,
+    `- **The Clash / Loophole:** ${item.plain_clash}`,
+    `- **Why It Breaks:** ${item.why_it_clashes}`,
+    '',
+    '---',
+    '',
+    `## 2. What Penny Catches (\`${bRoom.id}\` — rejected as \`CONTESTED\`, archived \`${bRoom.state}\`)`,
+    '',
+    '**Broken Formal STE:**',
+    '```text',
+    bRoom.ste_spec.trim(),
+    '```',
+    '',
+    '**Live Engine Rejection:**',
+    '```json',
+    JSON.stringify({
+      ok: false,
+      code: compiledBroken.code,
+      error: compiledBroken.error,
+      conflicts: conflict ? [conflict] : [],
+      invariant_failures: invFail ? [invFail] : []
+    }, null, 2),
+    '```',
+    '',
+    `**Exact Failing State Witness:** \`${witness}\``,
+    ''
   ];
 
-  for (const r of auditResults) {
-    const witness = JSON.stringify(primaryCounterexample(r.compiledBroken));
-    md.push(`| **${mdEsc(r.item.platform)}** (${mdEsc(r.item.sections)}) | ${mdEsc(r.item.conflict_title)} | \`${r.compiledBroken.code}\` | \`${witness}\` | \`${r.fRoom.id}\` |`);
+  if (invFail && invFail.output_at_counterexample) {
+    md.push(`**Resulting Output at Counterexample:** \`${JSON.stringify(invFail.output_at_counterexample)}\` (violates \`${invFail.rule}\`)`, '');
   }
 
-  md.push('', '---', '');
-
-  auditResults.forEach((r, idx) => {
-    const num = idx + 2;
-    const invFail = (r.compiledBroken.invariant_failures && r.compiledBroken.invariant_failures[0]) || null;
-    const conflict = (r.compiledBroken.conflicts && r.compiledBroken.conflicts[0]) || null;
-
-    md.push(
-      `## ${num}. ${r.item.platform} (${r.item.sections}): ${r.item.conflict_title}`,
-      '',
-      `- **Official Policy:** [${r.item.source_url}](${r.item.source_url})`,
-      `- **The Promise:** ${r.item.plain_promise}`,
-      `- **The Clash / Loophole:** ${r.item.plain_clash}`,
-      `- **Why It Breaks:** ${r.item.why_it_clashes}`,
-      '',
-      `### What Penny Catches (\`${r.bRoom.id}\` — rejected as \`CONTESTED\`, archived \`${r.bRoom.state}\`)`,
-      '',
-      '**Broken Formal STE:**',
-      '```text',
-      r.bRoom.ste_spec.trim(),
-      '```',
-      '',
-      '**Live Engine Rejection:**',
-      '```json',
-      JSON.stringify({
-        ok: false,
-        code: r.compiledBroken.code,
-        error: r.compiledBroken.error,
-        conflicts: conflict ? [conflict] : [],
-        invariant_failures: invFail ? [invFail] : []
-      }, null, 2),
-      '```',
-      '',
-      `**Exact Failing State Witness:** \`${JSON.stringify(primaryCounterexample(r.compiledBroken))}\``,
-      ''
-    );
-
-    if (invFail && invFail.output_at_counterexample) {
-      md.push(`**Resulting Output at Counterexample:** \`${JSON.stringify(invFail.output_at_counterexample)}\` (violates \`${invFail.rule}\`)`, '');
-    }
-
-    md.push(
-      `### How to Fix It (\`${r.fRoom.id}\` — \`VERIFIED_COLLAPSED\`)`,
-      ''
-    );
-    for (const line of r.item.fixed.redline_options) {
-      md.push(`- ${line}`);
-    }
-    md.push(
-      '',
-      '**Patched Formal STE:**',
-      '```text',
-      r.fRoom.ste_spec.trim(),
-      '```',
-      '',
-      '<details>',
-      `<summary><strong>View Compiled Lean 4 Proof</strong> (<code>${r.fixedRes.ver.lean_version || 'Lean 4'}</code>, <code>exit_code: 0</code>, ${r.fixedRes.ver.duration_ms}ms, zero <code>sorry</code>)</summary>`,
-      '',
-      '```lean',
-      r.fRoom.lean_verification.lean_code.trim(),
-      '```',
-      '',
-      '</details>',
-      '',
-      '---',
-      ''
-    );
-  });
-
   md.push(
-    `## ${TOS_CASES.length + 2}. Root Invariant (\`room-tos-audit-root\`)`,
+    '---',
     '',
-    'Every broken draft above was rejected as `CONTESTED`, linked to this baseline rule via a `CONTRADICTS` edge, and then moved to `STALE` (`salience = 0`) when superseded by its Lean 4-verified patch:',
+    `## 3. How to Fix It (\`${fRoom.id}\` — \`VERIFIED_COLLAPSED\`)`,
+    ''
+  );
+  for (const line of item.fixed.redline_options) {
+    md.push(`- ${line}`);
+  }
+  md.push(
+    '',
+    '**Patched Formal STE:**',
+    '```text',
+    fRoom.ste_spec.trim(),
+    '```',
+    '',
+    '<details>',
+    `<summary><strong>View Compiled Lean 4 Proof</strong> (<code>${fixedRes.ver.lean_version || 'Lean 4'}</code>, <code>exit_code: 0</code>, ${fixedRes.ver.duration_ms}ms, zero <code>sorry</code>)</summary>`,
+    '',
+    '```lean',
+    fRoom.lean_verification.lean_code.trim(),
+    '```',
+    '',
+    '</details>',
+    '',
+    '---',
+    '',
+    `## 4. Root Invariant (\`${ROOT_ID}\`)`,
+    '',
+    `The broken draft above was rejected as \`CONTESTED\`, linked to this baseline rule via a \`CONTRADICTS\` edge, and archived to \`STALE\` (\`salience = 0\`) when superseded by its Lean 4-verified patch:`,
     '',
     '<details>',
     `<summary><strong>${mdEsc(rootRoom.title)}</strong> — <code>VERIFIED</code> (<code>${rootRoom.id}</code>, ${rootRes.ver.duration_ms}ms)</summary>`,
@@ -575,25 +577,41 @@ async function main() {
     '```',
     '',
     '</details>',
+    '',
+    '---',
+    '',
+    '## Other Terms of Service Audits',
     ''
   );
 
-  // Also include a quick pointer to reproduce locally
+  for (const sib of siblings) {
+    md.push(`- **${sib.platform}** (${sib.sections}) — [\`${sib.md_file}\`](${sib.md_file}) ([JSON](../json/${sib.json_file}))`);
+  }
+
   md.push(
-    '---',
     '',
     '## Reproduce Locally',
     '',
     '```bash',
     'node scripts/build_tos_audit_example.js',
     '```',
-    '',
-    '*(Note: witness formatting in JSON above was generated live against `ExocortexEngine.compileSteToLean` and `lean_runner.runRealLean4Verify`.)*',
     ''
   );
 
-  fs.writeFileSync(MD_PATH, md.join('\n'), 'utf8');
-  console.log(`\nDONE: ${allRooms.length} rooms (${failedCount} failed/${staleCount} stale, ${verifiedCount} verified), ${allEdges.length} edges -> ${JSON_PATH} & ${MD_PATH}`);
+  fs.writeFileSync(mdPath, md.join('\n'), 'utf8');
+  console.log(`  [${item.key}] CAUGHT ${bRoom.id}: ${compiledBroken.code} | witness=${witness}`);
+  console.log(`  [${item.key}] PATCHED ${fRoom.id}: VERIFIED (${fixedRes.ver.duration_ms}ms, exit_code=${fixedRes.ver.exit_code})`);
+  console.log(`  [${item.key}] WROTE ${item.md_file} + ${item.json_file} (${allRooms.length} rooms, ${allEdges.length} edges)`);
+}
+
+async function main() {
+  fs.mkdirSync(MD_DIR, { recursive: true });
+  fs.mkdirSync(JSON_DIR, { recursive: true });
+  console.log('Generating standalone Terms of Service audits (examples/md/ + examples/json/)...');
+  for (const item of TOS_CASES) {
+    await buildSingleTosAudit(item);
+  }
+  console.log(`\nDONE: ${TOS_CASES.length} standalone ToS audits written to ${MD_DIR} & ${JSON_DIR}`);
 }
 
 main().catch((err) => {
