@@ -41,7 +41,7 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
 | **LogicBench (`n=50`)** | 88.0% (44/50) | **96.0% (48/50)** | **+8.0%**, 0 regressions (default reasoning `9/10 -> 10/10`) |
 | **LongMemEval (`n=16`)** | 43.8% (7/16) | **68.8% (11/16)** | **+25.0%** with **42.9% fewer tokens** (`1.75M -> 1.00M`) |
 | **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
-| **Automated QA Suite (`npm test`)** | — | **89 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 provenance & ledger |
+| **Automated QA Suite (`npm test`)** | — | **93 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 provenance, ledger & search |
 
 *(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*
 
@@ -86,14 +86,14 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
   - Optional **Graph-Bolt outbound scrubbing** replaces private names, currencies, emails, phones, and custom terms *before* prompts leave your PC and unlocks tokens locally on the returned reply.
 - **[`lean_runner.js`](lean_runner.js)**, **[`penny_gates.js`](penny_gates.js)**, & **[`lean-verifier/`](lean-verifier/)**
   - Real Lean 4 compiler runner with local binary discovery, SHA-256 cache, and optional containerized HTTP verifier (`Dockerfile` + `server.js`).
-- **[`penny-mcp/server.js`](penny-mcp/server.js)** — **47 MCP Tools** over stdio JSON-RPC (or HTTP+OAuth via `mcp_http_oauth.js`), including `penny_pull_chat_history` for room-filtered recall of saved & cleared turns.
+- **[`penny-mcp/server.js`](penny-mcp/server.js)** — **48 MCP Tools** over stdio JSON-RPC (or HTTP+OAuth via `mcp_http_oauth.js`), including `penny_pull_chat_history` (room-filtered recall of saved & cleared turns) and `penny_search_rooms` (weighted topic search returning lightweight `INV_2` headers + snippets, hiding `STALE` by default).
 - **[`server.js`](server.js)** & **[`console.html`](console.html)** — Local HTTP server, Focus Compass 2D UI, and settings drawer for switching both the **LLM Brain** and **Storage Provider** (with optional Firebase self-hosting via `.firebaserc.example` and `database.rules.example.json`).
 
 ---
 
 ## Quickstart
 
-### 1. Run the Automated QA Suite (89 checks)
+### 1. Run the Automated QA Suite (93 checks)
 ```bash
 git clone https://github.com/bstewlipsey/penny-exocortex.git
 cd penny-exocortex
@@ -130,6 +130,7 @@ node penny-mcp/server.js
 | `POST /api/tokenizer/preview` | Preview Graph-Bolt tokenization + round-trip unlock (optional Presidio sidecar). |
 | `POST /api/ste/compile-verify` | Compile Formal STE into Lean 4 and verify with local Lean kernel. |
 | `GET /api/console/diagnostics` | Compute 6+9 Emotion Comparator metrics, quadrants, Emotion Lenses, `Origin` pointer & `Sal%` probation status. |
+| `GET /api/console/search` | Universal weighted topic search across nodes & saved/cleared chat (`INV_2` lightweight snippets, `INV_3` hides `STALE` by default). |
 | `GET /api/console/chat-history` | Pull saved and cleared chat history filtered by `room_id`, `only_cleared`, `around_seq`, `role`, or `search` (`INV_2` preserved). |
 | `POST /api/console/ground-room` | Run write-path grounding check or record human approval to lift the `0.45` probation salience cap (`0.72+`). |
 

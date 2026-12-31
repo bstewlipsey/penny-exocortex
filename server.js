@@ -1752,6 +1752,21 @@ const server = http.createServer(async (req, res) => {
       });
       sendJson(res, histRes.ok ? 200 : 404, histRes);
     }
+    else if (pathname === '/api/console/search') {
+      const cState = readConsoleStateSafe();
+      const q = parsedUrl.searchParams;
+      const searchRes = ExocortexEngine.search_rooms(cState, {
+        query: q.get('q') || q.get('query') || '',
+        project_id: q.get('project_id') || undefined,
+        states: q.get('states') || undefined,
+        include_stale: q.get('include_stale') === 'true',
+        include_chat: q.get('include_chat') === 'false' ? false : true,
+        grounding_status: q.get('grounding_status') || undefined,
+        visibility: q.get('visibility') || undefined,
+        limit: q.get('limit') !== null && q.get('limit') !== '' ? Number(q.get('limit')) : undefined
+      });
+      sendJson(res, 200, searchRes);
+    }
     else if (pathname === '/api/console/state') {
       const cState = readConsoleStateSafe();
       const sinceSeq = Number(parsedUrl.searchParams.get('since_seq') || 0);
@@ -2114,6 +2129,8 @@ const server = http.createServer(async (req, res) => {
         result = ExocortexEngine.pull_room_chat_history(cState, payload || {});
       } else if (action === 'ground_room') {
         result = ExocortexEngine.ground_room_provenance(cState, payload.room_id, payload || {});
+      } else if (action === 'search_rooms') {
+        result = ExocortexEngine.search_rooms(cState, payload || {});
       } else if (action === 'pull_next_urgent') {
         result = ExocortexEngine.pull_next_urgent(cState, { skip_room_id: payload.skip_room_id || null });
       } else if (action === 'peek_subrooms') {

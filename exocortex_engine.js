@@ -11355,6 +11355,202 @@
     };
   }
 
+  function search_rooms(rawState, opts = {}) {
+    const state = ensureConsoleState(rawState);
+    const rooms = getRoomsMap(state);
+    const queryRaw = String((opts && (opts.query !== undefined ? opts.query : opts.q)) || '').trim();
+    const queryLower = queryRaw.toLowerCase();
+    const terms = queryLower
+      ? Array.from(new Set(queryLower.replace(/[^a-z0-9_]+/g, ' ').split(/\s+/).filter(Boolean)))
+      : [];
+    const includeStale = Boolean(opts && opts.include_stale === true);
+    const includeChat = !(opts && opts.include_chat === false);
+    const includeMethods = Boolean(opts && opts.include_methods === true);
+    const statesFilter = Array.isArray(opts && opts.states)
+      ? new Set(opts.states.map(s => String(s || '').trim().toUpperCase()).filter(Boolean))
+      : (typeof (opts && opts.states) === 'string' && opts.states.trim()
+        ? new Set(opts.states.split(',').map(s => s.trim().toUpperCase()).filter(Boolean))
+        : null);
+    const groundingFilter = (opts && opts.grounding_status) ? String(opts.grounding_status).trim().toUpperCase() : '';
+    const visibilityFilter = (opts && opts.visibility) ? String(opts.visibility).trim().toUpperCase() : '';
+    const limit = Math.max(1, Math.min(100, Number.isFinite(Number(opts && opts.limit)) ? Math.floor(Number(opts.limit)) : 15));
+    const scope = getProjectScope(state, opts && opts.project_id);
+    const msgsByRoom = new Map();
+    if (includeChat && Array.isArray(state.messages)) {
+      for (const m of state.messages) {
+        if (!m || !m.room_id) continue;
+        if (!msgsByRoom.has(m.room_id)) msgsByRoom.set(m.room_id, []);
+        msgsByRoom.get(m.room_id).push(m);
+      }
+    }
+
+    const countHits = (text) => {
+      const hay = String(text || '').toLowerCase();
+      if (!hay || !terms.length) return { hits: 0, phrase: false };
+      let hits = 0;
+      for (const t of terms) {
+        if (hay.includes(t)) hits++;
+      }
+      const phrase = queryLower.length >= 2 && hay.includes(queryLower);
+      return { hits, phrase };
+    };
+
+    const makeSnippet = (candidates) => {
+      for (const raw of candidates) {
+        const str = String(raw || '').replace(/\s+/g, ' ').trim();
+        if (!str) continue;
+        const low = str.toLowerCase();
+        const idx = queryLower ? low.indexOf(queryLower) : -1;
+        const termIdx = idx >= 0 ? idx : terms.map(t => low.indexOf(t)).find(i => i >= 0);
+        if (termIdx !== undefined && termIdx >= 0) {
+          const start = Math.max(0, termIdx - 50);
+          const end = Math.min(str.length, start + 180);
+          const prefix = start > 0 ? '…' : '';
+          const suffix = end < str.length ? '…' : '';
+          return prefix + str.slice(start, end).trim() + suffix;
+        }
+      }
+      for (const raw of candidates) {
+        const str = String(raw || '').replace(/\s+/g, ' ').trim();
+        if (str) return str.length > 180 ? str.slice(0, 177).trim() + '…' : str;
+      }
+      return '';
+    };
+
+    let scanned = 0;
+    const matches = [];
+    for (const room of Object.values(rooms)) {
+      if (!room) continue;
+      if (!scope.is_all && !scope.room_ids.has(room.id)) continue;
+      if (room.kind === 'method' && !includeMethods && (!queryLower || !String(room.title || '').toLowerCase().includes(queryLower))) continue;
+      if (room.state === 'STALE' && !includeStale) continue;
+      if (statesFilter && !statesFilter.has(String(room.state || '').toUpperCase())) continue;
+      if (groundingFilter && String(room.grounding_status || '').toUpperCase() !== groundingFilter) continue;
+      if (visibilityFilter && String(room.visibility || '').toUpperCase() !== visibilityFilter) continue;
+      scanned++;
+
+      const lc = room.logic_contract || {};
+      const ruleText = Array.isArray(room.rules) ? room.rules.map(r => (r && r.directive) || '').join(' ') : '';
+      const lcText = [
+        ...(Array.isArray(lc.if_inputs) ? lc.if_inputs : []),
+        lc.do_action || '',
+        ...(Array.isArray(lc.then_outputs) ? lc.then_outputs : [])
+      ].join(' ');
+      const premText = Array.isArray(room.premises) ? room.premises.join(' ') : '';
+
+      let rawScore = 0;
+      const matchedFields = [];
+      const snippetCandidates = [];
+
+      const checkField = (name, val, weight, addSnippet) => {
+        if (!val || !terms.length) return;
+        const { hits, phrase } = countHits(val);
+        if (hits > 0 || phrase) {
+          rawScore += hits * weight + (phrase ? weight * 1.2 : 0);
+          matchedFields.push(name);
+          if (addSnippet) snippetCandidates.push(val);
+        }
+      };
+
+      if (!terms.length) {
+        rawScore = 1;
+      } else {
+        checkField('title', room.title, 5.0, true);
+        checkField('subject', room.subject, 3.5, true);
+        checkField('node_goal', room.node_goal, 3.5, true);
+        checkField('ste_spec', room.ste_spec, 3.0, true);
+        checkField('rules', ruleText, 3.0, true);
+        checkField('logic_contract', lcText, 3.0, true);
+        checkField('room_id', room.id, 2.5, false);
+        checkField('reason', room.reason, 2.0, true);
+        checkField('intention', room.intention, 2.0, true);
+        checkField('belief', room.belief, 2.0, true);
+        checkField('premises', premText, 2.0, true);
+        checkField('body', room.body, 1.5, true);
+        checkField('origin_user_verbatim', room.origin_user_verbatim, 1.5, true);
+        checkField('origin_ai_response', room.origin_ai_response, 1.5, true);
+      }
+
+      const matchedChatSeqs = [];
+      if (includeChat && terms.length) {
+        const roomMsgs = msgsByRoom.get(room.id) || [];
+        let chatHits = 0;
+        for (const m of roomMsgs) {
+          const { hits, phrase } = countHits(m.text);
+          if (hits > 0 || phrase) {
+            chatHits += hits + (phrase ? 1 : 0);
+            if (matchedChatSeqs.length < 5) matchedChatSeqs.push(Number(m.seq));
+            snippetCandidates.push(m.text);
+          }
+        }
+        if (chatHits > 0) {
+          rawScore += Math.min(chatHits, 6) * 1.2;
+          matchedFields.push('chat_history');
+        }
+      }
+
+      if (terms.length && rawScore <= 0) continue;
+      const sal = Number.isFinite(Number(room.salience_base)) ? Number(room.salience_base) : 0.5;
+      const finalScore = Number((rawScore * (0.5 + sal)).toFixed(3));
+      const lv = room.lean_verification || null;
+      matches.push({
+        room_id: room.id,
+        project_id: room.project_id || '',
+        title: room.title || room.id,
+        subject: clampTextTokens(room.subject || '', 40),
+        state: room.state || 'DORMANT',
+        visibility: room.visibility || 'PRIVATE_TOKENIZED',
+        grounding_status: room.grounding_status || 'PROBATION',
+        salience_base: sal,
+        salience_pct: Math.round(sal * 100),
+        origin_pointer_label: formatOriginPointerLabel(room.origin_pointer, room.derived_from_id),
+        score: finalScore,
+        matched_fields: matchedFields,
+        snippet: makeSnippet(snippetCandidates.length ? snippetCandidates : [room.subject, room.reason, room.body]),
+        matched_chat_seqs: matchedChatSeqs,
+        has_lean_proof: Boolean(lv && lv.status === 'VERIFIED'),
+        token_est: Number(room.token_est) || 0
+      });
+    }
+
+    matches.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      if (b.salience_base !== a.salience_base) return b.salience_base - a.salience_base;
+      return String(a.title || '').localeCompare(String(b.title || ''));
+    });
+
+    return {
+      ok: true,
+      query: queryRaw,
+      project_id: (opts && opts.project_id) || state.active_project_id || 'all',
+      include_stale: includeStale,
+      include_chat: includeChat,
+      scanned_rooms: scanned,
+      total_matches: matches.length,
+      results: matches.slice(0, limit)
+    };
+  }
+
+  function formatSearchResultsView(searchRes) {
+    const res = searchRes && typeof searchRes === 'object' ? searchRes : { results: [] };
+    const list = Array.isArray(res.results) ? res.results : [];
+    const lines = [
+      `Search: "${res.query || '(all)'}" · ${res.total_matches || 0} match(es) across ${res.scanned_rooms || 0} room(s)${res.include_stale ? ' (including STALE)' : ' (STALE hidden)'}`
+    ];
+    if (!list.length) {
+      lines.push('(No matching nodes found. Try broader keywords or include_stale=true.)');
+      return lines.join('\n');
+    }
+    list.forEach((it, idx) => {
+      const chatNote = it.matched_chat_seqs && it.matched_chat_seqs.length ? ` · chat #${it.matched_chat_seqs.join(', #')}` : '';
+      const fieldsNote = it.matched_fields && it.matched_fields.length ? ` [${it.matched_fields.join(', ')}]` : '';
+      lines.push(`${idx + 1}. ${it.title} (${it.room_id}) — ${it.state} · Sal ${it.salience_pct}% (${it.grounding_status}) · score ${it.score}${fieldsNote}${chatNote}`);
+      if (it.origin_pointer_label && it.origin_pointer_label !== '—') lines.push(`   Origin: ${it.origin_pointer_label}`);
+      if (it.snippet) lines.push(`   "${it.snippet}"`);
+    });
+    return lines.join('\n');
+  }
+
   return {
     ROOM_SPLIT_TOKEN_THRESHOLD,
     MAX_ZONE_TOKENS,
@@ -11475,6 +11671,8 @@
     formatOriginPointerLabel,
     evaluateWritePathGrounding,
     ground_room_provenance,
-    pull_room_chat_history
+    pull_room_chat_history,
+    search_rooms,
+    formatSearchResultsView
   };
 }));

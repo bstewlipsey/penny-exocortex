@@ -33,6 +33,7 @@
   let cachedLeanStatus = null;
   let showArchivedMessages = false;
   let archiveRoomFilter = 'ALL';
+  let drawerRoomSearch = '';
   let lastRenderedFeedHtml = null;
   let lastRenderedDrawerRoomsHtml = null;
   let slashMenuOpen = false;
@@ -54,6 +55,7 @@
     { cmd: '/missing', icon: '🧭', desc: 'Check operational completeness & missing details' },
     { cmd: '/diagnostics', icon: '📊', desc: 'Open 6-Metric Focus Compass, 2D scatter plot & filter table' },
     { cmd: '/history', icon: '🗂️', desc: 'Filter and pull saved & cleared chat history by room' },
+    { cmd: '/search', icon: '🔎', desc: 'Search nodes & saved chat by topic (e.g. /search billing)' },
     { cmd: '/questions', icon: '❓', desc: 'See open questions or clashes to resolve' },
     { cmd: '/focus', icon: '👁️', desc: 'See what Penny is looking at right now' },
     { cmd: '/build', icon: '🚀', desc: 'Run verified code build pass' },
@@ -1932,6 +1934,7 @@
     if (low === '/missing' || low === '/whats-next' || low === '/completeness') return 'missing';
     if (low === '/diagnostics' || low === '/compass' || low === '/scatter') return 'diagnostics';
     if (low === '/history' || low === '/chat-history' || low === '/archive') return 'history';
+    if (low === '/search' || low.startsWith('/search ')) return 'search';
     if (low === '/next') return 'next';
     if (low === '/clear' || low === '/fresh') return 'clear';
     if (low === '/build') return 'build';
@@ -2146,6 +2149,18 @@
       } else if (xrayKind === 'history') {
         archiveRoomFilter = consoleState.active_room_id || 'ALL';
         showArchivedMessages = true;
+        renderFeed({ scrollToBottom: true });
+      } else if (xrayKind === 'search') {
+        const qText = text.replace(/^\/search\s*/i, '').trim();
+        const searchRes = Engine.search_rooms(consoleState, { query: qText, limit: 20 });
+        localXrayCards.push({
+          id: `xray-search-${Date.now().toString(36)}`,
+          title: qText ? `Search: "${qText}"` : 'Search Nodes by Topic',
+          body: qText
+            ? Engine.formatSearchResultsView(searchRes)
+            : 'Type /search <topic> (for example: /search billing) or use the search box in the Topics drawer or Focus Compass table.'
+        });
+        if (localXrayCards.length > 8) localXrayCards.shift();
         renderFeed({ scrollToBottom: true });
       } else {
         window.showConsoleXray(xrayKind);
@@ -2544,14 +2559,21 @@
       const pull = Engine.computeCompletionPull(consoleState);
       const scope = typeof Engine.getProjectScope === 'function' ? Engine.getProjectScope(consoleState) : { is_all: true, room_ids: new Set() };
       const urgById = new Map((pull.ranked || []).map(item => [item.room_id, item]));
-      const rooms = Object.values(consoleState.rooms || {})
-        .filter(r => (r.kind !== 'method' || r.message_seqs.length > 0) && (scope.is_all || scope.room_ids.has(r.id)))
-        .sort((a, b) => {
-          const ua = urgById.get(a.id)?.score || 0;
-          const ub = urgById.get(b.id)?.score || 0;
-          if (ub !== ua) return ub - ua;
-          return String(a.title || '').localeCompare(String(b.title || ''));
-        });
+      const qDrawer = String(drawerRoomSearch || '').trim();
+      let rooms;
+      if (qDrawer && typeof Engine.search_rooms === 'function') {
+        const sr = Engine.search_rooms(consoleState, { query: qDrawer, include_stale: true, limit: 50 });
+        rooms = (sr.results || []).map(hit => consoleState.rooms[hit.room_id]).filter(Boolean);
+      } else {
+        rooms = Object.values(consoleState.rooms || {})
+          .filter(r => (r.kind !== 'method' || r.message_seqs.length > 0) && (scope.is_all || scope.room_ids.has(r.id)))
+          .sort((a, b) => {
+            const ua = urgById.get(a.id)?.score || 0;
+            const ub = urgById.get(b.id)?.score || 0;
+            if (ub !== ua) return ub - ua;
+            return String(a.title || '').localeCompare(String(b.title || ''));
+          });
+      }
       const nextRoomsHtml = rooms.map(r => {
         const isActive = r.id === consoleState.active_room_id;
         const isStale = r.state === 'STALE';
@@ -2603,6 +2625,7 @@
     owner: 'ALL',
     lens: 'ALL',
     min_entropy: null,
+    search: '',
     sort_by: 'focus_priority'
   };
   let diagSortWired = false;
@@ -2740,6 +2763,7 @@
       owner: diagFilters.owner,
       lens: diagFilters.lens,
       min_entropy: diagFilters.min_entropy,
+      search: diagFilters.search || undefined,
       sort_by: diagFilters.sort_by
     });
 
@@ -2821,10 +2845,17 @@
     if (nextOpen) renderDiagnosticsPanel();
   };
 
+  window.setDrawerRoomSearch = function (value) {
+    drawerRoomSearch = String(value || '');
+    lastRenderedDrawerRoomsHtml = null;
+    renderDrawer();
+  };
+
   window.setDiagnosticsFilter = function (key, value) {
     if (key === 'owner') diagFilters.owner = String(value || 'ALL').toUpperCase();
     else if (key === 'lens') diagFilters.lens = String(value || 'ALL').toLowerCase();
     else if (key === 'sort_by') diagFilters.sort_by = String(value || 'focus_priority');
+    else if (key === 'search') diagFilters.search = String(value || '');
     renderDiagnosticsPanel();
   };
 

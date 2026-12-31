@@ -1748,7 +1748,7 @@ async function runProjectIsolationAndNativeGraphSuite(errCodes, warnings) {
     return 'Sec 16 L1 handshake, limitation pushback, urgency escalation, and auto-clear verified';
   });
 
-  await s.runCheck('penny-mcp server.js exposes 47 tools and sets isError=true on tool failure', () => {
+  await s.runCheck('penny-mcp server.js exposes 48 tools and sets isError=true on tool failure', () => {
     const mcpPath = path.join(PROJECT_DIR, 'penny-mcp', 'server.js');
     const liveConsolePath = path.join(PROJECT_DIR, 'exocortex_console.json');
     let tmpDir = null;
@@ -1777,7 +1777,7 @@ async function runProjectIsolationAndNativeGraphSuite(errCodes, warnings) {
     const listResp = lines.find(m => m.id === 2);
     assert.ok(listResp && listResp.result && Array.isArray(listResp.result.tools));
     const names = new Set(listResp.result.tools.map(t => t.name));
-    assert.strictEqual(names.size, 47, `Expected 47 MCP tools, got ${names.size}`);
+    assert.strictEqual(names.size, 48, `Expected 48 MCP tools, got ${names.size}`);
     [
       'penny_get_diagnostics',
       'penny_update_node_columns',
@@ -3916,7 +3916,7 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
     return `zero-compute BYO-AI graph ok (${p1.cid.slice(0, 18)} -> ${p2.cid.slice(0, 18)})`;
   });
 
-  await s.runCheck('Isolated HTTP server + p2p_worker.js + 47-tool MCP stdio check', async () => {
+  await s.runCheck('Isolated HTTP server + p2p_worker.js + 48-tool MCP stdio check', async () => {
     const testPort = await getFreePort();
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'penny-qa-p2p-'));
     const stateFile = path.join(tmpDir, 'exocortex_console.json');
@@ -3971,7 +3971,7 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
       const graphResp = await httpRequestJson(`${baseUrl}/api/p2p/graph`, 'GET');
       assert.ok(graphResp.json.total >= 2);
 
-      // Verify MCP stdio exposes 47 tools including Graph-Bolt/P2P + chat history tools
+      // Verify MCP stdio exposes 48 tools including Graph-Bolt/P2P + chat history + search tools
       const reqs = [
         JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }),
         JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
@@ -3994,8 +3994,8 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
       const lines = String(mcpRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
       const toolsList = lines.find(m => m.id === 2).result.tools;
       const names = new Set(toolsList.map(t => t.name));
-      assert.strictEqual(toolsList.length, 47, `Expected 47 MCP tools, got ${toolsList.length}`);
-      ['penny_tokenize_room', 'penny_p2p_status', 'penny_p2p_submit_job', 'penny_p2p_publish_public', 'penny_p2p_query_graph', 'penny_pull_chat_history'].forEach(n => {
+      assert.strictEqual(toolsList.length, 48, `Expected 48 MCP tools, got ${toolsList.length}`);
+      ['penny_tokenize_room', 'penny_p2p_status', 'penny_p2p_submit_job', 'penny_p2p_publish_public', 'penny_p2p_query_graph', 'penny_pull_chat_history', 'penny_search_rooms'].forEach(n => {
         assert.ok(names.has(n), `Missing MCP tool ${n}`);
       });
       const stJson = JSON.parse(lines.find(m => m.id === 3).result.content[0].text);
@@ -4458,6 +4458,142 @@ async function runV37WritePathAndChatLedgerSuite(errorCodesSet, warnings) {
   return s.finish();
 }
 
+async function runNodeTopicSearchSuite(errorCodesSet, warnings) {
+  const s = makeSuiteRunner(errorCodesSet, warnings);
+
+  await s.runCheck('Weighted topic ranking, salience boost & INV_2 lightweight results', () => {
+    const state = Engine.createInitialConsoleState();
+    const longBody = 'freight dispatch lane '.repeat(40);
+    Engine.create_fractal_room(state, {
+      id: 'room-srch-probation',
+      title: 'Freight Dispatch Rules',
+      subject: 'Freight dispatch lane timing.',
+      body: longBody,
+      reason: 'Draft ungrounded note.'
+    });
+    Engine.create_fractal_room(state, {
+      id: 'room-srch-grounded',
+      title: 'Freight Dispatch Rules',
+      subject: 'Freight dispatch lane timing.',
+      body: longBody,
+      reason: 'Approved freight dispatch contract.',
+      human_approved: true
+    });
+    const res = Engine.search_rooms(state, { query: 'freight dispatch' });
+    assert.strictEqual(res.ok, true);
+    assert.strictEqual(res.total_matches, 2);
+    assert.strictEqual(res.results[0].room_id, 'room-srch-grounded', 'Grounded room (sal 0.72) must outrank probation (sal 0.45)');
+    assert.strictEqual(res.results[0].body, undefined, 'INV_2: full body must not be returned');
+    assert.strictEqual(res.results[0].lean_code, undefined, 'INV_2: raw lean_code must not be returned');
+    assert.ok(res.results[0].snippet.length <= 185);
+    assert.ok(res.results[0].matched_fields.includes('title'));
+    return `top=${res.results[0].room_id} score=${res.results[0].score} > ${res.results[1].score}`;
+  });
+
+  await s.runCheck('INV_3 stale suppression hides STALE rooms unless include_stale=true', () => {
+    const state = Engine.createInitialConsoleState();
+    Engine.create_fractal_room(state, { id: 'room-srch-old', title: 'Legacy Tariffs', reason: 'Old tariff sheet.', human_approved: true });
+    Engine.create_fractal_room(state, { id: 'room-srch-new', title: 'Current Tariffs', reason: 'New tariff sheet.', human_approved: true });
+    Engine.mark_room_stale(state, 'room-srch-old', { superseded_by_id: 'room-srch-new', reason: 'Updated.' });
+
+    const defRes = Engine.search_rooms(state, { query: 'tariffs' });
+    assert.strictEqual(defRes.results.length, 1);
+    assert.strictEqual(defRes.results[0].room_id, 'room-srch-new');
+
+    const withStale = Engine.search_rooms(state, { query: 'tariffs', include_stale: true });
+    assert.strictEqual(withStale.results.length, 2);
+    assert.strictEqual(withStale.results[0].room_id, 'room-srch-new', 'Active room must outrank STALE');
+    assert.strictEqual(withStale.results[1].room_id, 'room-srch-old');
+    return 'STALE hidden by default, ranked last when include_stale=true';
+  });
+
+  await s.runCheck('include_chat finds topics buried only in cleared chat turns', () => {
+    const state = Engine.createInitialConsoleState();
+    Engine.create_fractal_room(state, { id: 'room-srch-chat', title: 'Operations Notes', reason: 'Ops room.', human_approved: true });
+    const msg = Engine.appendMessage(state, {
+      role: 'user',
+      text: 'Remember the special reefer thermometer calibration code ZEBRA-77.',
+      room_id: 'room-srch-chat',
+      preserve_room_body: true
+    });
+    Engine.clear_context_window(state);
+
+    const noChat = Engine.search_rooms(state, { query: 'ZEBRA-77', include_chat: false });
+    assert.strictEqual(noChat.total_matches, 0);
+
+    const withChat = Engine.search_rooms(state, { query: 'ZEBRA-77', include_chat: true });
+    assert.strictEqual(withChat.total_matches, 1);
+    assert.strictEqual(withChat.results[0].room_id, 'room-srch-chat');
+    assert.ok(withChat.results[0].matched_fields.includes('chat_history'));
+    assert.ok(withChat.results[0].matched_chat_seqs.includes(msg.seq));
+    assert.ok(withChat.results[0].snippet.includes('ZEBRA-77'));
+    return `matched cleared chat #${msg.seq}`;
+  });
+
+  await s.runCheck('HTTP /api/console/search, MCP penny_search_rooms & console UI search inputs', async () => {
+    const testPort = await getFreePort();
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'penny-qa-srch-'));
+    const stateFile = path.join(tmpDir, 'exocortex_console.json');
+    const initState = Engine.createInitialConsoleState();
+    Engine.create_fractal_room(initState, {
+      id: 'room-srch-http',
+      title: 'Cold Chain Compliance',
+      subject: 'Monitor trailer temperature alarms.',
+      reason: 'Safety contract.',
+      human_approved: true
+    });
+    fs.writeFileSync(stateFile, JSON.stringify(initState, null, 2), 'utf8');
+
+    const srvProc = spawn(process.execPath, [path.join(PROJECT_DIR, 'server.js')], {
+      env: Object.assign({}, process.env, {
+        PORT: String(testPort),
+        PENNY_DATA_DIR: tmpDir,
+        PENNY_STATE_FILE: stateFile,
+        PENNY_AUTH_DISABLED: '1',
+        PENNY_DISABLE_CLOUD_WORKER: '1',
+        PENNY_DISABLE_TUNNEL: '1'
+      }),
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const baseUrl = `http://127.0.0.1:${testPort}`;
+    try {
+      await waitForServerReady(baseUrl);
+      const httpRes = await httpRequestJson(`${baseUrl}/api/console/search?q=cold+chain`, 'GET');
+      assert.strictEqual(httpRes.status, 200);
+      assert.strictEqual(httpRes.json.ok, true);
+      assert.strictEqual(httpRes.json.results[0].room_id, 'room-srch-http');
+
+      const reqs = [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'penny_search_rooms', arguments: { query: 'trailer temperature' } } })
+      ].join('\n') + '\n';
+      const mcpRes = spawnSync(process.execPath, [path.join(PROJECT_DIR, 'penny-mcp', 'server.js')], {
+        input: reqs,
+        encoding: 'utf8',
+        timeout: 10000,
+        windowsHide: true,
+        env: Object.assign({}, process.env, { PENNY_DATA_DIR: tmpDir, PENNY_STATE_FILE: stateFile })
+      });
+      assert.strictEqual(mcpRes.status, 0, mcpRes.stderr);
+      const lines = String(mcpRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
+      const toolOut = JSON.parse(lines.find(m => m.id === 2).result.content[0].text);
+      assert.strictEqual(toolOut.ok, true);
+      assert.strictEqual(toolOut.results[0].room_id, 'room-srch-http');
+
+      const html = fs.readFileSync(path.join(PROJECT_DIR, 'console.html'), 'utf8');
+      assert.ok(html.includes('id="diag_search_input"'));
+      assert.ok(html.includes('id="drawer_room_search"'));
+      return 'HTTP + MCP penny_search_rooms + UI search inputs ok';
+    } finally {
+      try { srvProc.kill(); } catch (_) {}
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+    }
+  });
+
+  return s.finish();
+}
+
 async function runAllTests() {
   const started = Date.now();
   const errorCodesSet = new Set();
@@ -4482,7 +4618,8 @@ async function runAllTests() {
     dec28_diagnostics_locked_lean_and_gating: await runDec28DiagnosticsLockedLeanAndGatingSuite(errorCodesSet, warnings),
     p2p_testnet_and_graph_bolt: await runP2pTestnetAndGraphBoltSuite(errorCodesSet, warnings),
     swappable_storage_and_llm: await runSwappableStorageAndLlmSuite(errorCodesSet, warnings),
-    v37_write_path_provenance_and_chat_ledger: await runV37WritePathAndChatLedgerSuite(errorCodesSet, warnings)
+    v37_write_path_provenance_and_chat_ledger: await runV37WritePathAndChatLedgerSuite(errorCodesSet, warnings),
+    node_topic_search: await runNodeTopicSearchSuite(errorCodesSet, warnings)
   };
 
   let passed = 0;

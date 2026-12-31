@@ -57,6 +57,7 @@
               <button type="button" class="diag-pill" data-owner="COLLAPSE_READY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'COLLAPSE_READY')">Solid</button>
               <button type="button" id="diag_entropy_toggle" class="diag-pill" aria-pressed="false" onclick="toggleHighEntropyFilter()">High Entropy ≥ 45%</button>
             </div>
+            <input type="search" id="diag_search_input" class="diag-search-input" placeholder="Search nodes / topics..." aria-label="Search nodes by topic" oninput="setDiagnosticsFilter('search', this.value)" style="font-size:0.78rem;padding:4px 8px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;min-width:170px;">
             <label class="diag-sort-label">
               <span>Sort:</span>
               <select id="diag_sort_select" onchange="setDiagnosticsFilter('sort_by', this.value)">
@@ -252,6 +253,7 @@
 
         <div class="drawer-section">
           <div class="drawer-title">Topics in Memory</div>
+          <input type="search" id="drawer_room_search" placeholder="Search rooms..." aria-label="Filter rooms by topic" oninput="setDrawerRoomSearch(this.value)" style="width:100%;margin:6px 0;font-size:0.78rem;padding:5px 8px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;box-sizing:border-box;">
           <div id="drawer_rooms_list" class="drawer-list"></div>
         </div>
 

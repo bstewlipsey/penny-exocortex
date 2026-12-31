@@ -1886,6 +1886,11 @@ function toolPennyPullChatHistory(args = {}) {
   return Engine.pull_room_chat_history(state, args || {});
 }
 
+function toolPennySearchRooms(args = {}) {
+  const { state } = readConsoleStateSafe();
+  return Engine.search_rooms(state, args || {});
+}
+
 const TOOLS = [
   {
     name: 'penny_health',
@@ -2647,6 +2652,25 @@ const TOOLS = [
       },
       additionalProperties: false
     }
+  },
+  {
+    name: 'penny_search_rooms',
+    description: 'Search Fractal Rooms and saved/cleared chat history by topic with weighted ranking and salience boost. Returns lightweight headers + snippet only (INV_2) and hides STALE rooms by default (INV_3).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', description: 'Topic or keywords to search for across nodes and saved chat.' },
+        project_id: { type: 'string', description: 'Optional project scope (defaults to active project or all).' },
+        states: { type: 'array', items: { type: 'string' }, description: 'Optional room state filter array.' },
+        include_stale: { type: 'boolean', description: 'Include STALE superseded rooms (default false).' },
+        include_chat: { type: 'boolean', description: 'Search room-linked saved & cleared chat messages (default true).' },
+        grounding_status: { type: 'string', enum: ['PROBATION', 'GROUNDED', 'VERIFIED_GROUNDED'], description: 'Optional grounding status filter.' },
+        visibility: { type: 'string', enum: ['PRIVATE_TOKENIZED', 'PUBLIC_SHARED'], description: 'Optional visibility filter.' },
+        limit: { type: 'integer', description: 'Max results returned (1-100, default 15).' }
+      },
+      required: ['query'],
+      additionalProperties: false
+    }
   }
 ];
 
@@ -2737,6 +2761,7 @@ async function dispatchRpcRequest(req) {
       else if (name === 'penny_p2p_publish_public') out = await toolPennyP2pPublishPublic(args);
       else if (name === 'penny_p2p_query_graph') out = toolPennyP2pQueryGraph(args);
       else if (name === 'penny_pull_chat_history') out = toolPennyPullChatHistory(args);
+      else if (name === 'penny_search_rooms') out = toolPennySearchRooms(args);
       else {
         return { response: { jsonrpc: '2.0', id: req.id, error: { code: -32602, message: `Unknown tool: ${name}` } } };
       }
