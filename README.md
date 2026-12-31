@@ -8,6 +8,15 @@ Instead of dumping bloated chat transcripts into a context window and hoping the
 
 ---
 
+## Browse Penny Modeling Itself (No Download Needed)
+
+Want to see what a real verified Exocortex graph looks like directly in your browser?
+
+- **[`examples/PENNY_SELF_MODEL.md`](examples/PENNY_SELF_MODEL.md)** — Browsable map of Penny modeling its own codebase (**26 Rooms**: 21 `VERIFIED_COLLAPSED` with Formal STE specs + Lean 4 proofs, 5 `STALE` retired/superseded rooms, **31 typed Web edges**).
+- **[`examples/penny_self_model.json`](examples/penny_self_model.json)** — Sanitized raw Exocortex V4 JSON export (no personal projects, messages, or credentials).
+
+---
+
 ## Why Local-First (Not Blockchain / P2P)?
 
 Real-world profiling showed that Lean 4 compiles contract theorems on a normal laptop CPU in **~1–4 seconds** with zero GPU. Routing simple proofs through strangers on a blockchain adds latency, Sybil/bounty-gaming attack surface, and legal overhead for zero gain:
