@@ -1,0 +1,30 @@
+{
+  "name": "penny-exocortex",
+  "version": "3.6.0",
+  "description": "Fractal knowledge-graph memory engine with Formal STE -> Lean 4 proof verification, pure-JS Graph-Bolt vaultless tokenization, 46 MCP tools, and a model-agnostic P2P verification testnet.",
+  "license": "MIT",
+  "author": "Beef Stew",
+  "main": "exocortex_engine.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run_all.js --pretty",
+    "mcp": "node penny-mcp/server.js",
+    "worker": "node p2p_worker.js --mode validator --compute-share 40",
+    "cli": "node penny_cli.js"
+  },
+  "keywords": [
+    "lean4",
+    "mcp",
+    "knowledge-graph",
+    "formal-verification",
+    "llm-memory",
+    "asd-ste100",
+    "privacy",
+    "tokenization",
+    "p2p"
+  ],
+  "dependencies": {}
+}

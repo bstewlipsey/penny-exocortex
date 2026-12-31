@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "exocortex_v36": {
+      ".read": "auth != null && auth.uid === 'YOUR_FIREBASE_OWNER_UID'",
+      ".write": "auth != null && auth.uid === 'YOUR_FIREBASE_OWNER_UID'"
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "console": {
+          ".validate": "newData.hasChildren() || newData.val() === null"
+        },
+        "settings": {
+          ".validate": "newData.hasChildren() || newData.val() === null"
+        },
+        "jobs": {
+          ".validate": "newData.hasChildren() || newData.val() === null"
+        }
+      }
+    }
+  }
+}

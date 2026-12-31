@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Penny · 3-Layer Mind &amp; Project Map</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="v37-slim-header">
+    <div class="header-top-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0;">
+        <h1 style="font-size: 0.98rem; margin: 0;">Penny · Exocortex</h1>
+        <span id="header_focus_breadcrumb" class="header-focus-breadcrumb" title="Current active focus">🎯 Loading focus...</span>
+      </div>
+      <div class="header-controls-row" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+        <div class="view-mode-group" role="tablist" aria-label="Middle Window View">
+          <button id="mode_btn_rooms" class="view-mode-btn active" role="tab" onclick="switchExocortexView('rooms')">🗂️ Body</button>
+          <button id="mode_btn_web" class="view-mode-btn" role="tab" onclick="switchExocortexView('web')">🗺️ Web Map</button>
+          <a href="/console" class="view-mode-btn" style="text-decoration: none; display: inline-flex; align-items: center;" title="Open Infinite-Scroll Penny Console">💻 Console</a>
+        </div>
+        <div class="jargon-level-group" role="group" aria-label="Jargon Level">
+          <button type="button" id="jargon_btn_plain_english" class="jargon-level-btn active" onclick="setJargonLevel('plain_english')" title="Simple everyday words, zero unexplained jargon">Plain English</button>
+          <button type="button" id="jargon_btn_balanced" class="jargon-level-btn" onclick="setJargonLevel('balanced')" title="Plain English first with key names in parentheses">Balanced</button>
+          <button type="button" id="jargon_btn_tech_talk" class="jargon-level-btn" onclick="setJargonLevel('tech_talk')" title="Full technical details, schema names, and code">Tech Talk</button>
+        </div>
+        <button id="btn_api_key" onclick="toggleApiKeyPanel()" style="padding: 4px 9px; font-size: 0.7rem; background-color: #4F46E5;">⚙ Settings</button>
+        <button id="btn_pro_tools" class="secondary" onclick="toggleProToolsPanel()" style="padding: 4px 9px; font-size: 0.7rem;">🛠️ Tools</button>
+        <div id="cf_url_display_wrap" style="display: none; align-items: center; gap: 5px; background: #EEF2FF; border: 1px solid #C7D2FE; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem;">
+          <span style="font-weight: 700; color: #3730A3;">📱 Cloud:</span>
+          <code id="cf_active_url_text" style="color: #1E40AF; font-weight: 600; font-family: ui-monospace, monospace;">http://localhost:3000</code>
+          <button type="button" id="btn_copy_cf_url" onclick="copyActiveCloudflareUrl()" style="padding: 1px 7px; font-size: 0.65rem; background: #2563EB; font-weight: 700; border-radius: 4px;">📋 Copy</button>
+        </div>
+        <span id="active_user_badge" style="font-size: 0.7rem; font-weight: 700; color: #1E40AF; background: #EFF6FF; border: 1px solid #BFDBFE; padding: 2px 7px; border-radius: 12px;">👤 penny</span>
+        <button type="button" id="btn_header_signout" class="secondary" onclick="signOutFirebaseAuth()" style="display: none; padding: 2px 8px; font-size: 0.66rem;" title="Sign out of Firebase">Sign Out</button>
+        <span id="sync_status" style="font-size: 0.72rem; color: var(--success); font-weight: bold;">● Checking...</span>
+      </div>
+    </div>
+
+    <!-- Collapsible Pro Tools Bar (keeps main header clean while preserving 100% power) -->
+    <div id="pro_tools_panel" style="display: none; align-items: center; justify-content: space-between; background-color: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 6px 12px; width: 100%; gap: 8px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted);">PRO / DEV TOOLS:</span>
+        <button id="btn_leaf0_run" class="secondary" onclick="runBottomUpLeafZeroVerification()" style="padding: 3px 9px; font-size: 0.7rem;" title="Run isolated tests on bottom-level functions">🧪 Verify All Functions</button>
+        <select id="what_if_target_project" class="model-select" title="Compare active project against another project without changing links" onchange="if(state.what_if_bridge_active) runWhatIfBridgeScan()">
+          <option value="Sandbox_Compare_B">Compare With: Project B</option>
+          <option value="Sandbox_Compare_A">Compare With: Project A</option>
+          <option value="Penny_Self_Target">Compare With: Penny Project</option>
+          <option value="Auto_Pitcher">Compare With: Auto Pitcher</option>
+        </select>
+        <button id="btn_what_if_bridge" class="room-tab-btn" onclick="toggleWhatIfBridgeMode()" title="Show dashed purple preview lines where two projects share logic">👻 Preview Connections: OFF</button>
+        <button id="btn_device_id" class="secondary" onclick="toggleDeviceId()" title="Simulate PC vs Mobile sync" style="padding: 3px 8px; font-size: 0.7rem;">💻 Device: PC</button>
+        <button id="btn_retitle" class="secondary" onclick="retitleExistingNodes()" style="padding: 3px 9px; font-size: 0.7rem;">✨ Clean Up Titles</button>
+        <button id="btn_audit_ledger" class="secondary" onclick="toggleAuditLedgerPanel()" style="padding: 3px 9px; font-size: 0.7rem; background: #FFFBEB; color: #B45309; border-color: #FDE68A; font-weight: 700;" title="View user edit history & 1-click undo">📜 User Audit &amp; Undo (0)</button>
+        <button id="btn_export_clone" class="secondary" onclick="exportRunnableClone()" style="padding: 3px 9px; font-size: 0.7rem; background: #ECFDF5; color: #065F46; border-color: #A7F3D0; font-weight: 700;">🧬 Export Runnable Clone</button>
+        <button id="btn_load_self_build" class="secondary" onclick="loadExocortexSelfBuildSpec()" style="padding: 3px 9px; font-size: 0.7rem; background: #EFF6FF; color: #1E40AF; border-color: #BFDBFE; font-weight: 700;">📥 Load Exocortex Self-Build Spec</button>
+      </div>
+      <span style="font-size: 0.68rem; color: var(--text-muted);">Tip: Double-click <code>Start_Penny.bat</code> to run local file scanners (:3000 &amp; :3001)</span>
+    <!-- Collapsible User Edit Audit & 1-Click Undo Drawer -->
+    <div id="audit_ledger_panel" style="display: none; flex-direction: column; background-color: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; width: 100%; gap: 6px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 8px;">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <strong style="font-size: 0.78rem; color: var(--text-color);">📜 User Edits Audit Ledger</strong>
+          <span style="font-size: 0.68rem; color: var(--text-muted);">(Attributes every edit to user &amp; allows instant 1-click Undo)</span>
+        </div>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <button type="button" class="secondary" onclick="undoLastUserAction()" style="padding: 3px 9px; font-size: 0.7rem; background: #FEF3C7; color: #92400E; font-weight: 700;">↩ Undo Last Edit</button>
+          <button type="button" class="secondary" onclick="toggleAuditLedgerPanel()" style="padding: 2px 7px; font-size: 0.68rem;">✕ Close</button>
+        </div>
+      </div>
+      <div id="audit_ledger_list" style="max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem;"></div>
+    </div>
+
+    </div>
+    
+    <!-- Collapsible API Key & Live Model Discovery Panel -->
+    <div id="api_key_panel" style="display: none; flex-direction: column; background-color: var(--panel-subtle); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; width: 100%; gap: 8px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 8px; flex: 1;">
+          <label for="gemini_api_key_input" style="font-size: 0.75rem; font-weight: bold; color: var(--text-muted); min-width: 90px;">GEMINI KEY:</label>
+          <input type="password" id="gemini_api_key_input" placeholder="Enter Gemini API Key (AQ... / AIza...)" style="flex: 1; padding: 4px 8px; font-size: 0.8rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-color); color: var(--text-color);" />
+          <button onclick="saveGeminiApiKey()" style="padding: 4px 12px; font-size: 0.75rem;">Save Key</button>
+          <button class="secondary" onclick="clearGeminiApiKey()" style="padding: 4px 12px; font-size: 0.75rem;">Clear</button>
+        </div>
+        <span id="gemini_key_status" style="font-size: 0.75rem; font-weight: bold; color: var(--text-muted);">Heuristic Mode (No Key)</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px dashed var(--border-color); padding-top: 6px;">
+        <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">FAST / RETRY 1-2:
+          <select id="gemini_model_fast" class="model-select" onchange="saveSelectedModels()"></select>
+        </label>
+        <label style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">STRONG / RETRY 3:
+          <select id="gemini_model_strong" class="model-select" onchange="saveSelectedModels()"></select>
+        </label>
+        <button id="btn_refresh_models" class="secondary" onclick="fetchAvailableGeminiModels(true)" style="padding: 3px 10px; font-size: 0.72rem;">🔄 Fetch Available Models</button>
+        <span id="gemini_models_status" style="font-size: 0.7rem; color: var(--text-muted);">Default models loaded</span>
+      </div>
+      <div style="display: none; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed var(--border-color); padding-top: 6px;">
+        <label for="cf_base_url_input" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">CLOUDFLARE HTTPS URL:</label>
+        <input type="url" id="cf_base_url_input" placeholder="Auto (current https://*.trycloudflare.com origin) or paste https://..." style="flex: 1; min-width: 190px; padding: 4px 8px; font-size: 0.76rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-color); color: var(--text-color);" />
+        <button type="button" onclick="saveCloudflareEndpoint()" style="padding: 4px 10px; font-size: 0.72rem;">Save URL</button>
+        <button type="button" class="secondary" onclick="resetCloudflareEndpoint()" style="padding: 4px 10px; font-size: 0.72rem;">Auto</button>
+        <span id="cf_endpoint_status" style="font-size: 0.7rem; color: var(--text-muted);">Checking origin...</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed var(--border-color); padding-top: 6px;">
+        <label for="firebase_db_url_input" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">🔥 FIREBASE 24/7 DB URL:</label>
+        <input type="url" id="firebase_db_url_input" placeholder="https://your-project-default-rtdb.firebaseio.com" style="flex: 1; min-width: 190px; padding: 4px 8px; font-size: 0.76rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-color); color: var(--text-color);" />
+        <button type="button" onclick="saveFirebaseDbUrl()" style="padding: 4px 10px; font-size: 0.72rem; background: #EA580C;">Save &amp; Sync Cloud</button>
+        <span id="firebase_sync_status" style="font-size: 0.7rem; color: var(--text-muted);">Cloud Sync: Off</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed var(--border-color); padding-top: 6px;">
+        <label for="firebase_web_api_key_input" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">🔐 CLOUD LOGIN:</label>
+        <input type="password" id="firebase_web_api_key_input" placeholder="Firebase Web API Key (from Project Settings)" style="min-width: 175px; flex: 1; padding: 4px 8px; font-size: 0.74rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-color); color: var(--text-color);" autocomplete="off" />
+        <input type="email" id="firebase_auth_email_input" placeholder="Your email" style="min-width: 165px; padding: 4px 8px; font-size: 0.74rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-color); color: var(--text-color);" autocomplete="username" />
+        <input type="password" id="firebase_auth_password_input" placeholder="Password" style="min-width: 130px; padding: 4px 8px; font-size: 0.74rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-color); color: var(--text-color);" autocomplete="current-password" />
+        <button type="button" id="btn_firebase_signin" onclick="signInFirebaseAuth()" style="padding: 4px 10px; font-size: 0.72rem; background: #059669;">Sign In &amp; Sync</button>
+        <button type="button" id="btn_firebase_signout" class="secondary" onclick="signOutFirebaseAuth()" style="display: none; padding: 4px 10px; font-size: 0.72rem;">Sign Out</button>
+        <span id="firebase_auth_status" style="font-size: 0.7rem; font-weight: 700; color: var(--text-muted);">🔒 Not signed in</span>
+      </div>
+      <div id="firebase_guest_uids_row" style="display: none; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px dashed var(--border-color); padding-top: 6px;">
+        <label for="firebase_guest_uids_input" style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">👥 GUEST UIDs (Owner):</label>
+        <input type="text" id="firebase_guest_uids_input" placeholder="Paste Guest Firebase UID(s), comma-separated" style="flex: 1; min-width: 210px; padding: 4px 8px; font-size: 0.74rem; border: 1px solid var(--border-color); border-radius: 4px; background-color: var(--bg-color); color: var(--text-color);" />
+        <button type="button" onclick="saveAllowedGuestUids()" style="padding: 4px 10px; font-size: 0.72rem; background: #2563EB;">Save Guest Access</button>
+        <span id="firebase_guest_status" style="font-size: 0.7rem; color: var(--text-muted);"></span>
+      </div>
+    </div>
+
+    <!-- Friendly Scan Status & Offline Helper Banner -->
+    <div id="project_scan_banner" class="scan-helper-banner">
+      <span id="project_scan_banner_text"></span>
+      <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+        <button id="btn_load_builtin_penny" onclick="loadBuiltInPennySelfMap()" style="display: none; padding: 3px 9px; font-size: 0.7rem; background-color: #2563EB;">⚡ Load Penny Map Now</button>
+        <button onclick="document.getElementById('autopitcher_file_picker').click()" class="secondary" style="padding: 3px 9px; font-size: 0.7rem;">📂 Pick Files From Computer</button>
+        <button onclick="dismissProjectScanBanner()" class="secondary" style="padding: 2px 7px; font-size: 0.68rem;">✕</button>
+      </div>
+    </div>
+
+    <!-- Visible Focus Shift / Transition Banner -->
+    <div id="focus_shift_banner" class="focus-shift-banner" style="display: none;"></div>
+
+    <!-- Visible Gemini API Error Banner -->
+    <div id="gemini_error_banner" style="display: none; align-items: center; justify-content: space-between; background-color: #FEE2E2; border: 1px solid #FCA5A5; color: #991B1B; border-radius: 6px; padding: 8px 12px; font-size: 0.8rem; font-weight: bold; width: 100%;">
+      <span id="gemini_error_text">🔴 Gemini API Error [HTTP 400]: Invalid key.</span>
+      <button onclick="dismissGeminiError()" style="padding: 2px 8px; font-size: 0.7rem; background-color: #EF4444; border-radius: 4px;">Dismiss</button>
+    </div>
+  </header>
+
+  <div id="main_container" class="v37-three-window-shell">
+    <!-- WINDOW 1 (LEFT): FOLDERS VIEW -->
+    <aside id="win_folders" class="win-pane win-folders" aria-label="Folders View">
+      <div class="win-pane-hdr win-folders-header">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+          <span class="win-pane-title">📁 Folders</span>
+          <div style="display: flex; align-items: center; gap: 4px;">
+            <button type="button" id="btn_new_project_quick" class="secondary" onclick="openNewProjectModal()" title="Create a new project from an idea or local files" style="padding: 2px 7px; font-size: 0.66rem; font-weight: 700;">+ New</button>
+            <button type="button" id="btn_delete_custom_project" class="secondary btn-delete-project" onclick="onDeleteProjectClick()" title="Delete active project" style="padding: 2px 6px; font-size: 0.66rem;">🗑</button>
+          </div>
+        </div>
+        <select id="project_switcher" class="project-switcher" onchange="switchProject(this.value)" style="width: 100%; font-size: 0.72rem;">
+          <option value="Auto_Pitcher">Auto Pitcher (Your Bot)</option>
+          <option value="Penny_Self_Target">Penny Project (Safe Clone :3001)</option>
+          <option value="Sandbox_Compare_A">Compare Project A</option>
+          <option value="Sandbox_Compare_B">Compare Project B</option>
+          <option value="__NEW_PROJECT__">➕ + New Project...</option>
+        </select>
+        <input type="text" id="rooms_search_input" placeholder="Filter folders &amp; cards..."
+          style="width: 100%; padding: 4px 8px; font-size: 0.71rem; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color); outline: none;"
+          oninput="onRoomsSearchInput(this.value)" />
+      </div>
+      <div class="win-folders-body">
+        <section id="v36_rail_graph_tree" class="v36-rail-section v36-rail-tree"></section>
+        <section id="v36_rail_emotion" class="v36-rail-section v36-rail-emotion"></section>
+      </div>
+    </aside>
+
+    <div id="win_resizer_left" class="win-resizer" data-resizer="left" title="Drag to resize Folders window"></div>
+
+    <!-- WINDOW 2 (MIDDLE): THE NOW / BODY (OR WEB MAP) -->
+    <main id="win_body" class="win-pane win-body" aria-label="Current Focus Body">
+      <div id="rooms_panel" class="win-body-rooms">
+        <div id="v36_screen_flip_bar" class="v36-screen-flip-bar"></div>
+        <section id="v36_room_bubble" class="v36-room-bubble v37-now-hero"></section>
+        <section id="v36_room_flow_stage" class="v36-room-flow-stage"></section>
+        <section id="v36_bottom_lean_yaml" class="v36-bottom-lean-yaml"></section>
+        <details id="v36_classic_details_drawer" class="v36-classic-details-drawer">
+          <summary>📋 Node Inspector, Wiki &amp; Queue Details</summary>
+          <div id="rooms_wiki_container"></div>
+          <div id="rooms_queue_container"></div>
+        </details>
+      </div>
+
+      <!-- MIDDLE SWAP: WEB MAP (Left Folders & Right AI Chat remain visible) -->
+      <div id="right_panel" class="win-body-web">
+        <div style="padding: 8px 12px 4px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; flex-wrap: wrap; gap: 6px;">
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <span class="layer-badge-project">🗺️ WEB · AI Live Mind (Read-Only)</span>
+            <button id="btn_web_scope" class="room-tab-btn active" onclick="toggleWebScope()" title="Toggle between Focus + 1-Hop Neighborhood and Full Project Map">🎯 Focus + 1-Hop</button>
+            <button id="btn_web_mermaid_blueprint" class="room-tab-btn" onclick="toggleWebMermaidBlueprint()" title="Toggle rendered Mermaid State Blueprint from Rooms Spec">📐 State Blueprint</button>
+            <button id="btn_web_nested_zoom" class="room-tab-btn" onclick="toggleWebNestedZoomOut()" title="Toggle zoomed-out Web idea-bubble graph &amp; room pointer trees">🔍 Idea Bubbles</button>
+            <button id="btn_web_reframe" class="room-tab-btn" onclick="reframeWholeGraphFromRawImmutable({ re_split: false }, state)" title="Re-frame active project from verbatim raw_immutable" style="background: #EFF6FF; color: #1D4ED8; border-color: #93C5FD; font-weight: 700;">🔄 Re-Frame</button>
+            <button id="btn_problem_filter" class="secondary" onclick="toggleProblemConnectorFilter()" style="padding: 3px 8px; font-size: 0.7rem; border-color: var(--warning); color: var(--warning); font-weight: bold; border-radius: 12px; display: none;">🔗 Unlinked Cards (0)</button>
+            <button id="btn_scan_project" onclick="scanActiveProjectCodebase()" style="padding: 4px 10px; font-size: 0.72rem; background-color: #059669; color: white; border: none; border-radius: 6px; font-weight: bold;">🔍 Scan Files</button>
+          </div>
+        </div>
+        <div id="web_ai_live_hud" class="web-ai-live-hud">
+          <span style="font-weight:700;color:#0F172A;">🤖 AI Live Mind:</span>
+          <span id="web_ai_focus_chip" class="web-hud-chip">Focus: None</span>
+          <span id="web_ai_action_chip" class="web-hud-chip web-hud-action">Last AI Move: Idle</span>
+          <input type="file" id="autopitcher_file_picker" accept=".gs,.js,.ts,.html,.css,.json,.txt" multiple style="display: none;" onchange="onAutoPitcherFilePicked(event)" />
+          <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="btn_compile_project" onclick="openProjectCompilerModal()" title="Combine & Build: assemble approved specs and code cards into a single runnable project bundle" style="padding: 3px 9px; font-size: 0.7rem; background-color: #7C3AED; color: white; border: none; border-radius: 6px; font-weight: bold;">🔨 Combine &amp; Build</button>
+            <button class="secondary" onclick="exportMasterBlueprint()" style="padding: 3px 9px; font-size: 0.7rem; border-radius: 6px;">📋 Copy Summary</button>
+          </div>
+        </div>
+        <div id="web_mermaid_blueprint" class="web-mermaid-blueprint" style="display: none;"></div>
+        <div id="web_canvas_container">
+          <canvas id="web_canvas" width="1000" height="1000"></canvas>
+          <div id="web_nodes_layer"></div>
+        </div>
+      </div>
+
+      <div id="emotion_panel" style="display: none;"><div id="emotion_story_container"></div></div>
+      <div id="wiki_logic_panel" style="display: none;"><div id="wiki_logic_container"></div></div>
+    </main>
+
+    <div id="win_resizer_right" class="win-resizer" data-resizer="right" title="Drag to resize AI Chat window"></div>
+
+    <!-- WINDOW 3 (RIGHT): FULL-HEIGHT GEMINI-STYLE AI CHAT & HUMAN APPROVAL GATE -->
+    <aside id="win_ai_chat" class="win-pane win-ai-chat" aria-label="AI Chat Window">
+      <div class="win-pane-hdr win-chat-header gemini-chat-header">
+        <div style="display: flex; align-items: center; gap: 7px; min-width: 0;">
+          <svg class="gemini-sparkle-svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <defs>
+              <linearGradient id="geminiSparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4285F4"/>
+                <stop offset="50%" stop-color="#9B72CB"/>
+                <stop offset="100%" stop-color="#D96570"/>
+              </linearGradient>
+            </defs>
+            <path fill="url(#geminiSparkGrad)" d="M12 2C12.5 7.4 16.6 11.5 22 12C16.6 12.5 12.5 16.6 12 22C11.5 16.6 7.4 12.5 2 12C7.4 11.5 11.5 7.4 12 2Z"/>
+          </svg>
+          <span class="gemini-brand-title">Penny</span>
+          <span id="zone_ai_status_pill" onclick="testZoneAiConnection()" title="Click to test/connect Gemini API Key" style="cursor: pointer; font-weight: 600; padding: 1px 7px; border-radius: 999px; font-size: 0.62rem; background: #F0F4F9; color: #5F6368; border: 1px solid #DFE3EB;">🟠 Offline</span>
+        </div>
+        <div style="display: flex; gap: 2px; align-items: center; flex-shrink: 0;">
+          <button type="button" class="gemini-icon-btn" onclick="clearFocusSelection()" title="Switch Focus Node">🔄</button>
+          <button type="button" class="gemini-icon-btn" onclick="nextNode(state.zone_pinned_id || state.active_focus)" title="Next Important Card">➡</button>
+          <button type="button" id="btn_clear_context_window" class="gemini-clear-ctx-btn" onclick="clearZoneContextWindow()" title="Clear AI chat &amp; reset context window (keeps your cards &amp; graph)">🧹 Clear Context</button>
+        </div>
+      </div>
+
+      <section id="zone_ai_chat" class="v37-docked-chat-shell">
+        <div id="v36_capture_chat_header" class="v36-capture-chat-header gemini-scope-strip">
+          <span id="v36_capture_scope_label" class="v36-capture-scope-label">🎯 Room · Focus</span>
+          <span id="copilot_grill_indicator" style="font-size: 0.62rem; color: #5F6368; font-weight: 600; flex-shrink: 0;">🎯 Scoped</span>
+        </div>
+
+        <div id="v36_capture_chat_body" class="v36-capture-chat-body">
+          <div id="v36_capture_chat_messages" class="v36-capture-chat-messages"></div>
+        </div>
+
+        <section id="staging_bar" style="display: none; margin-bottom: 0; flex-shrink: 0;">
+          <h3 style="font-size: 0.71rem; margin: 0 0 4px;">📥 Pending Approvals (Your Call)</h3>
+          <div id="staging_list"></div>
+        </section>
+
+        <details id="legacy_paste_drawer" class="zone-scratchpad-drawer" style="display: none; background: var(--panel-bg); border: 1px solid #E3E8F0; border-radius: 12px; padding: 5px 9px; flex-shrink: 0;">
+          <summary style="font-size: 0.65rem; font-weight: 600; color: #5F6368; cursor: pointer;">📝 Scratchpad / Manual Split</summary>
+          <section id="gnosis_ingest" style="border: none; box-shadow: none; padding: 4px 0 2px; gap: 4px; margin: 0;">
+            <textarea id="raw_input" placeholder="Paste raw notes here or directly in the chat box below..." oninput="localStorage.setItem('penny_brain_dump', this.value)"></textarea>
+            <div class="ingest-actions" style="display: flex; flex-wrap: wrap; gap: 5px;">
+              <button id="btn_split" onclick="triggerGnosisSplit()" style="padding: 3px 8px; font-size: 0.66rem;">⚡ Split Into Nodes</button>
+              <button type="button" onclick="createFocusNodeFromPasteOrPrompt()" style="padding: 3px 8px; font-size: 0.66rem; background: #059669;">🎯 New Focus Node</button>
+              <button class="secondary" onclick="clearZoneScratchpad()" style="padding: 3px 8px; font-size: 0.66rem;">🧹 Clear</button>
+            </div>
+          </section>
+        </details>
+
+        <div id="zone_attachments_preview" class="attachments-tray" style="display: none;"></div>
+        <div class="copilot-docked-box gemini-pill-composer">
+          <textarea id="zone_chat_input" rows="1" placeholder="Ask Penny, reply 'Approve 1', or paste notes..."
+            oninput="autoResizeChatInput(this)"
+            onpaste="setTimeout(()=>autoResizeChatInput(this),0)"
+            oncut="setTimeout(()=>autoResizeChatInput(this),0)"
+            onkeydown="if(event.key === 'Enter' && !event.shiftKey){ event.preventDefault(); sendZoneAiChat(); }"></textarea>
+          <div class="copilot-docked-toolbar gemini-composer-bar">
+            <div style="position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;">
+              <button type="button" id="btn_gemini_plus_menu" class="gemini-plus-btn" onclick="toggleGeminiComposerMenu()" title="Attach files &amp; chat tools">+</button>
+              <div id="gemini_composer_menu" class="gemini-composer-menu" style="display: none;">
+                <button type="button" class="gemini-menu-item" onclick="toggleGeminiComposerMenu(false); document.getElementById('zone_file_attach').click()">📎 Attach files or screenshots</button>
+                <button type="button" class="gemini-menu-item" onclick="toggleScratchpadFromMenu()">📝 Toggle Scratchpad</button>
+                <button type="button" class="gemini-menu-item" onclick="toggleGeminiComposerMenu(false); clearZoneContextWindow()">🧹 Clear Context Window</button>
+                <div class="gemini-menu-divider"></div>
+                <button id="btn_grill_mode" type="button" class="room-tab-btn active gemini-menu-toggle" onclick="toggleGrillMode()">🎯 Grill Mode</button>
+                <button id="btn_explain_mode" type="button" class="room-tab-btn gemini-menu-toggle" onclick="toggleExplainMode()">💬 Explain Only</button>
+                <button id="btn_show_chat_code" type="button" class="room-tab-btn gemini-menu-toggle" onclick="toggleShowCodeInChat()">💻 Code in Chat</button>
+              </div>
+              <input type="file" id="zone_file_attach" multiple accept="image/*,.gs,.js,.ts,.html,.css,.json,.md,.txt" style="display: none;" onchange="onZoneFilesAttached(event)" />
+              <button id="btn_zone_approve_fix" class="btn-approve-fix" onclick="applyZoneStagedFix()" style="display: none; padding: 2px 8px; font-size: 0.65rem; border-radius: 999px;">✅ Apply Fix</button>
+            </div>
+            <button id="btn_zone_chat_send" class="gemini-send-btn" onclick="sendZoneAiChat()" title="Send message">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Project Compiler / Whole-Build Modal (Combined Code + AI Explanation + Human Output) -->
+  <div id="project_compiler_modal" class="compiler-modal-backdrop" style="display: none;" onclick="if(event.target === this) closeProjectCompilerModal()">
+    <div class="compiler-modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <div>
+          <strong style="font-size: 0.95rem;">🔨 Combined Project Build · <span id="compiler_project_name"></span></strong>
+          <div id="compiler_test_status" style="font-size: 0.72rem; color: var(--text-muted);">Ready to test or download runnable build.</div>
+        </div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <button onclick="testCombinedBuildOffline()" style="padding: 5px 11px; font-size: 0.74rem; background: var(--success);">▶ Test Build Offline</button>
+          <button onclick="runServerCodeTest()" style="padding: 5px 11px; font-size: 0.74rem; background: #059669;">🧪 Run Code Test</button>
+          <button onclick="downloadCombinedBuild()" style="padding: 5px 11px; font-size: 0.74rem; background: #2563EB;">💾 Download Runnable .js</button>
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;color:var(--text-muted);cursor:pointer;">
+            <input type="checkbox" id="compiler_include_quarantined_chk" onchange="toggleCompilerQuarantined(this.checked)" />
+            Include Quarantined (GC)
+          </label>
+          <button class="secondary" onclick="closeProjectCompilerModal()" style="padding: 5px 10px; font-size: 0.74rem;">✕ Close</button>
+        </div>
+      </div>
+      <div class="compiler-grid-3">
+        <div class="compiler-pane">
+          <strong style="font-size: 0.75rem;">💻 1. Combined Functional Code</strong>
+          <textarea id="compiler_code_out" class="live-code-editor" spellcheck="false" style="min-height: 0;"></textarea>
+        </div>
+        <div class="compiler-pane">
+          <strong style="font-size: 0.75rem;">🤖 2. Full AI System Explanation</strong>
+          <pre id="compiler_ai_out" style="background: #fff; color: var(--text-color); white-space: pre-wrap;"></pre>
+        </div>
+        <div class="compiler-pane">
+          <strong style="font-size: 0.75rem;">🧠 3. Human Spec &amp; Decisions Output</strong>
+          <pre id="compiler_human_out" style="background: #fff; color: var(--text-color); white-space: pre-wrap;"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Project Modal (Mode A: Start from Idea | Mode B: Import from Files / Folder) -->
+  <div id="new_project_modal" class="compiler-modal-backdrop" style="display: none;" onclick="if(event.target === this) closeNewProjectModal()">
+    <div class="compiler-modal-box" style="width: min(760px, 95vw); height: auto; max-height: 88vh; overflow-y: auto;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <strong style="font-size: 0.95rem;">➕ Create New Project</strong>
+        <button type="button" class="secondary" onclick="closeNewProjectModal()" style="padding: 3px 9px; font-size: 0.74rem;">✕ Close</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="new_proj_name" style="font-size: 0.73rem; font-weight: 700;">Project Name *</label>
+        <input type="text" id="new_proj_name" placeholder="e.g., Freight Broker CRM, Portfolio App, Python Scraper..." style="padding: 6px 10px; font-size: 0.78rem; border: 1px solid var(--border-color); border-radius: 6px;" />
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <!-- Mode A: Start from Idea -->
+        <div class="compiler-pane" style="background: #F8FAFC;">
+          <strong style="font-size: 0.76rem;">💡 Mode A — Start from Idea</strong>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">Describe your goal or paste multi-line rules. Penny keeps your original note safe and splits each rule into separate cards while flagging contradictions.</div>
+          <textarea id="new_proj_idea" rows="5" placeholder="What are you building? Who is it for, and what are the main parts?" style="width: 100%; font-size: 0.74rem; padding: 6px 8px; border: 1px solid var(--border-color); border-radius: 6px; resize: vertical; background: #fff;"></textarea>
+          <button type="button" onclick="createNewProjectFromIdea()" style="padding: 6px 12px; font-size: 0.74rem; background: #2563EB; font-weight: 700;">🚀 Create Project from Idea</button>
+        </div>
+        <!-- Mode B: Import from My Files / Folder -->
+        <div class="compiler-pane" style="background: #F0FDF4;"
+          ondragover="event.preventDefault()"
+          ondrop="onNewProjectDrop(event)">
+          <strong style="font-size: 0.76rem;">📂 Mode B — Import from My Files / Folder</strong>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">Read-only import (.js, .ts, .py, .gs, .html, .css, .json, .md, .txt). Automatically ignores node_modules, .git, dist, and binaries.</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px;">
+            <button type="button" class="secondary" onclick="document.getElementById('new_proj_files').click()" style="padding: 4px 9px; font-size: 0.71rem;">📄 Select Files...</button>
+            <button type="button" class="secondary" onclick="document.getElementById('new_proj_folder').click()" style="padding: 4px 9px; font-size: 0.71rem;">📁 Select Folder...</button>
+            <input type="file" id="new_proj_files" multiple accept=".js,.ts,.jsx,.tsx,.py,.gs,.html,.css,.json,.md,.txt" style="display: none;" onchange="onNewProjectFilesSelected(event)" />
+            <input type="file" id="new_proj_folder" webkitdirectory directory multiple style="display: none;" onchange="onNewProjectFilesSelected(event)" />
+          </div>
+          <div id="new_proj_file_preview" style="font-size: 0.68rem; color: var(--text-color); background: #fff; border: 1px dashed var(--border-color); border-radius: 6px; padding: 6px; min-height: 70px; max-height: 130px; overflow-y: auto;">Drop files/folder here or click Select above (0 files queued).</div>
+          <button type="button" onclick="createNewProjectFromFiles()" style="padding: 6px 12px; font-size: 0.74rem; background: #059669; font-weight: 700;">📥 Create &amp; Import Project</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Firebase Login Overlay (Replaces legacy browser Basic Auth popup) -->
+  <div id="firebase_login_overlay" style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px;">
+    <form onsubmit="event.preventDefault(); signInFirebaseFromModal();" style="width: 100%; max-width: 390px; background: var(--panel-bg, #ffffff); color: var(--text-color, #0f172a); border: 1px solid var(--border-color, #cbd5e1); border-radius: 12px; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.35); display: flex; flex-direction: column; gap: 12px;">
+      <div>
+        <h2 style="margin: 0; font-size: 1.1rem;">🔐 Sign In to Penny</h2>
+        <div style="font-size: 0.78rem; color: var(--text-muted, #64748b); margin-top: 4px;">Use your Firebase email &amp; password (or Guest account). One login unlocks both your PC and cloud sync.</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <label for="fb_modal_email" style="font-size: 0.74rem; font-weight: 700;">Email</label>
+        <input type="email" id="fb_modal_email" required placeholder="you@example.com" autocomplete="username" style="padding: 9px 10px; font-size: 0.92rem; border: 1px solid var(--border-color, #cbd5e1); border-radius: 6px; background: var(--bg-color, #f8fafc); color: var(--text-color, #0f172a);" />
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <label for="fb_modal_password" style="font-size: 0.74rem; font-weight: 700;">Password</label>
+        <input type="password" id="fb_modal_password" required placeholder="Your Firebase password" autocomplete="current-password" style="padding: 9px 10px; font-size: 0.92rem; border: 1px solid var(--border-color, #cbd5e1); border-radius: 6px; background: var(--bg-color, #f8fafc); color: var(--text-color, #0f172a);" />
+      </div>
+      <details id="fb_modal_key_details" style="display: none; font-size: 0.74rem; border: 1px dashed var(--border-color, #cbd5e1); border-radius: 6px; padding: 8px;">
+        <summary style="cursor: pointer; font-weight: 700; color: var(--text-muted, #475569);">⚙️ First-Time App Setup (Hidden After Saving Once)</summary>
+        <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+          <div style="font-size: 0.7rem; color: var(--text-muted, #64748b);">Copy the <strong>Web API Key</strong> from <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer" style="color: #2563EB; font-weight: 700;">Firebase Project Settings → General</a> once. After you sign in, this box disappears for all devices and guests.</div>
+          <input type="password" id="fb_modal_api_key" placeholder="AIza... (Firebase Web API Key)" autocomplete="off" style="padding: 7px 9px; font-size: 0.82rem; border: 1px solid var(--border-color, #cbd5e1); border-radius: 6px; background: var(--bg-color, #f8fafc); color: var(--text-color, #0f172a);" />
+        </div>
+      </details>
+      <button type="submit" id="fb_modal_submit_btn" style="padding: 10px 14px; font-size: 0.9rem; font-weight: 700; background: #059669; color: #fff; border: none; border-radius: 7px; cursor: pointer;">Sign In</button>
+      <div id="fb_modal_status" style="font-size: 0.76rem; min-height: 18px; font-weight: 600; color: #B45309;"></div>
+    </form>
+  </div>
+
+  <!-- Inline Highlight-to-Explain Floating Trigger & Popover (0 nodes spawned) -->
+  <button type="button" id="zone_explain_trigger_btn" class="zone-explain-trigger-btn" style="display: none;" onclick="triggerExplainFromFloatingButton(event)">💡 Explain Me</button>
+  <div id="zone_inline_explainer_popover" class="zone-explainer-popover" style="display: none;" role="dialog" aria-label="Plain-English Term Explainer"></div>
+
+  <!-- Mobile Compact Bottom 3-Window + Web Switcher Bar -->
+  <nav id="mobile_pillar_rail_bar" class="mobile-pillar-rail-bar" aria-label="Mobile Window Switcher">
+    <button type="button" id="mobile_pillar_btn_folders" onclick="setMobileActivePillar('folders')">📁 Folders</button>
+    <button type="button" id="mobile_pillar_btn_body" class="active" onclick="setMobileActivePillar('body')">📄 Body</button>
+    <button type="button" id="mobile_pillar_btn_chat" onclick="setMobileActivePillar('chat')">💬 AI Chat</button>
+    <button type="button" id="mobile_pillar_btn_web" onclick="setMobileActivePillar('web')">🗺️ Web</button>
+  </nav>
+
+  <script src="exocortex_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

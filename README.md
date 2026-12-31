@@ -1,0 +1,138 @@
+# Penny (Exocortex V3.6)
+
+**A local-first fractal knowledge-graph memory engine that verifies LLM reasoning in Lean 4, supports any swappable LLM provider, and stores your data tokenized-at-rest across swappable storage backends (Local JSON, SQLite, Firebase RTDB, or custom SQL HTTP).**
+
+Instead of dumping bloated chat transcripts into a context window and hoping the model does not hallucinate, Penny organizes reasoning into bounded fractal **Rooms** with explicit `IF -> DO -> THEN` logic contracts, compiles Formal STE (Simplified Technical English) deterministically into **Lean 4** proofs (`exit_code: 0`, zero `sorry`/`admit`), and runs a blind round-trip back-translation check to catch silent spec weakening (`ERR_SPEC_WEAKENED`).
+
+> **Zero runtime npm dependencies.** Pure Node.js (`>= 18` for core; `node:sqlite` supported on modern Node) + local **Lean 4** (`elan`) or containerized `lean-verifier/`. **No blockchain, no coins, no stranger compute network required.**
+
+---
+
+## Why Local-First (Not Blockchain / P2P)?
+
+Real-world profiling showed that Lean 4 compiles contract theorems on a normal laptop CPU in **~1–4 seconds** with zero GPU. Routing simple proofs through strangers on a blockchain adds latency, Sybil/bounty-gaming attack surface, and legal overhead for zero gain:
+
+- **Your LLM** handles messy human language (drafting structured `IF -> DO -> THEN` YAML and STE).
+- **Your local computer** enforces invariants (`INV_1..INV_4`), locks the Lean column (`ERR_LOCKED_LEAN_COLUMN`), compiles Lean 4 locally in ~1s, and catches drift (`ERR_SPEC_WEAKENED`).
+- **Sharing verified Rooms** needs no consensus layer—just plain JSON / Git / HTTP exports where anyone can re-run `lean` locally to confirm `exit_code: 0`.
+
+---
+
+## Verified Benchmark Scorecard (v7)
+
+Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipynb`) using `google/gemini-3.5-flash-lite` comparing **Control (LLM alone)** vs. **Treatment (LLM + live Penny MCP)**:
+
+| Benchmark | Control | + Penny MCP | Delta |
+| --- | --- | --- | --- |
+| **LogicBench (`n=50`)** | 88.0% (44/50) | **96.0% (48/50)** | **+8.0%**, 0 regressions (default reasoning `9/10 -> 10/10`) |
+| **LongMemEval (`n=16`)** | 43.8% (7/16) | **68.8% (11/16)** | **+25.0%** with **42.9% fewer tokens** (`1.75M -> 1.00M`) |
+| **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
+| **Automated QA Suite (`npm test`)** | — | **84 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks |
+
+*(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*
+
+---
+
+## Architecture Overview
+
+```text
+  [ Swappable LLM: Gemini / OpenAI-Compatible / Local Ollama / Any MCP AI ]
+                       ^   |
+                       |   v   (Optional Graph-Bolt outbound PII scrub)
+        +--------------+---+----------------+
+        |       exocortex_engine.js         |
+        |  • Fractal Rooms (INV_1..INV_4)   |
+        |  • Locked Lean Column             |
+        |  • 6+9 Emotion Metrics & Lenses   |
+        |  • Peircean Abduction (SUPERSEDES)|
+        |  • Graph-Bolt Tokenizer (UMD)     |
+        +--------+-----------------+--------+
+                 |                 |
+                 v                 v
+  [ Local Lean 4 Gate ]     [ Swappable Tokenized-at-Rest Storage ]
+  • precheckLeanContract()  • local_json | sqlite | firebase_rtdb | sql_http
+  • STE -> Lean 4 (~1-4s)   • Private rooms/messages/trace_log/proposals
+  • Back-translation check    tokenized before write; AES-256-GCM reverse-map
+    (ERR_SPEC_WEAKENED)       vault unlocked ONLY with your local account salt
+```
+
+### Key Modules
+
+- **[`exocortex_engine.js`](exocortex_engine.js)** (UMD, Node + Browser, zero deps)
+  - Bounded fractal Rooms (`INV_1` single active zone, `INV_2` zero blind loading, `INV_3` stale suppression, `INV_4` split guards).
+  - **Locked Lean Column (`ERR_LOCKED_LEAN_COLUMN`)**: Chat AI edits `core_goal`, `node_goal`, `intention`, `belief`, and `ste_spec` only—the deterministic STE-to-Lean compiler owns `lean_code`.
+  - **6 Core + 9 Extended Deterministic Emotion Metrics & Focus Compass** with 5 one-click lenses (`penny_ready`, `needs_human`, `silently_outdated`, `spinning_wheels`, `unproven_core`) and non-monotonic Peircean abduction (`SUPERSEDES` sets `weight = 0` while preserving immutable history).
+  - **Graph-Bolt Vaultless Tokenizer**: Pure-JS SHA-256 & HMAC-SHA256 format-preserving tokens (`ENTITY_ALPHA_*`, `VAL_USD_*`, `EMAIL_TOK_*`, etc.) with case-insensitive cross-field referential integrity, STE/Lean keyword protection, fail-closed leak self-check (`ERR_TOKENIZER_LEAK_DETECTED`), and optional Microsoft Presidio HTTP sidecar (`PENNY_PRESIDIO_URL`).
+- **[`storage_adapter.js`](storage_adapter.js)** — **Swappable Tokenized-at-Rest Storage**
+  - Backends: `local_json`, built-in `sqlite` (`node:sqlite`, zero npm deps), `firebase_rtdb`, and custom `sql_http`.
+  - Tokenizes all private Rooms (`visibility !== 'PUBLIC_SHARED'`), messages, edges, proposals, and `trace_log` summaries **before** writing to disk or cloud, storing only tokens + an **AES-256-GCM encrypted reverse-map vault** (`scrypt` key derived from your local account salt). Wrong salt fails closed with `ERR_STORAGE_VAULT_DECRYPT_FAIL`.
+- **[`llm_provider.js`](llm_provider.js)** — **Swappable LLM Provider**
+  - Providers: `gemini`, `openai_compatible` (OpenAI, OpenRouter, Groq, LM Studio, vLLM), and local `ollama` (offline, zero API key required).
+  - Optional **Graph-Bolt outbound scrubbing** replaces private names, currencies, emails, phones, and custom terms *before* prompts leave your PC and unlocks tokens locally on the returned reply.
+- **[`lean_runner.js`](lean_runner.js)**, **[`penny_gates.js`](penny_gates.js)**, & **[`lean-verifier/`](lean-verifier/)**
+  - Real Lean 4 compiler runner with local binary discovery, SHA-256 cache, and optional containerized HTTP verifier (`Dockerfile` + `server.js`).
+- **[`penny-mcp/server.js`](penny-mcp/server.js)** — **46 MCP Tools** over stdio JSON-RPC (or HTTP+OAuth via `mcp_http_oauth.js`).
+- **[`server.js`](server.js)** & **[`console.html`](console.html)** — Local HTTP server, Focus Compass 2D UI, and settings drawer for switching both the **LLM Brain** and **Storage Provider** (with optional Firebase self-hosting via `.firebaserc.example` and `database.rules.example.json`).
+
+---
+
+## Quickstart
+
+### 1. Run the Automated QA Suite (84 checks)
+```bash
+git clone https://github.com/bstewlipsey/penny-exocortex.git
+cd penny-exocortex
+npm test
+```
+
+### 2. Start the Local Server & Console UI
+```bash
+# Local dev without Firebase Auth:
+PENNY_AUTH_DISABLED=1 npm start
+# Open http://localhost:3000/console
+```
+
+*(On Windows PowerShell: `$env:PENNY_AUTH_DISABLED = "1"; npm start`)*
+
+Open the `⋯` menu in `/console` to switch:
+- **LLM Brain:** Google Gemini, any OpenAI-compatible API, or local Ollama (`http://127.0.0.1:11434/api/chat`), plus toggle Graph-Bolt prompt scrubbing.
+- **Storage Provider:** Local JSON, Local SQLite (`node:sqlite`), Firebase RTDB, or custom SQL HTTP, plus toggle AES-256-GCM tokenized-at-rest vaulting and run **Sync & Verify**.
+
+### 3. Connect Any AI via MCP (stdio)
+```bash
+node penny-mcp/server.js
+```
+
+---
+
+## Key HTTP Endpoints
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET / POST /api/llm/config` | View/save swappable LLM provider (`gemini`, `openai_compatible`, `ollama`) and outbound Graph-Bolt scrub flag. Raw API keys are never echoed back. |
+| `GET / POST /api/storage/config` | View/save swappable storage backend (`local_json`, `sqlite`, `firebase_rtdb`, `sql_http`) and `tokenize_at_rest` flag. Returns `salt_fingerprint` only. |
+| `POST /api/storage/sync` | Run `save`, `load`, or `verify_roundtrip` against the active backend with Graph-Bolt + AES-256-GCM vaulting. |
+| `POST /api/tokenizer/preview` | Preview Graph-Bolt tokenization + round-trip unlock (optional Presidio sidecar). |
+| `POST /api/ste/compile-verify` | Compile Formal STE into Lean 4 and verify with local Lean kernel. |
+| `GET /api/console/diagnostics` | Compute 6+9 Emotion Comparator metrics, quadrants, and Emotion Lenses. |
+
+---
+
+## Optional Firebase Setup (Self-Hosting)
+
+Local JSON and SQLite require zero cloud setup. For cross-device Firebase sync:
+1. Copy `.firebaserc.example` to `.firebaserc` and `database.rules.example.json` to `database.rules.json`.
+2. Fill in your own Firebase Project ID and owner UID.
+3. Set `PENNY_OWNER_FIREBASE_UID` and `PENNY_FIREBASE_HOSTING_URL` when running `server.js`.
+
+---
+
+## Experimental / Optional Modules
+
+`p2p_testnet.js` and `p2p_worker.js` are kept as optional experimental reference code for JSON/CID-based public Room verification and export. They are **not** required for normal local-first usage.
+
+---
+
+## License
+
+[MIT](LICENSE)

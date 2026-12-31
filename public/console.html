@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Penny</title>
+  <link rel="stylesheet" href="console.css">
+</head>
+<body>
+  <div class="chat-shell">
+    <header class="chat-header">
+      <span class="chat-title">Penny</span>
+      <select id="console_project_switcher" class="project-switcher" onchange="switchConsoleProject(this.value)" aria-label="Active project workspace" title="Switch isolated project workspace"></select>
+      <button type="button" id="console_growth_pill" class="growth-pill" onclick="showConsoleXray('tree')" title="Tap to see everything in Penny's memory">
+        🌱 1 topic · 0 notes · 0 questions
+      </button>
+      <button type="button" id="btn_toggle_diagnostics" class="banner-btn secondary" onclick="toggleDiagnosticsPanel()" aria-expanded="false" aria-controls="console_diagnostics_panel" title="Open 6-Metric Focus Compass &amp; 2D Scatter Plot">📊 Focus Compass</button>
+      <button type="button" id="btn_clean_slate" class="banner-btn secondary" onclick="clearContextWindowUi()" title="Clear thinking window while keeping all rooms &amp; memory">🧹 Clean Slate</button>
+      <button type="button" id="btn_toggle_menu" class="menu-btn" onclick="toggleDrawer()" aria-label="Menu" title="Settings, Uploads &amp; Topics">⋯</button>
+    </header>
+
+    <div id="console_viewport_pill" class="scroll-banner" style="display: none;">
+      <span>Reading earlier messages — Penny sees these</span>
+      <button type="button" id="btn_jump_latest" class="banner-btn" onclick="scrollToLatest(true)">↓ Latest</button>
+    </div>
+
+    <div id="console_urgency_bar" class="urgency-bar" style="display: none;">
+      <span id="console_urgency_text"></span>
+      <button type="button" id="btn_jump_urgent" class="banner-btn" onclick="jumpToNextUrgent()">Jump →</button>
+    </div>
+
+    <div class="chat-body">
+      <main id="feed_column" class="feed-column">
+        <section id="console_diagnostics_panel" class="diagnostics-panel" aria-label="6-Metric Emotion Comparator and Focus Filter" hidden>
+          <div class="diag-header">
+            <div class="diag-title-group">
+              <strong>6-Metric Emotion Comparator &amp; Focus Compass</strong>
+              <span id="diag_summary_kpis" class="diag-kpis"></span>
+            </div>
+            <button type="button" class="banner-btn secondary" onclick="toggleDiagnosticsPanel(false)" aria-label="Close Focus Compass">✕</button>
+          </div>
+
+          <div class="diag-lens-bar" role="group" aria-label="Emotion lens presets">
+            <button type="button" class="diag-lens-pill" data-lens="penny_ready" aria-pressed="false" onclick="toggleDiagnosticsLens('penny_ready')">🎯 Penny Ready <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="needs_human" aria-pressed="false" onclick="toggleDiagnosticsLens('needs_human')">👀 Needs Human <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="silently_outdated" aria-pressed="false" onclick="toggleDiagnosticsLens('silently_outdated')">⏰ Silently Outdated <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="spinning_wheels" aria-pressed="false" onclick="toggleDiagnosticsLens('spinning_wheels')">🌀 Spinning Wheels <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="unproven_core" aria-pressed="false" onclick="toggleDiagnosticsLens('unproven_core')">💣 Unproven Core <span class="diag-lens-count">0</span></button>
+          </div>
+
+          <div class="diag-controls" role="group" aria-label="Deterministic focus filters">
+            <div class="diag-filter-pills">
+              <button type="button" class="diag-pill" data-owner="ALL" aria-pressed="true" onclick="setDiagnosticsFilter('owner', 'ALL')">All</button>
+              <button type="button" class="diag-pill" data-owner="PENNY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'PENNY')">Penny Turn</button>
+              <button type="button" class="diag-pill" data-owner="HUMAN" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'HUMAN')">Human Turn</button>
+              <button type="button" class="diag-pill" data-owner="ZONE" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'ZONE')">Raw Zone</button>
+              <button type="button" class="diag-pill" data-owner="COLLAPSE_READY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'COLLAPSE_READY')">Solid</button>
+              <button type="button" id="diag_entropy_toggle" class="diag-pill" aria-pressed="false" onclick="toggleHighEntropyFilter()">High Entropy ≥ 45%</button>
+            </div>
+            <label class="diag-sort-label">
+              <span>Sort:</span>
+              <select id="diag_sort_select" onchange="setDiagnosticsFilter('sort_by', this.value)">
+                <option value="focus_priority">Focus Priority</option>
+                <option value="entropy_desc">Highest Entropy</option>
+                <option value="rigor_asc">Lowest Rigor (Y)</option>
+                <option value="alignment_asc">Lowest Alignment (X)</option>
+                <option value="belief_asc">Lowest Belief %</option>
+                <option value="blast_desc">Highest Blast Radius %</option>
+                <option value="freshness_asc">Least Fresh Upstream</option>
+                <option value="human_asc">Lowest Human Sign-Off</option>
+                <option value="churn_desc">Highest Churn %</option>
+                <option value="convergence_asc">Lowest Convergence %</option>
+                <option value="modified_desc">Recently Modified</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="diag-layout">
+            <div id="diag_scatter_svg_wrap" class="diag-scatter-wrap"></div>
+
+            <div class="diag-table-wrap" role="region" aria-labelledby="diag_table_caption" tabindex="0">
+              <p id="diag_sort_status" role="status" class="visually-hidden"></p>
+              <table id="penny_diag_table" class="diag-table">
+                <caption id="diag_table_caption">Node Integrity &amp; 6-Metric Emotion Comparator</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" data-type="text"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Room</button></th>
+                    <th scope="col" data-type="text"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Owner</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Sem%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Lean%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">In%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Out%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Gnd%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Goal%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Belief%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Entropy%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Blast%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">UpRdy%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Fresh%</button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Human%</button></th>
+                    <th scope="col" data-type="text"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Modified</button></th>
+                  </tr>
+                </thead>
+                <tbody id="penny_diag_tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <div id="drop_zone_hint" class="drop-zone-hint" style="display: none;">
+          Drop your notes or project files here to add them to Penny
+        </div>
+
+        <div id="console_feed" class="console-feed" role="log" aria-live="polite"></div>
+
+        <div id="console_proposals_bar" class="proposals-bar" style="display: none;"></div>
+
+        <div id="console_error_banner" class="error-banner" style="display: none;">
+          <span id="console_error_text"></span>
+          <div class="error-banner-actions">
+            <button type="button" class="banner-btn" onclick="openSettingsFromError()">Open Settings</button>
+            <button type="button" class="banner-btn secondary" onclick="dismissConsoleError()">✕</button>
+          </div>
+        </div>
+
+        <div class="composer-wrap">
+          <div id="slash_command_menu" class="slash-menu" role="listbox" aria-label="Penny commands" hidden></div>
+          <div class="composer-box">
+            <button type="button" id="btn_attach_files" class="attach-btn" onclick="document.getElementById('console_file_input').click()" title="Upload notes or code files">
+              📎
+            </button>
+            <button type="button" id="btn_slash_menu" class="attach-btn slash-toggle-btn" onclick="toggleSlashMenu()" aria-label="Show slash commands" aria-controls="slash_command_menu" aria-expanded="false" title="Show / commands">
+              /
+            </button>
+            <textarea
+              id="console_input"
+              rows="1"
+              placeholder="Message Penny, drop files, or type / for commands..."
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="slash_command_menu"
+              aria-expanded="false"
+              aria-haspopup="listbox"
+              oninput="autoGrowInput(this); onComposerInput(this)"
+              onkeydown="onComposerKeyDown(event)"
+            ></textarea>
+            <button type="button" id="btn_send" class="send-btn" onclick="handleSend()" title="Send">
+              ↑
+            </button>
+          </div>
+        </div>
+
+        <input type="file" id="console_file_input" multiple accept=".txt,.md,.markdown,.docx,.js,.ts,.jsx,.tsx,.py,.gs,.html,.css,.json,.csv,.yaml,.yml,.log" style="display: none;" onchange="onConsoleFilesPicked(event)" />
+        <input type="file" id="console_folder_input" webkitdirectory directory multiple style="display: none;" onchange="onConsoleFilesPicked(event)" />
+      </main>
+
+      <aside id="console_drawer" class="console-drawer" aria-hidden="true">
+        <div class="drawer-header">
+          <strong>Menu</strong>
+          <button type="button" class="banner-btn secondary" onclick="toggleDrawer(false)">✕</button>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-title">See Inside Memory</div>
+          <div class="xray-shortcuts">
+            <button type="button" class="drawer-secondary-btn" onclick="toggleDiagnosticsPanel(true); toggleDrawer(false);">📊 Focus Compass (6-Metric)</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('tree'); toggleDrawer(false);">🌳 Show Tree</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('room'); toggleDrawer(false);">📁 Current Topic</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('yaml'); toggleDrawer(false);">📄 Room YAML</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('questions'); toggleDrawer(false);">❓ Open Questions</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('urgent'); toggleDrawer(false);">⚡ Next Blockers</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('focus'); toggleDrawer(false);">👁️ What Penny Sees</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('trace'); toggleDrawer(false);">📋 Flight Recorder</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('lean'); toggleDrawer(false);">🧪 Lean Status</button>
+            <button type="button" class="drawer-secondary-btn" onclick="showConsoleXray('lean_code'); toggleDrawer(false);">🔍 Inspect Lean Code</button>
+            <button type="button" class="drawer-secondary-btn" onclick="exportConsoleTraceJson(); toggleDrawer(false);">⬇ Export Trace</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-title">Upload Notes &amp; Projects</div>
+          <div class="drawer-actions">
+            <button type="button" class="drawer-primary-btn" onclick="document.getElementById('console_file_input').click(); toggleDrawer(false);">📄 Upload Notes / Files (.txt, .md, .docx)</button>
+            <button type="button" class="drawer-secondary-btn" onclick="document.getElementById('console_folder_input').click(); toggleDrawer(false);">📂 Upload Project Folder</button>
+            <button type="button" class="drawer-primary-btn" onclick="runConsoleBuildPass(); toggleDrawer(false);">🚀 Build Verified Code</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-title">LLM Brain (Swappable Provider)</div>
+          <div class="drawer-settings">
+            <div id="drawer_key_status" class="drawer-status">Checking...</div>
+            <select id="drawer_llm_provider" aria-label="LLM Provider" onchange="onDrawerLlmProviderChange()">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai_compatible">OpenAI-Compatible (OpenAI / OpenRouter / LM Studio)</option>
+              <option value="ollama">Local Ollama (Offline / No Key)</option>
+            </select>
+            <input type="text" id="drawer_llm_model" placeholder="Model (e.g. gemini-flash-latest or qwen2.5:7b)" autocomplete="off" />
+            <input type="url" id="drawer_llm_url" placeholder="Endpoint URL (optional for Gemini)" autocomplete="off" />
+            <input type="password" id="drawer_gemini_key" placeholder="API key (AIza... or sk-...; blank for Ollama)" autocomplete="off" />
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;">
+              <input type="checkbox" id="drawer_llm_tokenize" checked />
+              Tokenize private data before cloud LLM (Graph-Bolt)
+            </label>
+            <button type="button" class="drawer-primary-btn" onclick="saveDrawerLlmConfig()">Save LLM Config</button>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-title">Storage Provider (Tokenized at Rest)</div>
+          <div class="drawer-settings">
+            <div id="drawer_storage_status" class="drawer-status">Checking...</div>
+            <select id="drawer_storage_backend" aria-label="Storage Backend">
+              <option value="local_json">Local JSON File</option>
+              <option value="sqlite">Local SQLite (node:sqlite)</option>
+              <option value="firebase_rtdb">Firebase Realtime DB (Cloud)</option>
+              <option value="sql_http">Custom SQL HTTP Endpoint</option>
+            </select>
+            <input type="text" id="drawer_storage_target" placeholder="Path or URL (optional for Local JSON)" autocomplete="off" />
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;">
+              <input type="checkbox" id="drawer_storage_tokenize" checked />
+              Encrypt &amp; tokenize at rest (Graph-Bolt Vault)
+            </label>
+            <div class="lean-test-actions">
+              <button type="button" class="drawer-primary-btn" onclick="saveDrawerStorageConfig()">Save Storage</button>
+              <button type="button" class="drawer-secondary-btn" onclick="syncDrawerStorageNow()">Sync &amp; Verify</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-title">Lean 4 Verifier · PC Processor (Cloud Mailbox)</div>
+          <div class="drawer-settings">
+            <div id="drawer_lean_status" class="drawer-status warn">Checking...</div>
+            <input type="url" id="drawer_lean_url" placeholder="Optional fallback verifier URL (https://...)" autocomplete="off" />
+            <button type="button" class="drawer-secondary-btn" onclick="saveDrawerLeanUrl()">Save Verifier URL</button>
+            <details class="lean-tester">
+              <summary>Run Lean 4 Verification Test</summary>
+              <textarea id="drawer_lean_code" rows="4" spellcheck="false">theorem penny_gate_ok (p : Prop) (h : p) : p := by exact h</textarea>
+              <div class="lean-test-actions">
+                <button type="button" class="drawer-secondary-btn" onclick="draftDrawerLeanProof()">✨ Draft Proof from Topic</button>
+                <button type="button" class="drawer-primary-btn" onclick="runDrawerLeanTest(false)">Verify Proof</button>
+                <button type="button" class="drawer-secondary-btn" onclick="runDrawerLeanSorryTest()">Test 'sorry' Fail</button>
+                <button type="button" class="drawer-secondary-btn" onclick="runDrawerLeanTest(true)">Verify &amp; Collapse Topic</button>
+              </div>
+              <pre id="drawer_lean_output" class="lean-test-output">Ready to test.</pre>
+            </details>
+          </div>
+        </div>
+
+        <div class="drawer-section">
+          <div class="drawer-title">Topics in Memory</div>
+          <div id="drawer_rooms_list" class="drawer-list"></div>
+        </div>
+
+        <div class="drawer-section drawer-actions">
+          <a href="/" class="drawer-link-btn">Open Full Map</a>
+          <button type="button" class="drawer-secondary-btn" onclick="clearContextWindowUi()">🧹 Clean Slate (Keep Memory)</button>
+          <button type="button" class="drawer-danger-btn" onclick="clearConsoleChat()">Reset All Memory</button>
+          <button type="button" id="btn_drawer_signout" class="drawer-secondary-btn" onclick="signOutConsoleAuth()" style="display: none;">Sign Out</button>
+          <div id="drawer_auth_label" class="drawer-meta"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Firebase Sign-In Modal (shares login with main site) -->
+  <div id="fb_login_modal" class="fb-modal-backdrop" style="display: none;">
+    <form class="fb-modal-card" onsubmit="event.preventDefault(); submitConsoleFirebaseLogin();">
+      <h2>Sign In to Penny</h2>
+      <p>Use your Penny email and password to sync your chats across your phone and computer.</p>
+      <label>
+        <span>Email</span>
+        <input type="email" id="fb_login_email" required autocomplete="username" placeholder="you@example.com" />
+      </label>
+      <label>
+        <span>Password</span>
+        <input type="password" id="fb_login_password" required autocomplete="current-password" placeholder="Password" />
+      </label>
+      <details id="fb_login_key_wrap" style="display: none;">
+        <summary>First-Time Setup Key</summary>
+        <input type="password" id="fb_login_api_key" autocomplete="off" placeholder="AIza..." />
+      </details>
+      <div id="fb_login_status" class="fb-login-status"></div>
+      <div class="fb-modal-actions">
+        <button type="submit" id="fb_login_submit">Sign In</button>
+        <button type="button" class="secondary" onclick="continueOfflineLocal()">Use Without Sync</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="exocortex_engine.js"></script>
+  <script src="console.js"></script>
+</body>
+</html>
