@@ -1,0 +1,1602 @@
+{
+  "version": "4.0",
+  "exported_at": "2026-12-31T18:27:28.966Z",
+  "note": "Standalone example of Penny (Exocortex V3.6) modeling core rules and superseded amendments of the U.S. Constitution. Every active Room was compiled from Formal STE and verified by real Lean 4.",
+  "active_project_id": "proj-us-constitution",
+  "active_room_id": "room-u-s-constitution-formal-governance-graph",
+  "projects": {
+    "proj-us-constitution": {
+      "id": "proj-us-constitution",
+      "title": "U.S. Constitution — Formal Governance Graph",
+      "root_room_id": "room-u-s-constitution-formal-governance-graph",
+      "description": "Showcase non-monotonic legal revision history and real Lean 4 rule verification.",
+      "core_goal": "Model core U.S. Constitutional rules and amendments as Lean 4-verified Formal STE contracts with repealed clauses preserved as STALE SUPERSEDES history.",
+      "created_at": "2026-12-31T18:27:11.114Z",
+      "updated_at": "2026-12-31T18:27:11.114Z"
+    }
+  },
+  "rooms": {
+    "room-u-s-constitution-formal-governance-graph": {
+      "id": "room-u-s-constitution-formal-governance-graph",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "U.S. Constitution — Supremacy & Amendment Framework",
+      "subject": "Art. VI Supremacy Clause root: federal statutes and state laws conflicting with the Constitution are invalid.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:11.115Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:11.115Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"U.S. Constitution — Formal Governance Graph\""
+        }
+      ],
+      "parent_room_id": "room-general",
+      "derived_from_id": "room-general",
+      "reason": "Root invariant for the constitutional governance graph.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "conflicts_with_constitution",
+          "is_federal_law",
+          "authorized_by_constitution"
+        ],
+        "do_action": "Enforce Article VI Supremacy Clause validity check across federal and state laws.",
+        "then_outputs": [
+          "law_valid_under_supremacy"
+        ],
+        "limitations": [
+          "Structural constitutional supremacy gate; specific rights/clauses live in child Rooms."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [
+        "room-const-art1-presentment",
+        "room-const-art2-pres-eligibility",
+        "room-const-art5-amendment",
+        "room-const-amend1-speech",
+        "room-const-amend4-warrant",
+        "room-const-amend5-due-process",
+        "room-const-amend12-electoral",
+        "room-const-amend14-apportionment",
+        "room-const-amend17-senate",
+        "room-const-amend21-repeal",
+        "room-const-voting-rights",
+        "room-const-legacy-three-fifths",
+        "room-const-legacy-senate-legislatures",
+        "room-const-legacy-runnerup-vp",
+        "room-const-legacy-no-term-limit",
+        "room-const-legacy-18th-prohibition",
+        "room-const-legacy-pre-amendment-suffrage"
+      ],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 4785,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: d56b2e3ac27a3c3d)\nstructure RoomUSConstitutionFormalGovInput where\n  conflicts_with_constitution : Bool\n  is_federal_law : Bool\n  authorized_by_constitution : Bool\nderiving DecidableEq, Repr\n\nstructure RoomUSConstitutionFormalGovOutput where\n  law_valid_under_supremacy : Bool\nderiving DecidableEq, Repr\n\ndef room_u_s_constitution_formal_gov_eval (s : RoomUSConstitutionFormalGovInput) : RoomUSConstitutionFormalGovOutput :=\n  {\n  law_valid_under_supremacy := if (s.conflicts_with_constitution == true) then false else if ((s.is_federal_law == true) && (s.authorized_by_constitution == false)) then false else if (((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.authorized_by_constitution == true)) then true else if ((s.conflicts_with_constitution == false) && (s.is_federal_law == false)) then true else false\n  }\n\ntheorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_suprem (s : RoomUSConstitutionFormalGovInput) :\n    ((s.conflicts_with_constitution == true) && (((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.authorized_by_constitution == true))) = false := by\n  grind\n\ntheorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_2 (s : RoomUSConstitutionFormalGovInput) :\n    ((s.conflicts_with_constitution == true) && ((s.conflicts_with_constitution == false) && (s.is_federal_law == false))) = false := by\n  grind\n\ntheorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_3 (s : RoomUSConstitutionFormalGovInput) :\n    (((s.is_federal_law == true) && (s.authorized_by_constitution == false)) && (((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.authorized_by_constitution == true))) = false := by\n  grind\n\ntheorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_4 (s : RoomUSConstitutionFormalGovInput) :\n    (((s.is_federal_law == true) && (s.authorized_by_constitution == false)) && ((s.conflicts_with_constitution == false) && (s.is_federal_law == false))) = false := by\n  grind\n\ntheorem room_u_s_constitution_formal_gov_inv_never_1 (s : RoomUSConstitutionFormalGovInput) :\n    ((s.conflicts_with_constitution == true) && ((room_u_s_constitution_formal_gov_eval s).law_valid_under_supremacy == true)) = false := by\n  grind [room_u_s_constitution_formal_gov_eval]\n",
+        "spec_hash": "d56b2e3ac27a3c3d",
+        "verified_at": "2026-12-31T18:27:16.393Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT conflicts_with_constitution : Bool\nINPUT is_federal_law : Bool\nINPUT authorized_by_constitution : Bool\nOUTPUT law_valid_under_supremacy : Bool DEFAULT false\nFORBID law_valid_under_supremacy WHEN conflicts_with_constitution IS true\nFORBID law_valid_under_supremacy WHEN is_federal_law IS true AND authorized_by_constitution IS false\nWHEN conflicts_with_constitution IS false AND is_federal_law IS true AND authorized_by_constitution IS true THEN law_valid_under_supremacy MUST BE true\nWHEN conflicts_with_constitution IS false AND is_federal_law IS false THEN law_valid_under_supremacy MUST BE true\nNEVER conflicts_with_constitution IS true AND law_valid_under_supremacy IS true",
+      "formal_certificate": {
+        "room_id": "room-u-s-constitution-formal-governance-graph",
+        "spec_hash": "d56b2e3ac27a3c3d",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:16.393Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:28.964Z",
+      "yaml_spec": "id: room-u-s-constitution-formal-governance-graph\ntitle: \"U.S. Constitution — Supremacy & Amendment Framework\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Root invariant for the constitutional governance graph.\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:11.115Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [conflicts_with_constitution, is_federal_law, authorized_by_constitution]\n  do_action: Enforce Article VI Supremacy Clause validity check across federal and state laws.\n  then_outputs: [law_valid_under_supremacy]\n  limitations: [\"Structural constitutional supremacy gate; specific rights/clauses live in child Rooms.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100",
+      "last_entered_at": "2026-12-31T18:27:11.121Z"
+    },
+    "room-const-art1-presentment": {
+      "id": "room-const-art1-presentment",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Art. I, Sec. 7 — Presentment & Veto Override (How a Bill Becomes Law)",
+      "subject": "A bill becomes federal law only after passing both the House and Senate, plus signature or two-thirds override.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:16.393Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:16.393Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Art. I, Sec. 7 — Presentment & Veto Override (How a Bill Becomes Law)\""
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Encodes bicameral passage, Presidential signature, two-thirds veto override, and pocket veto.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "passed_house",
+          "passed_senate",
+          "president_signed",
+          "veto_overridden_two_thirds",
+          "pocket_veto_adjourned"
+        ],
+        "do_action": "Determine whether a federal bill becomes law under Article I, Section 7.",
+        "then_outputs": [
+          "becomes_law"
+        ],
+        "limitations": [
+          "Does not model the ten-day non-adjournment automatic enactment window separately."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1153,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 9cced28fbf5c0181)\nstructure RoomConstArt1PresentmentInput where\n  passed_house : Bool\n  passed_senate : Bool\n  president_signed : Bool\n  veto_overridden_two_thirds : Bool\n  pocket_veto_adjourned : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstArt1PresentmentOutput where\n  becomes_law : Bool\nderiving DecidableEq, Repr\n\ndef room_const_art1_presentment_eval (s : RoomConstArt1PresentmentInput) : RoomConstArt1PresentmentOutput :=\n  {\n  becomes_law := if ((s.passed_house == false) || (s.passed_senate == false)) then false else if (((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == false)) && (s.veto_overridden_two_thirds == false)) && (s.pocket_veto_adjourned == true)) then false else if ((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == true)) && (s.pocket_veto_adjourned == false)) then true else if (((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == false)) && (s.veto_overridden_two_thirds == true)) && (s.pocket_veto_adjourned == false)) then true else false\n  }\n\ntheorem room_const_art1_presentment_disjoint_becomes_law_1_3 (s : RoomConstArt1PresentmentInput) :\n    (((s.passed_house == false) || (s.passed_senate == false)) && ((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == true)) && (s.pocket_veto_adjourned == false))) = false := by\n  grind\n\ntheorem room_const_art1_presentment_disjoint_becomes_law_1_4 (s : RoomConstArt1PresentmentInput) :\n    (((s.passed_house == false) || (s.passed_senate == false)) && (((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == false)) && (s.veto_overridden_two_thirds == true)) && (s.pocket_veto_adjourned == false))) = false := by\n  grind\n\ntheorem room_const_art1_presentment_disjoint_becomes_law_2_3 (s : RoomConstArt1PresentmentInput) :\n    ((((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == false)) && (s.veto_overridden_two_thirds == false)) && (s.pocket_veto_adjourned == true)) && ((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == true)) && (s.pocket_veto_adjourned == false))) = false := by\n  grind\n\ntheorem room_const_art1_presentment_disjoint_becomes_law_2_4 (s : RoomConstArt1PresentmentInput) :\n    ((((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == false)) && (s.veto_overridden_two_thirds == false)) && (s.pocket_veto_adjourned == true)) && (((((s.passed_house == true) && (s.passed_senate == true)) && (s.president_signed == false)) && (s.veto_overridden_two_thirds == true)) && (s.pocket_veto_adjourned == false))) = false := by\n  grind\n\ntheorem room_const_art1_presentment_inv_never_1 (s : RoomConstArt1PresentmentInput) :\n    ((s.passed_house == false) && ((room_const_art1_presentment_eval s).becomes_law == true)) = false := by\n  grind [room_const_art1_presentment_eval]\n\ntheorem room_const_art1_presentment_inv_never_2 (s : RoomConstArt1PresentmentInput) :\n    ((s.passed_senate == false) && ((room_const_art1_presentment_eval s).becomes_law == true)) = false := by\n  grind [room_const_art1_presentment_eval]\n",
+        "spec_hash": "9cced28fbf5c0181",
+        "verified_at": "2026-12-31T18:27:17.549Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT passed_house : Bool\nINPUT passed_senate : Bool\nINPUT president_signed : Bool\nINPUT veto_overridden_two_thirds : Bool\nINPUT pocket_veto_adjourned : Bool\nOUTPUT becomes_law : Bool DEFAULT false\nFORBID becomes_law WHEN passed_house IS false OR passed_senate IS false\nFORBID becomes_law WHEN passed_house IS true AND passed_senate IS true AND president_signed IS false AND veto_overridden_two_thirds IS false AND pocket_veto_adjourned IS true\nWHEN passed_house IS true AND passed_senate IS true AND president_signed IS true AND pocket_veto_adjourned IS false THEN becomes_law MUST BE true\nWHEN passed_house IS true AND passed_senate IS true AND president_signed IS false AND veto_overridden_two_thirds IS true AND pocket_veto_adjourned IS false THEN becomes_law MUST BE true\nNEVER passed_house IS false AND becomes_law IS true\nNEVER passed_senate IS false AND becomes_law IS true",
+      "formal_certificate": {
+        "room_id": "room-const-art1-presentment",
+        "spec_hash": "9cced28fbf5c0181",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:17.549Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:16.393Z",
+      "yaml_spec": "id: room-const-art1-presentment\ntitle: \"Art. I, Sec. 7 — Presentment & Veto Override (How a Bill Becomes Law)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Encodes bicameral passage, Presidential signature, two-thirds veto override, and pocket veto.\"\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:16.393Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [passed_house, passed_senate, president_signed, veto_overridden_two_thirds, pocket_veto_adjourned]\n  do_action: \"Determine whether a federal bill becomes law under Article I, Section 7.\"\n  then_outputs: [becomes_law]\n  limitations: [Does not model the ten-day non-adjournment automatic enactment window separately.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 12\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-art2-pres-eligibility": {
+      "id": "room-const-art2-pres-eligibility",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Art. II, Sec. 1 + 22nd Amend. — Presidential Eligibility & Two-Term Limit",
+      "subject": "A candidate is eligible for President only if natural-born, age 35+, 14-year resident, fewer than 2 prior elected terms, and not disqualified.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.964Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:17.549Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Art. II, Sec. 1 + 22nd Amend. — Presidential Eligibility & Two-Term Limit\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-const-legacy-no-term-limit: 22nd Amendment (1951) capped Presidents at two elected terms."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Combines Article II age/citizenship/residency rules with the 22nd Amendment two-elected-term cap and impeachment disqualification.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "natural_born_citizen",
+          "age_at_least_35",
+          "resident_14_years",
+          "prior_elected_terms_lt_2",
+          "impeached_and_disqualified"
+        ],
+        "do_action": "Verify constitutional eligibility to serve as President of the United States.",
+        "then_outputs": [
+          "eligible_president"
+        ],
+        "limitations": [
+          "Uses pre-evaluated boolean for prior elected terms under the 22nd Amendment (including partial-term > 2 years equivalence)."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1134,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: e388916ce947f5fe)\nstructure RoomConstArt2PresEligibilityInput where\n  natural_born_citizen : Bool\n  age_at_least_35 : Bool\n  resident_14_years : Bool\n  prior_elected_terms_lt_2 : Bool\n  impeached_and_disqualified : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstArt2PresEligibilityOutput where\n  eligible_president : Bool\nderiving DecidableEq, Repr\n\ndef room_const_art2_pres_eligibility_eval (s : RoomConstArt2PresEligibilityInput) : RoomConstArt2PresEligibilityOutput :=\n  {\n  eligible_president := if (((((s.natural_born_citizen == false) || (s.age_at_least_35 == false)) || (s.resident_14_years == false)) || (s.prior_elected_terms_lt_2 == false)) || (s.impeached_and_disqualified == true)) then false else if (((((s.natural_born_citizen == true) && (s.age_at_least_35 == true)) && (s.resident_14_years == true)) && (s.prior_elected_terms_lt_2 == true)) && (s.impeached_and_disqualified == false)) then true else false\n  }\n\ntheorem room_const_art2_pres_eligibility_disjoint_eligible_president_1_2 (s : RoomConstArt2PresEligibilityInput) :\n    ((((((s.natural_born_citizen == false) || (s.age_at_least_35 == false)) || (s.resident_14_years == false)) || (s.prior_elected_terms_lt_2 == false)) || (s.impeached_and_disqualified == true)) && (((((s.natural_born_citizen == true) && (s.age_at_least_35 == true)) && (s.resident_14_years == true)) && (s.prior_elected_terms_lt_2 == true)) && (s.impeached_and_disqualified == false))) = false := by\n  grind\n\ntheorem room_const_art2_pres_eligibility_inv_never_1 (s : RoomConstArt2PresEligibilityInput) :\n    ((s.prior_elected_terms_lt_2 == false) && ((room_const_art2_pres_eligibility_eval s).eligible_president == true)) = false := by\n  grind [room_const_art2_pres_eligibility_eval]\n\ntheorem room_const_art2_pres_eligibility_inv_never_2 (s : RoomConstArt2PresEligibilityInput) :\n    ((s.impeached_and_disqualified == true) && ((room_const_art2_pres_eligibility_eval s).eligible_president == true)) = false := by\n  grind [room_const_art2_pres_eligibility_eval]\n",
+        "spec_hash": "e388916ce947f5fe",
+        "verified_at": "2026-12-31T18:27:18.686Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT natural_born_citizen : Bool\nINPUT age_at_least_35 : Bool\nINPUT resident_14_years : Bool\nINPUT prior_elected_terms_lt_2 : Bool\nINPUT impeached_and_disqualified : Bool\nOUTPUT eligible_president : Bool DEFAULT false\nFORBID eligible_president WHEN natural_born_citizen IS false OR age_at_least_35 IS false OR resident_14_years IS false OR prior_elected_terms_lt_2 IS false OR impeached_and_disqualified IS true\nWHEN natural_born_citizen IS true AND age_at_least_35 IS true AND resident_14_years IS true AND prior_elected_terms_lt_2 IS true AND impeached_and_disqualified IS false THEN eligible_president MUST BE true\nNEVER prior_elected_terms_lt_2 IS false AND eligible_president IS true\nNEVER impeached_and_disqualified IS true AND eligible_president IS true",
+      "formal_certificate": {
+        "room_id": "room-const-art2-pres-eligibility",
+        "spec_hash": "e388916ce947f5fe",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:18.686Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:17.549Z",
+      "yaml_spec": "id: room-const-art2-pres-eligibility\ntitle: \"Art. II, Sec. 1 + 22nd Amend. — Presidential Eligibility & Two-Term Limit\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Combines Article II age/citizenship/residency rules with the 22nd Amendment two-elected-term cap and impeachment disqualification.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.964Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [natural_born_citizen, age_at_least_35, resident_14_years, prior_elected_terms_lt_2, impeached_and_disqualified]\n  do_action: Verify constitutional eligibility to serve as President of the United States.\n  then_outputs: [eligible_president]\n  limitations: [\"Uses pre-evaluated boolean for prior elected terms under the 22nd Amendment (including partial-term > 2 years equivalence).\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 10\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-art5-amendment": {
+      "id": "room-const-art5-amendment",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Art. V — Amendment Ratification & Equal Senate Suffrage Entrenchment",
+      "subject": "An amendment requires proposal (2/3 Congress or convention), ratification by 3/4 of states, and cannot strip equal Senate suffrage without consent.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:18.687Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:18.687Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Art. V — Amendment Ratification & Equal Senate Suffrage Entrenchment\""
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Models the two proposal paths, three-fourths state ratification, and the entrenched equal Senate suffrage limit.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "proposed_two_thirds_congress",
+          "proposed_two_thirds_convention",
+          "ratified_three_fourths_states",
+          "deprives_equal_senate_suffrage"
+        ],
+        "do_action": "Verify whether a proposed constitutional amendment is validly ratified under Article V.",
+        "then_outputs": [
+          "amendment_ratified"
+        ],
+        "limitations": [
+          "Assumes state consent has not been given when deprives_equal_senate_suffrage is true."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1135,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 6fddf41cb84dde6f)\nstructure RoomConstArt5AmendmentInput where\n  proposed_two_thirds_congress : Bool\n  proposed_two_thirds_convention : Bool\n  ratified_three_fourths_states : Bool\n  deprives_equal_senate_suffrage : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstArt5AmendmentOutput where\n  amendment_ratified : Bool\nderiving DecidableEq, Repr\n\ndef room_const_art5_amendment_eval (s : RoomConstArt5AmendmentInput) : RoomConstArt5AmendmentOutput :=\n  {\n  amendment_ratified := if ((s.ratified_three_fourths_states == false) || (s.deprives_equal_senate_suffrage == true)) then false else if ((s.proposed_two_thirds_congress == false) && (s.proposed_two_thirds_convention == false)) then false else if (((s.proposed_two_thirds_congress == true) && (s.ratified_three_fourths_states == true)) && (s.deprives_equal_senate_suffrage == false)) then true else if ((((s.proposed_two_thirds_congress == false) && (s.proposed_two_thirds_convention == true)) && (s.ratified_three_fourths_states == true)) && (s.deprives_equal_senate_suffrage == false)) then true else false\n  }\n\ntheorem room_const_art5_amendment_disjoint_amendment_ratified_1_3 (s : RoomConstArt5AmendmentInput) :\n    (((s.ratified_three_fourths_states == false) || (s.deprives_equal_senate_suffrage == true)) && (((s.proposed_two_thirds_congress == true) && (s.ratified_three_fourths_states == true)) && (s.deprives_equal_senate_suffrage == false))) = false := by\n  grind\n\ntheorem room_const_art5_amendment_disjoint_amendment_ratified_1_4 (s : RoomConstArt5AmendmentInput) :\n    (((s.ratified_three_fourths_states == false) || (s.deprives_equal_senate_suffrage == true)) && ((((s.proposed_two_thirds_congress == false) && (s.proposed_two_thirds_convention == true)) && (s.ratified_three_fourths_states == true)) && (s.deprives_equal_senate_suffrage == false))) = false := by\n  grind\n\ntheorem room_const_art5_amendment_disjoint_amendment_ratified_2_3 (s : RoomConstArt5AmendmentInput) :\n    (((s.proposed_two_thirds_congress == false) && (s.proposed_two_thirds_convention == false)) && (((s.proposed_two_thirds_congress == true) && (s.ratified_three_fourths_states == true)) && (s.deprives_equal_senate_suffrage == false))) = false := by\n  grind\n\ntheorem room_const_art5_amendment_disjoint_amendment_ratified_2_4 (s : RoomConstArt5AmendmentInput) :\n    (((s.proposed_two_thirds_congress == false) && (s.proposed_two_thirds_convention == false)) && ((((s.proposed_two_thirds_congress == false) && (s.proposed_two_thirds_convention == true)) && (s.ratified_three_fourths_states == true)) && (s.deprives_equal_senate_suffrage == false))) = false := by\n  grind\n\ntheorem room_const_art5_amendment_inv_never_1 (s : RoomConstArt5AmendmentInput) :\n    ((s.ratified_three_fourths_states == false) && ((room_const_art5_amendment_eval s).amendment_ratified == true)) = false := by\n  grind [room_const_art5_amendment_eval]\n\ntheorem room_const_art5_amendment_inv_never_2 (s : RoomConstArt5AmendmentInput) :\n    ((s.deprives_equal_senate_suffrage == true) && ((room_const_art5_amendment_eval s).amendment_ratified == true)) = false := by\n  grind [room_const_art5_amendment_eval]\n",
+        "spec_hash": "6fddf41cb84dde6f",
+        "verified_at": "2026-12-31T18:27:19.824Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT proposed_two_thirds_congress : Bool\nINPUT proposed_two_thirds_convention : Bool\nINPUT ratified_three_fourths_states : Bool\nINPUT deprives_equal_senate_suffrage : Bool\nOUTPUT amendment_ratified : Bool DEFAULT false\nFORBID amendment_ratified WHEN ratified_three_fourths_states IS false OR deprives_equal_senate_suffrage IS true\nFORBID amendment_ratified WHEN proposed_two_thirds_congress IS false AND proposed_two_thirds_convention IS false\nWHEN proposed_two_thirds_congress IS true AND ratified_three_fourths_states IS true AND deprives_equal_senate_suffrage IS false THEN amendment_ratified MUST BE true\nWHEN proposed_two_thirds_congress IS false AND proposed_two_thirds_convention IS true AND ratified_three_fourths_states IS true AND deprives_equal_senate_suffrage IS false THEN amendment_ratified MUST BE true\nNEVER ratified_three_fourths_states IS false AND amendment_ratified IS true\nNEVER deprives_equal_senate_suffrage IS true AND amendment_ratified IS true",
+      "formal_certificate": {
+        "room_id": "room-const-art5-amendment",
+        "spec_hash": "6fddf41cb84dde6f",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:19.824Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:18.687Z",
+      "yaml_spec": "id: room-const-art5-amendment\ntitle: \"Art. V — Amendment Ratification & Equal Senate Suffrage Entrenchment\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Models the two proposal paths, three-fourths state ratification, and the entrenched equal Senate suffrage limit.\"\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:18.687Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [proposed_two_thirds_congress, proposed_two_thirds_convention, ratified_three_fourths_states, deprives_equal_senate_suffrage]\n  do_action: Verify whether a proposed constitutional amendment is validly ratified under Article V.\n  then_outputs: [amendment_ratified]\n  limitations: [Assumes state consent has not been given when deprives_equal_senate_suffrage is true.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-amend1-speech": {
+      "id": "room-const-amend1-speech",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "1st Amendment — Free Speech, Press & Religion Safeguard",
+      "subject": "Government speech restrictions fail whenever they impose viewpoint prior restraint or compel state religion.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:19.824Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:19.824Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"1st Amendment — Free Speech, Press & Religion Safeguard\""
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Encodes core prohibitions against viewpoint prior restraint and state-compelled religion while allowing content-neutral time/place/manner rules.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "prior_restraint_viewpoint",
+          "compels_state_religion",
+          "content_neutral_time_place_manner"
+        ],
+        "do_action": "Evaluate whether a government speech or expression restriction passes core First Amendment bars.",
+        "then_outputs": [
+          "speech_restriction_valid"
+        ],
+        "limitations": [
+          "Simplified doctrinal gate; excludes narrow categorical exceptions such as true threats or imminent lawless action."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1222,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 703a9acaa52da353)\nstructure RoomConstAmend1SpeechInput where\n  prior_restraint_viewpoint : Bool\n  compels_state_religion : Bool\n  content_neutral_time_place_manner : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstAmend1SpeechOutput where\n  speech_restriction_valid : Bool\nderiving DecidableEq, Repr\n\ndef room_const_amend1_speech_eval (s : RoomConstAmend1SpeechInput) : RoomConstAmend1SpeechOutput :=\n  {\n  speech_restriction_valid := if ((s.prior_restraint_viewpoint == true) || (s.compels_state_religion == true)) then false else if (((s.prior_restraint_viewpoint == false) && (s.compels_state_religion == false)) && (s.content_neutral_time_place_manner == true)) then true else false\n  }\n\ntheorem room_const_amend1_speech_disjoint_speech_restriction_valid_1_2 (s : RoomConstAmend1SpeechInput) :\n    (((s.prior_restraint_viewpoint == true) || (s.compels_state_religion == true)) && (((s.prior_restraint_viewpoint == false) && (s.compels_state_religion == false)) && (s.content_neutral_time_place_manner == true))) = false := by\n  grind\n\ntheorem room_const_amend1_speech_inv_never_1 (s : RoomConstAmend1SpeechInput) :\n    ((s.prior_restraint_viewpoint == true) && ((room_const_amend1_speech_eval s).speech_restriction_valid == true)) = false := by\n  grind [room_const_amend1_speech_eval]\n\ntheorem room_const_amend1_speech_inv_never_2 (s : RoomConstAmend1SpeechInput) :\n    ((s.compels_state_religion == true) && ((room_const_amend1_speech_eval s).speech_restriction_valid == true)) = false := by\n  grind [room_const_amend1_speech_eval]\n",
+        "spec_hash": "703a9acaa52da353",
+        "verified_at": "2026-12-31T18:27:21.048Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT prior_restraint_viewpoint : Bool\nINPUT compels_state_religion : Bool\nINPUT content_neutral_time_place_manner : Bool\nOUTPUT speech_restriction_valid : Bool DEFAULT false\nFORBID speech_restriction_valid WHEN prior_restraint_viewpoint IS true OR compels_state_religion IS true\nWHEN prior_restraint_viewpoint IS false AND compels_state_religion IS false AND content_neutral_time_place_manner IS true THEN speech_restriction_valid MUST BE true\nNEVER prior_restraint_viewpoint IS true AND speech_restriction_valid IS true\nNEVER compels_state_religion IS true AND speech_restriction_valid IS true",
+      "formal_certificate": {
+        "room_id": "room-const-amend1-speech",
+        "spec_hash": "703a9acaa52da353",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:21.048Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:19.824Z",
+      "yaml_spec": "id: room-const-amend1-speech\ntitle: \"1st Amendment — Free Speech, Press & Religion Safeguard\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Encodes core prohibitions against viewpoint prior restraint and state-compelled religion while allowing content-neutral time/place/manner rules.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:19.824Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [prior_restraint_viewpoint, compels_state_religion, content_neutral_time_place_manner]\n  do_action: Evaluate whether a government speech or expression restriction passes core First Amendment bars.\n  then_outputs: [speech_restriction_valid]\n  limitations: [\"Simplified doctrinal gate; excludes narrow categorical exceptions such as true threats or imminent lawless action.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-amend4-warrant": {
+      "id": "room-const-amend4-warrant",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "4th Amendment — Search Warrant & Probable Cause Gate",
+      "subject": "A search is lawful only with a particularized warrant based on probable cause and oath, or a recognized exception.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:21.048Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:21.048Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"4th Amendment — Search Warrant & Probable Cause Gate\""
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Prevents unreasonable searches by requiring probable cause + oath + particularity or a recognized exception.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "probable_cause",
+          "supported_by_oath",
+          "particular_place_and_items",
+          "recognized_exception"
+        ],
+        "do_action": "Verify Fourth Amendment lawfulness of a government search.",
+        "then_outputs": [
+          "search_lawful"
+        ],
+        "limitations": [
+          "Abstracts warrant-exception doctrines into the recognized_exception input."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1151,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 6323b2157929e8ee)\nstructure RoomConstAmend4WarrantInput where\n  probable_cause : Bool\n  supported_by_oath : Bool\n  particular_place_and_items : Bool\n  recognized_exception : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstAmend4WarrantOutput where\n  search_lawful : Bool\nderiving DecidableEq, Repr\n\ndef room_const_amend4_warrant_eval (s : RoomConstAmend4WarrantInput) : RoomConstAmend4WarrantOutput :=\n  {\n  search_lawful := if ((s.probable_cause == false) && (s.recognized_exception == false)) then false else if (((s.probable_cause == true) && (s.supported_by_oath == true)) && (s.particular_place_and_items == true)) then true else if ((s.recognized_exception == true) && (s.probable_cause == false)) then true else if (((s.recognized_exception == true) && (s.probable_cause == true)) && (s.supported_by_oath == false)) then true else if ((((s.recognized_exception == true) && (s.probable_cause == true)) && (s.supported_by_oath == true)) && (s.particular_place_and_items == false)) then true else false\n  }\n\ntheorem room_const_amend4_warrant_disjoint_search_lawful_1_2 (s : RoomConstAmend4WarrantInput) :\n    (((s.probable_cause == false) && (s.recognized_exception == false)) && (((s.probable_cause == true) && (s.supported_by_oath == true)) && (s.particular_place_and_items == true))) = false := by\n  grind\n\ntheorem room_const_amend4_warrant_disjoint_search_lawful_1_3 (s : RoomConstAmend4WarrantInput) :\n    (((s.probable_cause == false) && (s.recognized_exception == false)) && ((s.recognized_exception == true) && (s.probable_cause == false))) = false := by\n  grind\n\ntheorem room_const_amend4_warrant_disjoint_search_lawful_1_4 (s : RoomConstAmend4WarrantInput) :\n    (((s.probable_cause == false) && (s.recognized_exception == false)) && (((s.recognized_exception == true) && (s.probable_cause == true)) && (s.supported_by_oath == false))) = false := by\n  grind\n\ntheorem room_const_amend4_warrant_disjoint_search_lawful_1_5 (s : RoomConstAmend4WarrantInput) :\n    (((s.probable_cause == false) && (s.recognized_exception == false)) && ((((s.recognized_exception == true) && (s.probable_cause == true)) && (s.supported_by_oath == true)) && (s.particular_place_and_items == false))) = false := by\n  grind\n\ntheorem room_const_amend4_warrant_inv_never_1 (s : RoomConstAmend4WarrantInput) :\n    (((s.probable_cause == false) && (s.recognized_exception == false)) && ((room_const_amend4_warrant_eval s).search_lawful == true)) = false := by\n  grind [room_const_amend4_warrant_eval]\n",
+        "spec_hash": "6323b2157929e8ee",
+        "verified_at": "2026-12-31T18:27:22.200Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT probable_cause : Bool\nINPUT supported_by_oath : Bool\nINPUT particular_place_and_items : Bool\nINPUT recognized_exception : Bool\nOUTPUT search_lawful : Bool DEFAULT false\nFORBID search_lawful WHEN probable_cause IS false AND recognized_exception IS false\nWHEN probable_cause IS true AND supported_by_oath IS true AND particular_place_and_items IS true THEN search_lawful MUST BE true\nWHEN recognized_exception IS true AND probable_cause IS false THEN search_lawful MUST BE true\nWHEN recognized_exception IS true AND probable_cause IS true AND supported_by_oath IS false THEN search_lawful MUST BE true\nWHEN recognized_exception IS true AND probable_cause IS true AND supported_by_oath IS true AND particular_place_and_items IS false THEN search_lawful MUST BE true\nNEVER probable_cause IS false AND recognized_exception IS false AND search_lawful IS true",
+      "formal_certificate": {
+        "room_id": "room-const-amend4-warrant",
+        "spec_hash": "6323b2157929e8ee",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:22.200Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:21.048Z",
+      "yaml_spec": "id: room-const-amend4-warrant\ntitle: \"4th Amendment — Search Warrant & Probable Cause Gate\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Prevents unreasonable searches by requiring probable cause + oath + particularity or a recognized exception.\"\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:21.048Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [probable_cause, supported_by_oath, particular_place_and_items, recognized_exception]\n  do_action: Verify Fourth Amendment lawfulness of a government search.\n  then_outputs: [search_lawful]\n  limitations: [Abstracts warrant-exception doctrines into the recognized_exception input.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-amend5-due-process": {
+      "id": "room-const-amend5-due-process",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "5th Amendment — Double Jeopardy & Due Process Gate",
+      "subject": "Criminal prosecution is barred after prior acquittal for the same offense or without due process and grand jury/military channel.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:22.201Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:22.201Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"5th Amendment — Double Jeopardy & Due Process Gate\""
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Hard-blocks retrial after acquittal for the same offense and blocks prosecution lacking due process.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "prior_acquittal_same_offense",
+          "due_process_provided",
+          "grand_jury_or_military"
+        ],
+        "do_action": "Check Fifth Amendment bar against double jeopardy and requirement of due process.",
+        "then_outputs": [
+          "prosecution_permitted"
+        ],
+        "limitations": [
+          "Simplified federal criminal gate; excludes dual-sovereignty nuance."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1024,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 647a19b01d43ff9b)\nstructure RoomConstAmend5DueProcessInput where\n  prior_acquittal_same_offense : Bool\n  due_process_provided : Bool\n  grand_jury_or_military : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstAmend5DueProcessOutput where\n  prosecution_permitted : Bool\nderiving DecidableEq, Repr\n\ndef room_const_amend5_due_process_eval (s : RoomConstAmend5DueProcessInput) : RoomConstAmend5DueProcessOutput :=\n  {\n  prosecution_permitted := if (((s.prior_acquittal_same_offense == true) || (s.due_process_provided == false)) || (s.grand_jury_or_military == false)) then false else if (((s.prior_acquittal_same_offense == false) && (s.due_process_provided == true)) && (s.grand_jury_or_military == true)) then true else false\n  }\n\ntheorem room_const_amend5_due_process_disjoint_prosecution_permitted_1_2 (s : RoomConstAmend5DueProcessInput) :\n    ((((s.prior_acquittal_same_offense == true) || (s.due_process_provided == false)) || (s.grand_jury_or_military == false)) && (((s.prior_acquittal_same_offense == false) && (s.due_process_provided == true)) && (s.grand_jury_or_military == true))) = false := by\n  grind\n\ntheorem room_const_amend5_due_process_inv_never_1 (s : RoomConstAmend5DueProcessInput) :\n    ((s.prior_acquittal_same_offense == true) && ((room_const_amend5_due_process_eval s).prosecution_permitted == true)) = false := by\n  grind [room_const_amend5_due_process_eval]\n\ntheorem room_const_amend5_due_process_inv_never_2 (s : RoomConstAmend5DueProcessInput) :\n    ((s.due_process_provided == false) && ((room_const_amend5_due_process_eval s).prosecution_permitted == true)) = false := by\n  grind [room_const_amend5_due_process_eval]\n",
+        "spec_hash": "647a19b01d43ff9b",
+        "verified_at": "2026-12-31T18:27:23.227Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT prior_acquittal_same_offense : Bool\nINPUT due_process_provided : Bool\nINPUT grand_jury_or_military : Bool\nOUTPUT prosecution_permitted : Bool DEFAULT false\nFORBID prosecution_permitted WHEN prior_acquittal_same_offense IS true OR due_process_provided IS false OR grand_jury_or_military IS false\nWHEN prior_acquittal_same_offense IS false AND due_process_provided IS true AND grand_jury_or_military IS true THEN prosecution_permitted MUST BE true\nNEVER prior_acquittal_same_offense IS true AND prosecution_permitted IS true\nNEVER due_process_provided IS false AND prosecution_permitted IS true",
+      "formal_certificate": {
+        "room_id": "room-const-amend5-due-process",
+        "spec_hash": "647a19b01d43ff9b",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:23.227Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:22.201Z",
+      "yaml_spec": "id: room-const-amend5-due-process\ntitle: \"5th Amendment — Double Jeopardy & Due Process Gate\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Hard-blocks retrial after acquittal for the same offense and blocks prosecution lacking due process.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:22.201Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [prior_acquittal_same_offense, due_process_provided, grand_jury_or_military]\n  do_action: Check Fifth Amendment bar against double jeopardy and requirement of due process.\n  then_outputs: [prosecution_permitted]\n  limitations: [\"Simplified federal criminal gate; excludes dual-sovereignty nuance.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-amend12-electoral": {
+      "id": "room-const-amend12-electoral",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "12th Amendment (1804) — Distinct Presidential & VP Electoral Ballots",
+      "subject": "Electors cast distinct ballots for President and Vice President; a winning ticket requires a majority and an eligible VP.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.964Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:23.227Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"12th Amendment (1804) — Distinct Presidential & VP Electoral Ballots\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-const-legacy-runnerup-vp: 12th Amendment (1804) required separate ballots for President and Vice President."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Supersedes the original runner-up Vice President rule after the 1800 election deadlock.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "distinct_pres_vp_ballots",
+          "majority_electoral_votes",
+          "eligible_vp"
+        ],
+        "do_action": "Validate an Electoral College winning ticket under the 12th Amendment.",
+        "then_outputs": [
+          "electoral_ticket_valid"
+        ],
+        "limitations": [
+          "Contingent House/Senate election path modeled separately if majority_electoral_votes is false."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1066,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 566b023e393f08c9)\nstructure RoomConstAmend12ElectoralInput where\n  distinct_pres_vp_ballots : Bool\n  majority_electoral_votes : Bool\n  eligible_vp : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstAmend12ElectoralOutput where\n  electoral_ticket_valid : Bool\nderiving DecidableEq, Repr\n\ndef room_const_amend12_electoral_eval (s : RoomConstAmend12ElectoralInput) : RoomConstAmend12ElectoralOutput :=\n  {\n  electoral_ticket_valid := if (((s.distinct_pres_vp_ballots == false) || (s.majority_electoral_votes == false)) || (s.eligible_vp == false)) then false else if (((s.distinct_pres_vp_ballots == true) && (s.majority_electoral_votes == true)) && (s.eligible_vp == true)) then true else false\n  }\n\ntheorem room_const_amend12_electoral_disjoint_electoral_ticket_valid_1_2 (s : RoomConstAmend12ElectoralInput) :\n    ((((s.distinct_pres_vp_ballots == false) || (s.majority_electoral_votes == false)) || (s.eligible_vp == false)) && (((s.distinct_pres_vp_ballots == true) && (s.majority_electoral_votes == true)) && (s.eligible_vp == true))) = false := by\n  grind\n\ntheorem room_const_amend12_electoral_inv_never_1 (s : RoomConstAmend12ElectoralInput) :\n    ((s.distinct_pres_vp_ballots == false) && ((room_const_amend12_electoral_eval s).electoral_ticket_valid == true)) = false := by\n  grind [room_const_amend12_electoral_eval]\n\ntheorem room_const_amend12_electoral_inv_never_2 (s : RoomConstAmend12ElectoralInput) :\n    ((s.eligible_vp == false) && ((room_const_amend12_electoral_eval s).electoral_ticket_valid == true)) = false := by\n  grind [room_const_amend12_electoral_eval]\n",
+        "spec_hash": "566b023e393f08c9",
+        "verified_at": "2026-12-31T18:27:24.295Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT distinct_pres_vp_ballots : Bool\nINPUT majority_electoral_votes : Bool\nINPUT eligible_vp : Bool\nOUTPUT electoral_ticket_valid : Bool DEFAULT false\nFORBID electoral_ticket_valid WHEN distinct_pres_vp_ballots IS false OR majority_electoral_votes IS false OR eligible_vp IS false\nWHEN distinct_pres_vp_ballots IS true AND majority_electoral_votes IS true AND eligible_vp IS true THEN electoral_ticket_valid MUST BE true\nNEVER distinct_pres_vp_ballots IS false AND electoral_ticket_valid IS true\nNEVER eligible_vp IS false AND electoral_ticket_valid IS true",
+      "formal_certificate": {
+        "room_id": "room-const-amend12-electoral",
+        "spec_hash": "566b023e393f08c9",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:24.295Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:23.227Z",
+      "yaml_spec": "id: room-const-amend12-electoral\ntitle: \"12th Amendment (1804) — Distinct Presidential & VP Electoral Ballots\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Supersedes the original runner-up Vice President rule after the 1800 election deadlock.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.964Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [distinct_pres_vp_ballots, majority_electoral_votes, eligible_vp]\n  do_action: Validate an Electoral College winning ticket under the 12th Amendment.\n  then_outputs: [electoral_ticket_valid]\n  limitations: [Contingent House/Senate election path modeled separately if majority_electoral_votes is false.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-amend14-apportionment": {
+      "id": "room-const-amend14-apportionment",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "13th & 14th Amendments (1865–1868) — Abolition, Whole-Person Count & Equal Protection",
+      "subject": "State action and apportionment must satisfy abolition, whole-person counting, and equal protection.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.962Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:24.295Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"13th & 14th Amendments (1865–1868) — Abolition, Whole-Person Count & Equal Protection\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.962Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-const-legacy-three-fifths: 13th Amendment abolished slavery and 14th Amendment Sec. 2 mandated whole-person apportionment (1865–1868)."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Abolishes slavery/involuntary servitude (except criminal punishment), supersedes the Three-Fifths Clause, and mandates equal protection.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "involuntary_servitude_non_punishment",
+          "whole_person_count",
+          "state_equal_protection"
+        ],
+        "do_action": "Check state apportionment and legal action against core 13th and 14th Amendment mandates.",
+        "then_outputs": [
+          "state_action_constitutional"
+        ],
+        "limitations": [
+          "Does not encode judicial scrutiny tiers (strict/intermediate/rational basis)."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1261,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 187cdbae7d1299f6)\nstructure RoomConstAmend14ApportionmentInput where\n  involuntary_servitude_non_punishment : Bool\n  whole_person_count : Bool\n  state_equal_protection : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstAmend14ApportionmentOutput where\n  state_action_constitutional : Bool\nderiving DecidableEq, Repr\n\ndef room_const_amend14_apportionment_eval (s : RoomConstAmend14ApportionmentInput) : RoomConstAmend14ApportionmentOutput :=\n  {\n  state_action_constitutional := if (((s.involuntary_servitude_non_punishment == true) || (s.whole_person_count == false)) || (s.state_equal_protection == false)) then false else if (((s.involuntary_servitude_non_punishment == false) && (s.whole_person_count == true)) && (s.state_equal_protection == true)) then true else false\n  }\n\ntheorem room_const_amend14_apportionment_disjoint_state_action_constitut (s : RoomConstAmend14ApportionmentInput) :\n    ((((s.involuntary_servitude_non_punishment == true) || (s.whole_person_count == false)) || (s.state_equal_protection == false)) && (((s.involuntary_servitude_non_punishment == false) && (s.whole_person_count == true)) && (s.state_equal_protection == true))) = false := by\n  grind\n\ntheorem room_const_amend14_apportionment_inv_never_1 (s : RoomConstAmend14ApportionmentInput) :\n    ((s.involuntary_servitude_non_punishment == true) && ((room_const_amend14_apportionment_eval s).state_action_constitutional == true)) = false := by\n  grind [room_const_amend14_apportionment_eval]\n\ntheorem room_const_amend14_apportionment_inv_never_2 (s : RoomConstAmend14ApportionmentInput) :\n    ((s.whole_person_count == false) && ((room_const_amend14_apportionment_eval s).state_action_constitutional == true)) = false := by\n  grind [room_const_amend14_apportionment_eval]\n",
+        "spec_hash": "187cdbae7d1299f6",
+        "verified_at": "2026-12-31T18:27:25.558Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT involuntary_servitude_non_punishment : Bool\nINPUT whole_person_count : Bool\nINPUT state_equal_protection : Bool\nOUTPUT state_action_constitutional : Bool DEFAULT false\nFORBID state_action_constitutional WHEN involuntary_servitude_non_punishment IS true OR whole_person_count IS false OR state_equal_protection IS false\nWHEN involuntary_servitude_non_punishment IS false AND whole_person_count IS true AND state_equal_protection IS true THEN state_action_constitutional MUST BE true\nNEVER involuntary_servitude_non_punishment IS true AND state_action_constitutional IS true\nNEVER whole_person_count IS false AND state_action_constitutional IS true",
+      "formal_certificate": {
+        "room_id": "room-const-amend14-apportionment",
+        "spec_hash": "187cdbae7d1299f6",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:25.558Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:24.295Z",
+      "yaml_spec": "id: room-const-amend14-apportionment\ntitle: \"13th & 14th Amendments (1865–1868) — Abolition, Whole-Person Count & Equal Protection\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Abolishes slavery/involuntary servitude (except criminal punishment), supersedes the Three-Fifths Clause, and mandates equal protection.\"\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.962Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [involuntary_servitude_non_punishment, whole_person_count, state_equal_protection]\n  do_action: Check state apportionment and legal action against core 13th and 14th Amendment mandates.\n  then_outputs: [state_action_constitutional]\n  limitations: [\"Does not encode judicial scrutiny tiers (strict/intermediate/rational basis).\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-amend17-senate": {
+      "id": "room-const-amend17-senate",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "17th Amendment (1913) — Direct Popular Election of U.S. Senators",
+      "subject": "A U.S. Senator must be 30+, a 9-year citizen, inhabitant of the state, and elected by the people of that state.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.963Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:25.559Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"17th Amendment (1913) — Direct Popular Election of U.S. Senators\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.963Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-const-legacy-senate-legislatures: 17th Amendment (1913) replaced legislature selection with direct election by the people of each state."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Supersedes original selection of Senators by state legislatures with direct popular vote.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "age_at_least_30",
+          "citizen_9_years",
+          "inhabitant_of_state",
+          "elected_by_state_people"
+        ],
+        "do_action": "Validate U.S. Senator eligibility and selection method under Art. I, Sec. 3 as amended by the 17th Amendment.",
+        "then_outputs": [
+          "valid_senator"
+        ],
+        "limitations": [
+          "Temporary gubernatorial vacancy appointments prior to special election are not modeled here."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1233,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 53acfb23bacfd690)\nstructure RoomConstAmend17SenateInput where\n  age_at_least_30 : Bool\n  citizen_9_years : Bool\n  inhabitant_of_state : Bool\n  elected_by_state_people : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstAmend17SenateOutput where\n  valid_senator : Bool\nderiving DecidableEq, Repr\n\ndef room_const_amend17_senate_eval (s : RoomConstAmend17SenateInput) : RoomConstAmend17SenateOutput :=\n  {\n  valid_senator := if ((((s.age_at_least_30 == false) || (s.citizen_9_years == false)) || (s.inhabitant_of_state == false)) || (s.elected_by_state_people == false)) then false else if ((((s.age_at_least_30 == true) && (s.citizen_9_years == true)) && (s.inhabitant_of_state == true)) && (s.elected_by_state_people == true)) then true else false\n  }\n\ntheorem room_const_amend17_senate_disjoint_valid_senator_1_2 (s : RoomConstAmend17SenateInput) :\n    (((((s.age_at_least_30 == false) || (s.citizen_9_years == false)) || (s.inhabitant_of_state == false)) || (s.elected_by_state_people == false)) && ((((s.age_at_least_30 == true) && (s.citizen_9_years == true)) && (s.inhabitant_of_state == true)) && (s.elected_by_state_people == true))) = false := by\n  grind\n\ntheorem room_const_amend17_senate_inv_never_1 (s : RoomConstAmend17SenateInput) :\n    ((s.elected_by_state_people == false) && ((room_const_amend17_senate_eval s).valid_senator == true)) = false := by\n  grind [room_const_amend17_senate_eval]\n",
+        "spec_hash": "53acfb23bacfd690",
+        "verified_at": "2026-12-31T18:27:26.793Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT age_at_least_30 : Bool\nINPUT citizen_9_years : Bool\nINPUT inhabitant_of_state : Bool\nINPUT elected_by_state_people : Bool\nOUTPUT valid_senator : Bool DEFAULT false\nFORBID valid_senator WHEN age_at_least_30 IS false OR citizen_9_years IS false OR inhabitant_of_state IS false OR elected_by_state_people IS false\nWHEN age_at_least_30 IS true AND citizen_9_years IS true AND inhabitant_of_state IS true AND elected_by_state_people IS true THEN valid_senator MUST BE true\nNEVER elected_by_state_people IS false AND valid_senator IS true",
+      "formal_certificate": {
+        "room_id": "room-const-amend17-senate",
+        "spec_hash": "53acfb23bacfd690",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:26.793Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:25.559Z",
+      "yaml_spec": "id: room-const-amend17-senate\ntitle: \"17th Amendment (1913) — Direct Popular Election of U.S. Senators\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Supersedes original selection of Senators by state legislatures with direct popular vote.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.963Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [age_at_least_30, citizen_9_years, inhabitant_of_state, elected_by_state_people]\n  do_action: \"Validate U.S. Senator eligibility and selection method under Art. I, Sec. 3 as amended by the 17th Amendment.\"\n  then_outputs: [valid_senator]\n  limitations: [Temporary gubernatorial vacancy appointments prior to special election are not modeled here.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-amend21-repeal": {
+      "id": "room-const-amend21-repeal",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "21st Amendment (1933) — Repeal of Federal Prohibition",
+      "subject": "Federal alcohol prohibition under the 18th Amendment is repealed; states retain import restriction power.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.964Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:26.793Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"21st Amendment (1933) — Repeal of Federal Prohibition\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-const-legacy-18th-prohibition: 21st Amendment (1933) expressly repealed the 18th Amendment."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Explicitly repeals the 18th Amendment while reserving state authority over intoxicating liquor imports.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "federal_prohibition_claimed",
+          "violates_state_import_law"
+        ],
+        "do_action": "Block reliance on repealed 18th Amendment authority while permitting valid state import restrictions.",
+        "then_outputs": [
+          "federal_ban_valid",
+          "state_import_block_allowed"
+        ],
+        "limitations": [
+          "Does not model dormant Commerce Clause limits on discriminatory state liquor laws."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1097,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 03abcf18da265291)\nstructure RoomConstAmend21RepealInput where\n  federal_prohibition_claimed : Bool\n  violates_state_import_law : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstAmend21RepealOutput where\n  federal_ban_valid : Bool\n  state_import_block_allowed : Bool\nderiving DecidableEq, Repr\n\ndef room_const_amend21_repeal_eval (s : RoomConstAmend21RepealInput) : RoomConstAmend21RepealOutput :=\n  {\n  federal_ban_valid := if (s.federal_prohibition_claimed == true) then false else false,\n  state_import_block_allowed := if (s.violates_state_import_law == true) then true else false\n  }\n\ntheorem room_const_amend21_repeal_inv_never_1 (s : RoomConstAmend21RepealInput) :\n    ((room_const_amend21_repeal_eval s).federal_ban_valid == true) = false := by\n  grind [room_const_amend21_repeal_eval]\n",
+        "spec_hash": "03abcf18da265291",
+        "verified_at": "2026-12-31T18:27:27.892Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT federal_prohibition_claimed : Bool\nINPUT violates_state_import_law : Bool\nOUTPUT federal_ban_valid : Bool DEFAULT false\nOUTPUT state_import_block_allowed : Bool DEFAULT false\nFORBID federal_ban_valid WHEN federal_prohibition_claimed IS true\nWHEN violates_state_import_law IS true THEN state_import_block_allowed MUST BE true\nNEVER federal_ban_valid IS true",
+      "formal_certificate": {
+        "room_id": "room-const-amend21-repeal",
+        "spec_hash": "03abcf18da265291",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:27.892Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:26.793Z",
+      "yaml_spec": "id: room-const-amend21-repeal\ntitle: \"21st Amendment (1933) — Repeal of Federal Prohibition\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Explicitly repeals the 18th Amendment while reserving state authority over intoxicating liquor imports.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.964Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [federal_prohibition_claimed, violates_state_import_law]\n  do_action: Block reliance on repealed 18th Amendment authority while permitting valid state import restrictions.\n  then_outputs: [federal_ban_valid, state_import_block_allowed]\n  limitations: [Does not model dormant Commerce Clause limits on discriminatory state liquor laws.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 7\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-voting-rights": {
+      "id": "room-const-voting-rights",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "15th, 19th, 24th & 26th Amendments — Federal Voting Rights Protection",
+      "subject": "States may not deny the vote based on race, sex, poll tax, or age for U.S. citizens 18 or older.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.965Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:27.892Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"15th, 19th, 24th & 26th Amendments — Federal Voting Rights Protection\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.965Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-const-legacy-pre-amendment-suffrage: 15th (1870), 19th (1920), 24th (1964), and 26th (1971) Amendments outlawed these denials."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Supersedes historical exclusions based on race, sex, poll taxes, or ages 18–20 in federal elections.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "us_citizen",
+          "age_at_least_18",
+          "denied_by_race_or_sex",
+          "denied_by_poll_tax"
+        ],
+        "do_action": "Determine whether a voting denial violates the 15th, 19th, 24th, or 26th Amendments.",
+        "then_outputs": [
+          "voting_denial_valid"
+        ],
+        "limitations": [
+          "Models core categorical bans; excludes state-specific felony disenfranchisement doctrines under Sec. 2 of the 14th Amendment."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1067,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 0be3db93bbd877ea)\nstructure RoomConstVotingRightsInput where\n  us_citizen : Bool\n  age_at_least_18 : Bool\n  denied_by_race_or_sex : Bool\n  denied_by_poll_tax : Bool\nderiving DecidableEq, Repr\n\nstructure RoomConstVotingRightsOutput where\n  voting_denial_valid : Bool\nderiving DecidableEq, Repr\n\ndef room_const_voting_rights_eval (s : RoomConstVotingRightsInput) : RoomConstVotingRightsOutput :=\n  {\n  voting_denial_valid := if ((s.denied_by_race_or_sex == true) || (s.denied_by_poll_tax == true)) then false else if ((s.us_citizen == true) && (s.age_at_least_18 == true)) then false else if (((s.us_citizen == false) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false)) then true else if ((((s.us_citizen == true) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false)) then true else false\n  }\n\ntheorem room_const_voting_rights_disjoint_voting_denial_valid_1_3 (s : RoomConstVotingRightsInput) :\n    (((s.denied_by_race_or_sex == true) || (s.denied_by_poll_tax == true)) && (((s.us_citizen == false) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by\n  grind\n\ntheorem room_const_voting_rights_disjoint_voting_denial_valid_1_4 (s : RoomConstVotingRightsInput) :\n    (((s.denied_by_race_or_sex == true) || (s.denied_by_poll_tax == true)) && ((((s.us_citizen == true) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by\n  grind\n\ntheorem room_const_voting_rights_disjoint_voting_denial_valid_2_3 (s : RoomConstVotingRightsInput) :\n    (((s.us_citizen == true) && (s.age_at_least_18 == true)) && (((s.us_citizen == false) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by\n  grind\n\ntheorem room_const_voting_rights_disjoint_voting_denial_valid_2_4 (s : RoomConstVotingRightsInput) :\n    (((s.us_citizen == true) && (s.age_at_least_18 == true)) && ((((s.us_citizen == true) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by\n  grind\n\ntheorem room_const_voting_rights_inv_never_1 (s : RoomConstVotingRightsInput) :\n    ((s.denied_by_race_or_sex == true) && ((room_const_voting_rights_eval s).voting_denial_valid == true)) = false := by\n  grind [room_const_voting_rights_eval]\n\ntheorem room_const_voting_rights_inv_never_2 (s : RoomConstVotingRightsInput) :\n    ((s.denied_by_poll_tax == true) && ((room_const_voting_rights_eval s).voting_denial_valid == true)) = false := by\n  grind [room_const_voting_rights_eval]\n",
+        "spec_hash": "0be3db93bbd877ea",
+        "verified_at": "2026-12-31T18:27:28.961Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT us_citizen : Bool\nINPUT age_at_least_18 : Bool\nINPUT denied_by_race_or_sex : Bool\nINPUT denied_by_poll_tax : Bool\nOUTPUT voting_denial_valid : Bool DEFAULT false\nFORBID voting_denial_valid WHEN denied_by_race_or_sex IS true OR denied_by_poll_tax IS true\nFORBID voting_denial_valid WHEN us_citizen IS true AND age_at_least_18 IS true\nWHEN us_citizen IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true\nWHEN us_citizen IS true AND age_at_least_18 IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true\nNEVER denied_by_race_or_sex IS true AND voting_denial_valid IS true\nNEVER denied_by_poll_tax IS true AND voting_denial_valid IS true",
+      "formal_certificate": {
+        "room_id": "room-const-voting-rights",
+        "spec_hash": "0be3db93bbd877ea",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:27:28.961Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:27.892Z",
+      "yaml_spec": "id: room-const-voting-rights\ntitle: \"15th, 19th, 24th & 26th Amendments — Federal Voting Rights Protection\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Supersedes historical exclusions based on race, sex, poll taxes, or ages 18–20 in federal elections.\"\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.965Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [us_citizen, age_at_least_18, denied_by_race_or_sex, denied_by_poll_tax]\n  do_action: \"Determine whether a voting denial violates the 15th, 19th, 24th, or 26th Amendments.\"\n  then_outputs: [voting_denial_valid]\n  limitations: [\"Models core categorical bans; excludes state-specific felony disenfranchisement doctrines under Sec. 2 of the 14th Amendment.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-const-legacy-three-fifths": {
+      "id": "room-const-legacy-three-fifths",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "[SUPERSEDED] Art. I, Sec. 2, Cl. 3 — Three-Fifths Apportionment Clause",
+      "subject": "Original 1789 clause counting enslaved persons as three-fifths for representation; repealed by 13th/14th Amendments.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.962Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:28.961Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"[SUPERSEDED] Art. I, Sec. 2, Cl. 3 — Three-Fifths Apportionment Clause\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.962Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-const-amend14-apportionment (STALE, weight 0): 13th Amendment abolished slavery and 14th Amendment Sec. 2 mandated whole-person apportionment (1865–1868)."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Preserved in immutable STALE history to prove INV_3 blocks repealed constitutional rules from entering active context.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [],
+        "do_action": "",
+        "then_outputs": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": null,
+      "last_lean_attempt": null,
+      "ste_spec": "",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:28.962Z",
+      "yaml_spec": "id: room-const-legacy-three-fifths\ntitle: \"[SUPERSEDED] Art. I, Sec. 2, Cl. 3 — Three-Fifths Apportionment Clause\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Preserved in immutable STALE history to prove INV_3 blocks repealed constitutional rules from entering active context.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.962Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED"
+    },
+    "room-const-legacy-senate-legislatures": {
+      "id": "room-const-legacy-senate-legislatures",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "[SUPERSEDED] Art. I, Sec. 3, Cl. 1 — Senate Chosen by State Legislatures",
+      "subject": "Original 1789 rule directing state legislatures to select U.S. Senators; replaced by direct popular vote in 1913.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.963Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:28.963Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"[SUPERSEDED] Art. I, Sec. 3, Cl. 1 — Senate Chosen by State Legislatures\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.963Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-const-amend17-senate (STALE, weight 0): 17th Amendment (1913) replaced legislature selection with direct election by the people of each state."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Preserved in immutable STALE history to demonstrate SUPERSEDES revision lineage.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [],
+        "do_action": "",
+        "then_outputs": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": null,
+      "last_lean_attempt": null,
+      "ste_spec": "",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:28.963Z",
+      "yaml_spec": "id: room-const-legacy-senate-legislatures\ntitle: \"[SUPERSEDED] Art. I, Sec. 3, Cl. 1 — Senate Chosen by State Legislatures\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Preserved in immutable STALE history to demonstrate SUPERSEDES revision lineage.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.963Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED"
+    },
+    "room-const-legacy-runnerup-vp": {
+      "id": "room-const-legacy-runnerup-vp",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "[SUPERSEDED] Art. II, Sec. 1, Cl. 3 — Electoral Runner-Up Becomes VP",
+      "subject": "Original 1789 rule awarding the Vice Presidency to the Presidential electoral runner-up.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.964Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:28.963Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"[SUPERSEDED] Art. II, Sec. 1, Cl. 3 — Electoral Runner-Up Becomes VP\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-const-amend12-electoral (STALE, weight 0): 12th Amendment (1804) required separate ballots for President and Vice President."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Preserved in immutable STALE history after the 1800 election tie prompted the 12th Amendment.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [],
+        "do_action": "",
+        "then_outputs": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": null,
+      "last_lean_attempt": null,
+      "ste_spec": "",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:28.964Z",
+      "yaml_spec": "id: room-const-legacy-runnerup-vp\ntitle: \"[SUPERSEDED] Art. II, Sec. 1, Cl. 3 — Electoral Runner-Up Becomes VP\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Preserved in immutable STALE history after the 1800 election tie prompted the 12th Amendment.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.964Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED"
+    },
+    "room-const-legacy-no-term-limit": {
+      "id": "room-const-legacy-no-term-limit",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "[SUPERSEDED] Art. II (1789) — Unlimited Presidential Re-Election",
+      "subject": "Original Constitution imposed no hard cap on the number of Presidential terms.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.964Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"[SUPERSEDED] Art. II (1789) — Unlimited Presidential Re-Election\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-const-art2-pres-eligibility (STALE, weight 0): 22nd Amendment (1951) capped Presidents at two elected terms."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Preserved in immutable STALE history after ratification of the two-term limit.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [],
+        "do_action": "",
+        "then_outputs": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": null,
+      "last_lean_attempt": null,
+      "ste_spec": "",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:28.964Z",
+      "yaml_spec": "id: room-const-legacy-no-term-limit\ntitle: \"[SUPERSEDED] Art. II (1789) — Unlimited Presidential Re-Election\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Preserved in immutable STALE history after ratification of the two-term limit.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.964Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED"
+    },
+    "room-const-legacy-18th-prohibition": {
+      "id": "room-const-legacy-18th-prohibition",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "[SUPERSEDED] 18th Amendment (1919) — Federal Prohibition of Alcohol",
+      "subject": "Banned manufacture, sale, and transportation of intoxicating liquors nationwide.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.964Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"[SUPERSEDED] 18th Amendment (1919) — Federal Prohibition of Alcohol\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-const-amend21-repeal (STALE, weight 0): 21st Amendment (1933) expressly repealed the 18th Amendment."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Preserved in immutable STALE history as the only amendment directly repealed in full by another amendment.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [],
+        "do_action": "",
+        "then_outputs": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": null,
+      "last_lean_attempt": null,
+      "ste_spec": "",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:28.964Z",
+      "yaml_spec": "id: room-const-legacy-18th-prohibition\ntitle: \"[SUPERSEDED] 18th Amendment (1919) — Federal Prohibition of Alcohol\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Preserved in immutable STALE history as the only amendment directly repealed in full by another amendment.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.964Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED"
+    },
+    "room-const-legacy-pre-amendment-suffrage": {
+      "id": "room-const-legacy-pre-amendment-suffrage",
+      "project_id": "proj-us-constitution",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "[SUPERSEDED] Pre-Amendment Voting Exclusions (Race, Sex, Poll Tax, Age 21)",
+      "subject": "Historical restrictions permitting voting denial based on race, sex, poll taxes, or ages 18–20.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:27:28.965Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:27:28.964Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"[SUPERSEDED] Pre-Amendment Voting Exclusions (Race, Sex, Poll Tax, Age 21)\""
+        },
+        {
+          "ts": "2026-12-31T18:27:28.965Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-const-voting-rights (STALE, weight 0): 15th (1870), 19th (1920), 24th (1964), and 26th (1971) Amendments outlawed these denials."
+        }
+      ],
+      "parent_room_id": "room-u-s-constitution-formal-governance-graph",
+      "derived_from_id": "room-u-s-constitution-formal-governance-graph",
+      "reason": "Preserved in immutable STALE history to track progressive suffrage amendments non-destructively.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [],
+        "do_action": "",
+        "then_outputs": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": null,
+      "last_lean_attempt": null,
+      "ste_spec": "",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:27:28.965Z",
+      "yaml_spec": "id: room-const-legacy-pre-amendment-suffrage\ntitle: \"[SUPERSEDED] Pre-Amendment Voting Exclusions (Race, Sex, Poll Tax, Age 21)\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Preserved in immutable STALE history to track progressive suffrage amendments non-destructively.\nparent_room_id: room-u-s-constitution-formal-governance-graph\nderived_from_id: room-u-s-constitution-formal-governance-graph\nproject_id: proj-us-constitution\nmodified_at: \"2026-12-31T18:27:28.965Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED"
+    }
+  },
+  "edges": [
+    {
+      "id": "edge-mybwbtbd-uix8ov",
+      "source_id": "room-const-art1-presentment",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Encodes bicameral passage, Presidential signature, two-thirds veto override, and pocket veto.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:16.393Z"
+    },
+    {
+      "id": "edge-mybwbu7h-lkkg3s",
+      "source_id": "room-const-art2-pres-eligibility",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Combines Article II age/citizenship/residency rules with the 22nd Amendment two-elected-term cap and impeachment disqualification.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:17.549Z"
+    },
+    {
+      "id": "edge-mybwbv33-fzz2xn",
+      "source_id": "room-const-art5-amendment",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Models the two proposal paths, three-fourths state ratification, and the entrenched equal Senate suffrage limit.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:18.687Z"
+    },
+    {
+      "id": "edge-mybwbvyo-rq1q0r",
+      "source_id": "room-const-amend1-speech",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Encodes core prohibitions against viewpoint prior restraint and state-compelled religion while allowing content-neutral time/place/manner rules.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:19.824Z"
+    },
+    {
+      "id": "edge-mybwbwwo-mgp1yu",
+      "source_id": "room-const-amend4-warrant",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Prevents unreasonable searches by requiring probable cause + oath + particularity or a recognized exception.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:21.048Z"
+    },
+    {
+      "id": "edge-mybwbxsp-8070w4",
+      "source_id": "room-const-amend5-due-process",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Hard-blocks retrial after acquittal for the same offense and blocks prosecution lacking due process.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:22.201Z"
+    },
+    {
+      "id": "edge-mybwbyl7-4rb9fu",
+      "source_id": "room-const-amend12-electoral",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Supersedes the original runner-up Vice President rule after the 1800 election deadlock.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:23.227Z"
+    },
+    {
+      "id": "edge-mybwbzew-jtb7kf",
+      "source_id": "room-const-amend14-apportionment",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Abolishes slavery/involuntary servitude (except criminal punishment), supersedes the Three-Fifths Clause, and mandates equal protection.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:24.295Z"
+    },
+    {
+      "id": "edge-mybwc0dz-ltm1pf",
+      "source_id": "room-const-amend17-senate",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Supersedes original selection of Senators by state legislatures with direct popular vote.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:25.559Z"
+    },
+    {
+      "id": "edge-mybwc1c9-u3rpq4",
+      "source_id": "room-const-amend21-repeal",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Explicitly repeals the 18th Amendment while reserving state authority over intoxicating liquor imports.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:26.793Z"
+    },
+    {
+      "id": "edge-mybwc26s-ek9gjy",
+      "source_id": "room-const-voting-rights",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Supersedes historical exclusions based on race, sex, poll taxes, or ages 18–20 in federal elections.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:27.892Z"
+    },
+    {
+      "id": "edge-mybwc30i-5zntb8",
+      "source_id": "room-const-legacy-three-fifths",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Preserved in immutable STALE history to prove INV_3 blocks repealed constitutional rules from entering active context.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:28.961Z"
+    },
+    {
+      "id": "edge-mybwc30i-p1h8ps",
+      "source_id": "room-const-amend14-apportionment",
+      "target_id": "room-const-legacy-three-fifths",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "13th Amendment abolished slavery and 14th Amendment Sec. 2 mandated whole-person apportionment (1865–1868).",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:27:28.962Z"
+    },
+    {
+      "id": "edge-mybwc30j-wb9j41",
+      "source_id": "room-const-legacy-senate-legislatures",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Preserved in immutable STALE history to demonstrate SUPERSEDES revision lineage.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:28.963Z"
+    },
+    {
+      "id": "edge-mybwc30j-8swtfe",
+      "source_id": "room-const-amend17-senate",
+      "target_id": "room-const-legacy-senate-legislatures",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "17th Amendment (1913) replaced legislature selection with direct election by the people of each state.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:27:28.963Z"
+    },
+    {
+      "id": "edge-mybwc30j-zb79jk",
+      "source_id": "room-const-legacy-runnerup-vp",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Preserved in immutable STALE history after the 1800 election tie prompted the 12th Amendment.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:28.963Z"
+    },
+    {
+      "id": "edge-mybwc30k-oavgyt",
+      "source_id": "room-const-amend12-electoral",
+      "target_id": "room-const-legacy-runnerup-vp",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "12th Amendment (1804) required separate ballots for President and Vice President.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:27:28.964Z"
+    },
+    {
+      "id": "edge-mybwc30k-98dylq",
+      "source_id": "room-const-legacy-no-term-limit",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Preserved in immutable STALE history after ratification of the two-term limit.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:28.964Z"
+    },
+    {
+      "id": "edge-mybwc30k-kpufqm",
+      "source_id": "room-const-art2-pres-eligibility",
+      "target_id": "room-const-legacy-no-term-limit",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "22nd Amendment (1951) capped Presidents at two elected terms.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:27:28.964Z"
+    },
+    {
+      "id": "edge-mybwc30k-hjj56s",
+      "source_id": "room-const-legacy-18th-prohibition",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Preserved in immutable STALE history as the only amendment directly repealed in full by another amendment.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:28.964Z"
+    },
+    {
+      "id": "edge-mybwc30k-zm6l76",
+      "source_id": "room-const-amend21-repeal",
+      "target_id": "room-const-legacy-18th-prohibition",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "21st Amendment (1933) expressly repealed the 18th Amendment.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:27:28.964Z"
+    },
+    {
+      "id": "edge-mybwc30k-0cn478",
+      "source_id": "room-const-legacy-pre-amendment-suffrage",
+      "target_id": "room-u-s-constitution-formal-governance-graph",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Preserved in immutable STALE history to track progressive suffrage amendments non-destructively.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:27:28.964Z"
+    },
+    {
+      "id": "edge-mybwc30l-1zxvob",
+      "source_id": "room-const-voting-rights",
+      "target_id": "room-const-legacy-pre-amendment-suffrage",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "15th (1870), 19th (1920), 24th (1964), and 26th (1971) Amendments outlawed these denials.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:27:28.965Z"
+    }
+  ],
+  "messages": [],
+  "proposals": [],
+  "trace_log": []
+}

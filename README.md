@@ -8,12 +8,12 @@ Instead of dumping bloated chat transcripts into a context window and hoping the
 
 ---
 
-## Browse Penny Modeling Itself (No Download Needed)
+## Browse Live Examples (No Download Needed)
 
-Want to see what a real verified Exocortex graph looks like directly in your browser?
+Want to see real verified Exocortex graphs directly in your browser?
 
-- **[`examples/PENNY_SELF_MODEL.md`](examples/PENNY_SELF_MODEL.md)** — Browsable map of Penny modeling its own codebase (**26 Rooms**: 21 `VERIFIED_COLLAPSED` with Formal STE specs + Lean 4 proofs, 5 `STALE` retired/superseded rooms, **31 typed Web edges**).
-- **[`examples/penny_self_model.json`](examples/penny_self_model.json)** — Sanitized raw Exocortex V4 JSON export (no personal projects, messages, or credentials).
+1. **[`examples/PENNY_SELF_MODEL.md`](examples/PENNY_SELF_MODEL.md)** ([JSON](examples/penny_self_model.json)) — Penny modeling its own codebase (**26 Rooms**: 21 `VERIFIED_COLLAPSED` with Formal STE specs + Lean 4 proofs, 5 `STALE` retired/superseded rooms, **31 typed Web edges**).
+2. **[`examples/US_CONSTITUTION_MODEL.md`](examples/US_CONSTITUTION_MODEL.md)** ([JSON](examples/us_constitution_model.json)) — Core U.S. Constitutional rules & amendments (**18 Rooms**: 12 `VERIFIED_COLLAPSED` Lean 4 proofs + 6 `STALE` repealed/amended clauses showing `SUPERSEDES` revision history in action).
 
 ---
 
