@@ -1,0 +1,769 @@
+{
+  "version": "4.0",
+  "exported_at": "2026-12-31T18:39:10.390Z",
+  "note": "Standalone example of Penny (Exocortex V3.6) auditing real published Terms of Service clauses (GitHub, Reddit, Zoom) for formal contradictions and loopholes, then proving patched Formal STE clauses in real Lean 4. Formal logic analysis only, not legal advice.",
+  "active_project_id": "proj-tos-contradiction-audit",
+  "active_room_id": "room-tos-audit-root",
+  "projects": {
+    "proj-tos-contradiction-audit": {
+      "id": "proj-tos-contradiction-audit",
+      "title": "Terms of Service — Live Contradiction & Loophole Audit",
+      "root_room_id": "room-tos-audit-root",
+      "description": "Demonstrate Penny acting as a deterministic formal logic auditor on real-world policy text.",
+      "core_goal": "Formalize published Terms of Service clauses from GitHub, Reddit, and Zoom in Formal STE to catch real contradictions/loopholes with exact counterexamples and prove patched clauses in Lean 4.",
+      "created_at": "2026-12-31T18:39:06.018Z",
+      "updated_at": "2026-12-31T18:39:06.018Z"
+    }
+  },
+  "rooms": {
+    "room-tos-audit-root": {
+      "id": "room-tos-audit-root",
+      "project_id": "proj-tos-contradiction-audit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Consumer Promise Precedence Rule",
+      "subject": "Root invariant: fine-print clauses cannot silently override an explicit user promise without new explicit consent.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:39:06.018Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:39:06.018Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Terms of Service — Live Contradiction & Loophole Audit\""
+        }
+      ],
+      "parent_room_id": "room-general",
+      "derived_from_id": "room-general",
+      "reason": "Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "explicit_user_promise_exists",
+          "fine_print_override_claimed",
+          "user_gave_new_explicit_consent"
+        ],
+        "do_action": "Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.",
+        "then_outputs": [
+          "override_permitted"
+        ],
+        "limitations": [
+          "Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [
+        "room-tos-github-broken",
+        "room-tos-github-fixed",
+        "room-tos-reddit-broken",
+        "room-tos-reddit-fixed",
+        "room-tos-zoom-broken",
+        "room-tos-zoom-fixed"
+      ],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1035,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 7da7627254116fc8)\nstructure RoomTosAuditRootInput where\n  explicit_user_promise_exists : Bool\n  fine_print_override_claimed : Bool\n  user_gave_new_explicit_consent : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosAuditRootOutput where\n  override_permitted : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_audit_root_eval (s : RoomTosAuditRootInput) : RoomTosAuditRootOutput :=\n  {\n  override_permitted := if ((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) then false else if ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true)) then true else if (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true)) then true else false\n  }\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_2 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_3 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_inv_never_1 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((room_tos_audit_root_eval s).override_permitted == true)) = false := by\n  grind [room_tos_audit_root_eval]\n",
+        "spec_hash": "7da7627254116fc8",
+        "verified_at": "2026-12-31T18:39:07.224Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT explicit_user_promise_exists : Bool\nINPUT fine_print_override_claimed : Bool\nINPUT user_gave_new_explicit_consent : Bool\nOUTPUT override_permitted : Bool DEFAULT false\nFORBID override_permitted WHEN explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false\nWHEN explicit_user_promise_exists IS false AND fine_print_override_claimed IS true THEN override_permitted MUST BE true\nWHEN explicit_user_promise_exists IS true AND fine_print_override_claimed IS true AND user_gave_new_explicit_consent IS true THEN override_permitted MUST BE true\nNEVER explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false AND override_permitted IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-audit-root",
+        "spec_hash": "7da7627254116fc8",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:39:07.224Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:39:09.396Z",
+      "yaml_spec": "id: room-tos-audit-root\ntitle: Consumer Promise Precedence Rule\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-tos-contradiction-audit\nmodified_at: \"2026-12-31T18:39:06.018Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [explicit_user_promise_exists, fine_print_override_claimed, user_gave_new_explicit_consent]\n  do_action: Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.\n  then_outputs: [override_permitted]\n  limitations: [\"Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100",
+      "last_entered_at": "2026-12-31T18:39:06.020Z"
+    },
+    "room-tos-github-broken": {
+      "id": "room-tos-github-broken",
+      "project_id": "proj-tos-contradiction-audit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "GitHub ToS — Sec. D.4 vs. Sec. J.3 (AI Training Opt-Out Conflict)",
+      "subject": "Section J.3 promises AI training opt-out while Section D.4 keeps public repositories trainable even when opted out.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:39:08.276Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:39:07.225Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"GitHub ToS — Sec. D.4 vs. Sec. J.3 (AI Training Opt-Out Conflict)\""
+        },
+        {
+          "ts": "2026-12-31T18:39:08.276Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-tos-github-fixed (STALE, weight 0): Supersedes conflicting draft with explicit opt-out precedence proved in Lean 4."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-audit-root",
+      "reason": "Formalizes the published collision between Sec. D.4 public-repo license and Sec. J.3 AI opt-out.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "is_public_repo",
+          "ai_opt_out_enabled"
+        ],
+        "do_action": "Determine whether GitHub may train AI models on repository content.",
+        "then_outputs": [
+          "ai_training_allowed"
+        ],
+        "limitations": [
+          "Models the headline opt-out promise vs. broad public-repo training grant as a single boolean decision."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "FAILED",
+        "error_code": "ERR_STE_CONTRADICTION",
+        "error": "Rule conflict on \"ai_training_allowed\": assigns both true and false for state {\"is_public_repo\":true,\"ai_opt_out_enabled\":true}.",
+        "conflicts": [
+          {
+            "output": "ai_training_allowed",
+            "rule_a": "WHEN is_public_repo IS true THEN ai_training_allowed MUST BE true",
+            "value_a": "true",
+            "rule_b": "FORBID ai_training_allowed WHEN ai_opt_out_enabled IS true",
+            "value_b": "false",
+            "counterexample": {
+              "is_public_repo": true,
+              "ai_opt_out_enabled": true
+            }
+          }
+        ],
+        "invariant_failures": [
+          {
+            "invariant": "inv_never_1",
+            "kind": "NEVER",
+            "rule": "NEVER ai_opt_out_enabled IS true AND ai_training_allowed IS true",
+            "counterexample": {
+              "is_public_repo": true,
+              "ai_opt_out_enabled": true
+            },
+            "output_at_counterexample": {
+              "ai_training_allowed": true
+            }
+          }
+        ],
+        "checked_at": "2026-12-31T18:39:07.226Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT is_public_repo : Bool\nINPUT ai_opt_out_enabled : Bool\nOUTPUT ai_training_allowed : Bool DEFAULT false\nWHEN is_public_repo IS true THEN ai_training_allowed MUST BE true\nFORBID ai_training_allowed WHEN ai_opt_out_enabled IS true\nNEVER ai_opt_out_enabled IS true AND ai_training_allowed IS true",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:39:08.276Z",
+      "yaml_spec": "id: room-tos-github-broken\ntitle: \"GitHub ToS — Sec. D.4 vs. Sec. J.3 (AI Training Opt-Out Conflict)\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Formalizes the published collision between Sec. D.4 public-repo license and Sec. J.3 AI opt-out.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-audit-root\nproject_id: proj-tos-contradiction-audit\nmodified_at: \"2026-12-31T18:39:08.276Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [is_public_repo, ai_opt_out_enabled]\n  do_action: Determine whether GitHub may train AI models on repository content.\n  then_outputs: [ai_training_allowed]\n  limitations: [Models the headline opt-out promise vs. broad public-repo training grant as a single boolean decision.]\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\nste_spec_lines: 6",
+      "source_url": "https://docs.github.com/site-policy/github-terms/github-terms-of-service"
+    },
+    "room-tos-github-fixed": {
+      "id": "room-tos-github-fixed",
+      "project_id": "proj-tos-contradiction-audit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "GitHub ToS [PATCHED] — Explicit Opt-Out Precedence (Sec. D.4 + J.3 Reconciled)",
+      "subject": "Reconciles Sec. D.4 and Sec. J.3 so an enabled AI opt-out cleanly blocks training on public repos too.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:39:08.276Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:39:07.227Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"GitHub ToS [PATCHED] — Explicit Opt-Out Precedence (Sec. D.4 + J.3 Reconciled)\""
+        },
+        {
+          "ts": "2026-12-31T18:39:08.276Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-tos-github-broken: Supersedes conflicting draft with explicit opt-out precedence proved in Lean 4."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-github-broken",
+      "reason": "Eliminates the rule collision by scoping the public-repo training grant to ai_opt_out_enabled = false.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "is_public_repo",
+          "ai_opt_out_enabled"
+        ],
+        "do_action": "Determine AI training permission with explicit opt-out precedence.",
+        "then_outputs": [
+          "ai_training_allowed"
+        ],
+        "limitations": [
+          "Does not model separate third-party scraping outside GitHub's own license grant."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1047,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: d578ea647bc8c3a8)\nstructure RoomTosGithubFixedInput where\n  is_public_repo : Bool\n  ai_opt_out_enabled : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosGithubFixedOutput where\n  ai_training_allowed : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_github_fixed_eval (s : RoomTosGithubFixedInput) : RoomTosGithubFixedOutput :=\n  {\n  ai_training_allowed := if (s.ai_opt_out_enabled == true) then false else if ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false)) then true else false\n  }\n\ntheorem room_tos_github_fixed_disjoint_ai_training_allowed_1_2 (s : RoomTosGithubFixedInput) :\n    ((s.ai_opt_out_enabled == true) && ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false))) = false := by\n  grind\n\ntheorem room_tos_github_fixed_inv_never_1 (s : RoomTosGithubFixedInput) :\n    ((s.ai_opt_out_enabled == true) && ((room_tos_github_fixed_eval s).ai_training_allowed == true)) = false := by\n  grind [room_tos_github_fixed_eval]\n",
+        "spec_hash": "d578ea647bc8c3a8",
+        "verified_at": "2026-12-31T18:39:08.276Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT is_public_repo : Bool\nINPUT ai_opt_out_enabled : Bool\nOUTPUT ai_training_allowed : Bool DEFAULT false\nFORBID ai_training_allowed WHEN ai_opt_out_enabled IS true\nWHEN is_public_repo IS true AND ai_opt_out_enabled IS false THEN ai_training_allowed MUST BE true\nNEVER ai_opt_out_enabled IS true AND ai_training_allowed IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-github-fixed",
+        "spec_hash": "d578ea647bc8c3a8",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:39:08.276Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:39:07.227Z",
+      "yaml_spec": "id: room-tos-github-fixed\ntitle: \"GitHub ToS [PATCHED] — Explicit Opt-Out Precedence (Sec. D.4 + J.3 Reconciled)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Eliminates the rule collision by scoping the public-repo training grant to ai_opt_out_enabled = false.\"\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-github-broken\nproject_id: proj-tos-contradiction-audit\nmodified_at: \"2026-12-31T18:39:08.276Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [is_public_repo, ai_opt_out_enabled]\n  do_action: Determine AI training permission with explicit opt-out precedence.\n  then_outputs: [ai_training_allowed]\n  limitations: [\"Does not model separate third-party scraping outside GitHub's own license grant.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 6\nformal_accuracy: CERTIFIED_100",
+      "source_url": "https://docs.github.com/site-policy/github-terms/github-terms-of-service"
+    },
+    "room-tos-reddit-broken": {
+      "id": "room-tos-reddit-broken",
+      "project_id": "proj-tos-contradiction-audit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Reddit User Agreement — Sec. 5 vs. Sec. 15 (Ownership & Deletion vs. Perpetual Sublicense)",
+      "subject": "Pairs ownership and termination/deletion rights with a perpetual, irrevocable sublicense that survives termination.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:39:09.396Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:39:08.276Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Reddit User Agreement — Sec. 5 vs. Sec. 15 (Ownership & Deletion vs. Perpetual Sublicense)\""
+        },
+        {
+          "ts": "2026-12-31T18:39:09.396Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-tos-reddit-fixed (STALE, weight 0): Supersedes conflicting survival rule with Lean 4-verified deletion revocation."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-audit-root",
+      "reason": "Formalizes the collision between post-deletion termination expectations and perpetual survival of Sec. 5.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "user_deleted_account",
+          "content_created_before_delete"
+        ],
+        "do_action": "Determine whether the platform may continue sublicensing a user's content after account deletion.",
+        "then_outputs": [
+          "platform_may_sublicense"
+        ],
+        "limitations": [
+          "Focuses on ongoing commercial/AI sublicensing rather than narrow legal-hold or backup retention."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "FAILED",
+        "error_code": "ERR_STE_CONTRADICTION",
+        "error": "Rule conflict on \"platform_may_sublicense\": assigns both false and true for state {\"user_deleted_account\":true,\"content_created_before_delete\":true}.",
+        "conflicts": [
+          {
+            "output": "platform_may_sublicense",
+            "rule_a": "FORBID platform_may_sublicense WHEN user_deleted_account IS true",
+            "value_a": "false",
+            "rule_b": "WHEN content_created_before_delete IS true THEN platform_may_sublicense MUST BE true",
+            "value_b": "true",
+            "counterexample": {
+              "user_deleted_account": true,
+              "content_created_before_delete": true
+            }
+          }
+        ],
+        "invariant_failures": [],
+        "checked_at": "2026-12-31T18:39:08.277Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT user_deleted_account : Bool\nINPUT content_created_before_delete : Bool\nOUTPUT platform_may_sublicense : Bool DEFAULT false\nFORBID platform_may_sublicense WHEN user_deleted_account IS true\nWHEN content_created_before_delete IS true THEN platform_may_sublicense MUST BE true\nNEVER user_deleted_account IS true AND platform_may_sublicense IS true",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:39:09.396Z",
+      "yaml_spec": "id: room-tos-reddit-broken\ntitle: \"Reddit User Agreement — Sec. 5 vs. Sec. 15 (Ownership & Deletion vs. Perpetual Sublicense)\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Formalizes the collision between post-deletion termination expectations and perpetual survival of Sec. 5.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-audit-root\nproject_id: proj-tos-contradiction-audit\nmodified_at: \"2026-12-31T18:39:09.396Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [user_deleted_account, content_created_before_delete]\n  do_action: \"Determine whether the platform may continue sublicensing a user's content after account deletion.\"\n  then_outputs: [platform_may_sublicense]\n  limitations: [Focuses on ongoing commercial/AI sublicensing rather than narrow legal-hold or backup retention.]\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\nste_spec_lines: 6",
+      "source_url": "https://redditinc.com/policies/user-agreement"
+    },
+    "room-tos-reddit-fixed": {
+      "id": "room-tos-reddit-fixed",
+      "project_id": "proj-tos-contradiction-audit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Reddit User Agreement [PATCHED] — Deletion Revokes Future Sublicensing (Sec. 5 + 15 Reconciled)",
+      "subject": "Aligns Sec. 5 and Sec. 15 so account deletion halts future commercial/AI sublicensing while leaving active accounts unchanged.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:39:09.396Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:39:08.277Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Reddit User Agreement [PATCHED] — Deletion Revokes Future Sublicensing (Sec. 5 + 15 Reconciled)\""
+        },
+        {
+          "ts": "2026-12-31T18:39:09.396Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-tos-reddit-broken: Supersedes conflicting survival rule with Lean 4-verified deletion revocation."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-reddit-broken",
+      "reason": "Scopes ongoing sublicensing strictly to non-deleted accounts so termination meaningfully ends future commercial reuse.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "user_deleted_account",
+          "content_created_before_delete"
+        ],
+        "do_action": "Determine ongoing sublicensing rights while honoring account deletion.",
+        "then_outputs": [
+          "platform_may_sublicense"
+        ],
+        "limitations": [
+          "Excludes narrow encrypted backup purge windows and statutory legal-hold retention, which should be modeled as separate outputs."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1117,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 808993840b616c1b)\nstructure RoomTosRedditFixedInput where\n  user_deleted_account : Bool\n  content_created_before_delete : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosRedditFixedOutput where\n  platform_may_sublicense : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_reddit_fixed_eval (s : RoomTosRedditFixedInput) : RoomTosRedditFixedOutput :=\n  {\n  platform_may_sublicense := if (s.user_deleted_account == true) then false else if ((s.user_deleted_account == false) && (s.content_created_before_delete == true)) then true else false\n  }\n\ntheorem room_tos_reddit_fixed_disjoint_platform_may_sublicense_1_2 (s : RoomTosRedditFixedInput) :\n    ((s.user_deleted_account == true) && ((s.user_deleted_account == false) && (s.content_created_before_delete == true))) = false := by\n  grind\n\ntheorem room_tos_reddit_fixed_inv_never_1 (s : RoomTosRedditFixedInput) :\n    ((s.user_deleted_account == true) && ((room_tos_reddit_fixed_eval s).platform_may_sublicense == true)) = false := by\n  grind [room_tos_reddit_fixed_eval]\n",
+        "spec_hash": "808993840b616c1b",
+        "verified_at": "2026-12-31T18:39:09.395Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT user_deleted_account : Bool\nINPUT content_created_before_delete : Bool\nOUTPUT platform_may_sublicense : Bool DEFAULT false\nFORBID platform_may_sublicense WHEN user_deleted_account IS true\nWHEN user_deleted_account IS false AND content_created_before_delete IS true THEN platform_may_sublicense MUST BE true\nNEVER user_deleted_account IS true AND platform_may_sublicense IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-reddit-fixed",
+        "spec_hash": "808993840b616c1b",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:39:09.395Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:39:08.277Z",
+      "yaml_spec": "id: room-tos-reddit-fixed\ntitle: \"Reddit User Agreement [PATCHED] — Deletion Revokes Future Sublicensing (Sec. 5 + 15 Reconciled)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Scopes ongoing sublicensing strictly to non-deleted accounts so termination meaningfully ends future commercial reuse.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-reddit-broken\nproject_id: proj-tos-contradiction-audit\nmodified_at: \"2026-12-31T18:39:09.396Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [user_deleted_account, content_created_before_delete]\n  do_action: Determine ongoing sublicensing rights while honoring account deletion.\n  then_outputs: [platform_may_sublicense]\n  limitations: [\"Excludes narrow encrypted backup purge windows and statutory legal-hold retention, which should be modeled as separate outputs.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 6\nformal_accuracy: CERTIFIED_100",
+      "source_url": "https://redditinc.com/policies/user-agreement"
+    },
+    "room-tos-zoom-broken": {
+      "id": "room-tos-zoom-broken",
+      "project_id": "proj-tos-contradiction-audit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Zoom Terms of Service — Sec. 10 vs. Sec. 10.2 (\"Service-Generated Data\" ML Loophole)",
+      "subject": "Promise against consent-free AI training on Customer Content fails when call interaction data is labeled Service-Generated Data.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:39:10.389Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:39:09.396Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Zoom Terms of Service — Sec. 10 vs. Sec. 10.2 (\"Service-Generated Data\" ML Loophole)\""
+        },
+        {
+          "ts": "2026-12-31T18:39:10.389Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "state",
+          "summary": "Superseded by room-tos-zoom-fixed (STALE, weight 0): Supersedes loophole draft with Lean 4-verified consent boundary."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-audit-root",
+      "reason": "Demonstrates an invariant-violation loophole where rules do not syntactically collide yet silently break a safety promise.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "contains_call_interaction_data",
+          "classified_service_generated",
+          "user_ai_consent"
+        ],
+        "do_action": "Determine whether call-related data may be used for ML/AI model training.",
+        "then_outputs": [
+          "ml_training_allowed"
+        ],
+        "limitations": [
+          "Models classification boundary between communications-like content/interaction metadata and non-content infrastructure diagnostics."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "STALE",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "FAILED",
+        "error_code": "ERR_STE_INVARIANT_VIOLATION",
+        "error": "Invariant \"inv_never_1\" violated (NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true) for state {\"contains_call_interaction_data\":true,\"classified_service_generated\":true,\"user_ai_consent\":false}.",
+        "conflicts": [],
+        "invariant_failures": [
+          {
+            "invariant": "inv_never_1",
+            "kind": "NEVER",
+            "rule": "NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true",
+            "counterexample": {
+              "contains_call_interaction_data": true,
+              "classified_service_generated": true,
+              "user_ai_consent": false
+            },
+            "output_at_counterexample": {
+              "ml_training_allowed": true
+            }
+          }
+        ],
+        "checked_at": "2026-12-31T18:39:09.396Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT contains_call_interaction_data : Bool\nINPUT classified_service_generated : Bool\nINPUT user_ai_consent : Bool\nOUTPUT ml_training_allowed : Bool DEFAULT false\nWHEN classified_service_generated IS true THEN ml_training_allowed MUST BE true\nNEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true",
+      "formal_certificate": null,
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:39:10.389Z",
+      "yaml_spec": "id: room-tos-zoom-broken\ntitle: \"Zoom Terms of Service — Sec. 10 vs. Sec. 10.2 (\\\"Service-Generated Data\\\" ML Loophole)\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Demonstrates an invariant-violation loophole where rules do not syntactically collide yet silently break a safety promise.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-audit-root\nproject_id: proj-tos-contradiction-audit\nmodified_at: \"2026-12-31T18:39:10.389Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [contains_call_interaction_data, classified_service_generated, user_ai_consent]\n  do_action: Determine whether call-related data may be used for ML/AI model training.\n  then_outputs: [ml_training_allowed]\n  limitations: [Models classification boundary between communications-like content/interaction metadata and non-content infrastructure diagnostics.]\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\nste_spec_lines: 6",
+      "source_url": "https://www.zoom.com/en/trust/terms/"
+    },
+    "room-tos-zoom-fixed": {
+      "id": "room-tos-zoom-fixed",
+      "project_id": "proj-tos-contradiction-audit",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "Zoom ToS [PATCHED] — Close \"Service-Generated Data\" ML Loophole (Sec. 10 + 10.2 Reconciled)",
+      "subject": "Restricts consent-free ML training strictly to non-content infrastructure diagnostics, protecting all call interaction data.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2026-12-31T18:39:10.389Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2026-12-31T18:39:09.396Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"Zoom ToS [PATCHED] — Close \"Service-Generated Data\" ML Loophole (Sec. 10 + 10.2 Reconciled)\""
+        },
+        {
+          "ts": "2026-12-31T18:39:10.389Z",
+          "modified_by": "system",
+          "action": "SUPERSEDES",
+          "field": "edges",
+          "summary": "Superseded room-tos-zoom-broken: Supersedes loophole draft with Lean 4-verified consent boundary."
+        }
+      ],
+      "parent_room_id": "room-tos-audit-root",
+      "derived_from_id": "room-tos-zoom-broken",
+      "reason": "Closes the classification loophole by blocking any call-derived interaction data from ML training without explicit opt-in consent.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "contains_call_interaction_data",
+          "classified_service_generated",
+          "user_ai_consent"
+        ],
+        "do_action": "Determine ML training eligibility while blocking unconsented call-derived interaction data.",
+        "then_outputs": [
+          "ml_training_allowed"
+        ],
+        "limitations": [
+          "Assumes accurate upstream tagging of whether telemetry records contain call-interaction data."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.72,
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 991,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 74994733c31fe3f2)\nstructure RoomTosZoomFixedInput where\n  contains_call_interaction_data : Bool\n  classified_service_generated : Bool\n  user_ai_consent : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosZoomFixedOutput where\n  ml_training_allowed : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_zoom_fixed_eval (s : RoomTosZoomFixedInput) : RoomTosZoomFixedOutput :=\n  {\n  ml_training_allowed := if ((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) then false else if ((s.classified_service_generated == true) && (s.contains_call_interaction_data == false)) then true else if ((s.contains_call_interaction_data == true) && (s.user_ai_consent == true)) then true else false\n  }\n\ntheorem room_tos_zoom_fixed_disjoint_ml_training_allowed_1_2 (s : RoomTosZoomFixedInput) :\n    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((s.classified_service_generated == true) && (s.contains_call_interaction_data == false))) = false := by\n  grind\n\ntheorem room_tos_zoom_fixed_disjoint_ml_training_allowed_1_3 (s : RoomTosZoomFixedInput) :\n    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((s.contains_call_interaction_data == true) && (s.user_ai_consent == true))) = false := by\n  grind\n\ntheorem room_tos_zoom_fixed_inv_never_1 (s : RoomTosZoomFixedInput) :\n    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((room_tos_zoom_fixed_eval s).ml_training_allowed == true)) = false := by\n  grind [room_tos_zoom_fixed_eval]\n",
+        "spec_hash": "74994733c31fe3f2",
+        "verified_at": "2026-12-31T18:39:10.389Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT contains_call_interaction_data : Bool\nINPUT classified_service_generated : Bool\nINPUT user_ai_consent : Bool\nOUTPUT ml_training_allowed : Bool DEFAULT false\nFORBID ml_training_allowed WHEN contains_call_interaction_data IS true AND user_ai_consent IS false\nWHEN classified_service_generated IS true AND contains_call_interaction_data IS false THEN ml_training_allowed MUST BE true\nWHEN contains_call_interaction_data IS true AND user_ai_consent IS true THEN ml_training_allowed MUST BE true\nNEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true",
+      "formal_certificate": {
+        "room_id": "room-tos-zoom-fixed",
+        "spec_hash": "74994733c31fe3f2",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2026-12-31T18:39:10.389Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2026-12-31T18:39:09.396Z",
+      "yaml_spec": "id: room-tos-zoom-fixed\ntitle: \"Zoom ToS [PATCHED] — Close \\\"Service-Generated Data\\\" ML Loophole (Sec. 10 + 10.2 Reconciled)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Closes the classification loophole by blocking any call-derived interaction data from ML training without explicit opt-in consent.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-zoom-broken\nproject_id: proj-tos-contradiction-audit\nmodified_at: \"2026-12-31T18:39:10.389Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [contains_call_interaction_data, classified_service_generated, user_ai_consent]\n  do_action: Determine ML training eligibility while blocking unconsented call-derived interaction data.\n  then_outputs: [ml_training_allowed]\n  limitations: [Assumes accurate upstream tagging of whether telemetry records contain call-interaction data.]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100",
+      "source_url": "https://www.zoom.com/en/trust/terms/"
+    }
+  },
+  "edges": [
+    {
+      "id": "edge-mybwr1sp-wvrm4b",
+      "source_id": "room-tos-github-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Formalizes the published collision between Sec. D.4 public-repo license and Sec. J.3 AI opt-out.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:39:07.225Z"
+    },
+    {
+      "id": "edge-mybwr1sr-cns1js",
+      "source_id": "room-tos-github-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "CONTRADICTS",
+      "salience_weight": 0.85,
+      "reason": "Public-repo AI training override collides with the explicit account opt-out promise.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:39:07.226Z"
+    },
+    {
+      "id": "edge-mybwr1sr-ess0s9",
+      "source_id": "room-tos-github-fixed",
+      "target_id": "room-tos-github-broken",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Eliminates the rule collision by scoping the public-repo training grant to ai_opt_out_enabled = false.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:39:07.227Z"
+    },
+    {
+      "id": "edge-mybwr2lw-phm2c6",
+      "source_id": "room-tos-github-fixed",
+      "target_id": "room-tos-github-broken",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "Supersedes conflicting draft with explicit opt-out precedence proved in Lean 4.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:39:08.276Z"
+    },
+    {
+      "id": "edge-mybwr2lw-dl0o25",
+      "source_id": "room-tos-reddit-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Formalizes the collision between post-deletion termination expectations and perpetual survival of Sec. 5.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:39:08.276Z"
+    },
+    {
+      "id": "edge-mybwr2lx-0mge7d",
+      "source_id": "room-tos-reddit-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "CONTRADICTS",
+      "salience_weight": 0.85,
+      "reason": "Perpetual survival clause overrides account termination and deletion expectations.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:39:08.277Z"
+    },
+    {
+      "id": "edge-mybwr2lx-r6gix3",
+      "source_id": "room-tos-reddit-fixed",
+      "target_id": "room-tos-reddit-broken",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Scopes ongoing sublicensing strictly to non-deleted accounts so termination meaningfully ends future commercial reuse.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:39:08.277Z"
+    },
+    {
+      "id": "edge-mybwr3h0-23ky17",
+      "source_id": "room-tos-reddit-fixed",
+      "target_id": "room-tos-reddit-broken",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "Supersedes conflicting survival rule with Lean 4-verified deletion revocation.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:39:09.396Z"
+    },
+    {
+      "id": "edge-mybwr3h0-pxon76",
+      "source_id": "room-tos-zoom-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Demonstrates an invariant-violation loophole where rules do not syntactically collide yet silently break a safety promise.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:39:09.396Z"
+    },
+    {
+      "id": "edge-mybwr3h0-r4rp3b",
+      "source_id": "room-tos-zoom-broken",
+      "target_id": "room-tos-audit-root",
+      "type": "CONTRADICTS",
+      "salience_weight": 0.85,
+      "reason": "Unrestricted Service-Generated Data ML rule silently bypasses the user AI consent invariant.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:39:09.396Z"
+    },
+    {
+      "id": "edge-mybwr3h1-3j3p13",
+      "source_id": "room-tos-zoom-fixed",
+      "target_id": "room-tos-zoom-broken",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Closes the classification loophole by blocking any call-derived interaction data from ML training without explicit opt-in consent.",
+      "status": "approved",
+      "updated_at": "2026-12-31T18:39:09.396Z"
+    },
+    {
+      "id": "edge-mybwr48l-vs0l2n",
+      "source_id": "room-tos-zoom-fixed",
+      "target_id": "room-tos-zoom-broken",
+      "type": "SUPERSEDES",
+      "salience_weight": 0.85,
+      "reason": "Supersedes loophole draft with Lean 4-verified consent boundary.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2026-12-31T18:39:10.389Z"
+    }
+  ],
+  "messages": [],
+  "proposals": [],
+  "trace_log": []
+}
