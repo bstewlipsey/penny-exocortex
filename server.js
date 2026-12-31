@@ -1737,6 +1737,21 @@ const server = http.createServer(async (req, res) => {
       });
       sendJson(res, 200, resDiag);
     }
+    else if (pathname === '/api/console/chat-history') {
+      const cState = readConsoleStateSafe();
+      const q = parsedUrl.searchParams;
+      const histRes = ExocortexEngine.pull_room_chat_history(cState, {
+        room_id: q.get('room_id') || undefined,
+        include_cleared: q.get('include_cleared') === 'false' ? false : true,
+        only_cleared: q.get('only_cleared') === 'true',
+        around_seq: q.get('around_seq') !== null && q.get('around_seq') !== '' ? Number(q.get('around_seq')) : undefined,
+        window: q.get('window') !== null && q.get('window') !== '' ? Number(q.get('window')) : undefined,
+        role: q.get('role') || undefined,
+        search: q.get('search') || undefined,
+        limit: q.get('limit') !== null && q.get('limit') !== '' ? Number(q.get('limit')) : undefined
+      });
+      sendJson(res, histRes.ok ? 200 : 404, histRes);
+    }
     else if (pathname === '/api/console/state') {
       const cState = readConsoleStateSafe();
       const sinceSeq = Number(parsedUrl.searchParams.get('since_seq') || 0);
@@ -2095,6 +2110,10 @@ const server = http.createServer(async (req, res) => {
         result = ExocortexEngine.enter_room(cState, payload.room_id, payload || {});
       } else if (action === 'clear_context') {
         result = ExocortexEngine.clear_context_window(cState, payload || {});
+      } else if (action === 'pull_chat_history') {
+        result = ExocortexEngine.pull_room_chat_history(cState, payload || {});
+      } else if (action === 'ground_room') {
+        result = ExocortexEngine.ground_room_provenance(cState, payload.room_id, payload || {});
       } else if (action === 'pull_next_urgent') {
         result = ExocortexEngine.pull_next_urgent(cState, { skip_room_id: payload.skip_room_id || null });
       } else if (action === 'peek_subrooms') {
@@ -2369,6 +2388,23 @@ const server = http.createServer(async (req, res) => {
         code: ExocortexEngine.ERROR_CODES.ERR_SERVER_HTTP,
         error: 'Lean verification request failed: ' + err.message
       });
+    }
+  } else if (req.method === 'POST' && pathname === '/api/console/ground-room') {
+    try {
+      const payload = await readJsonBody(req);
+      await withConsoleLock(async () => {
+        const cState = readConsoleStateSafe();
+        const resGround = ExocortexEngine.ground_room_provenance(cState, payload.room_id, payload || {});
+        if (!resGround || !resGround.ok) {
+          sendJson(res, 400, resGround || { ok: false, error: 'Failed to ground room provenance.' });
+          return;
+        }
+        const saved = writeConsoleStateSafe(cState);
+        broadcastServerStateEvent('console_update', { action: 'ground_room', room_id: resGround.room_id, userId: req.authUser });
+        sendJson(res, 200, Object.assign({}, resGround, { state: saved }));
+      });
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Ground room failed: ' + err.message });
     }
   } else if (req.method === 'POST' && pathname === '/api/console/node-columns') {
     try {

@@ -106,6 +106,8 @@ function tokenizeRoomFields(room, tokStr) {
   room.intention = tokStr(room.intention);
   room.belief = tokStr(room.belief);
   room.founding_contradiction = tokStr(room.founding_contradiction);
+  if (room.origin_user_verbatim) room.origin_user_verbatim = tokStr(room.origin_user_verbatim);
+  if (room.origin_ai_response) room.origin_ai_response = tokStr(room.origin_ai_response);
   if (Array.isArray(room.premises)) {
     room.premises = room.premises.map(p => tokStr(p));
   }

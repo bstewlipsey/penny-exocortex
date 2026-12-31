@@ -914,7 +914,9 @@ function toolPennyCreateRoom(args = {}) {
     if (staged && staged.ok) writeConsoleStateSafe(state);
     return staged;
   }
-  const res = Engine.create_fractal_room(state, args);
+  const res = Engine.create_fractal_room(state, Object.assign({}, args, {
+    origin_tool_name: args.origin_tool_name || 'penny_create_room'
+  }));
   if (res && res.ok) writeConsoleStateSafe(state);
   return res;
 }
@@ -1264,7 +1266,9 @@ function toolPennyAddEdge(args = {}) {
 function toolPennyUpdateRoom(args = {}) {
   const { state } = readConsoleStateSafe();
   const roomId = String(args.room_id || state.active_room_id || 'room-general');
-  const res = Engine.update_room_notes(state, roomId, args);
+  const res = Engine.update_room_notes(state, roomId, Object.assign({}, args, {
+    origin_tool_name: args.origin_tool_name || 'penny_update_room'
+  }));
   if (res && res.ok) writeConsoleStateSafe(state, 'update_room');
   return res;
 }
@@ -1877,6 +1881,11 @@ function toolPennyP2pQueryGraph(args = {}) {
   return P2pTestnet.querySharedGraph(tState, args || {});
 }
 
+function toolPennyPullChatHistory(args = {}) {
+  const { state } = readConsoleStateSafe();
+  return Engine.pull_room_chat_history(state, args || {});
+}
+
 const TOOLS = [
   {
     name: 'penny_health',
@@ -2051,7 +2060,14 @@ const TOOLS = [
         forbidden_patterns: { type: 'array', description: 'Patterns forbidden in descendant leaf code (e.g. [{ pattern: "spawnSync", reason: "..." }]).' },
         logic_contract: { type: 'object', description: 'Optional { if_inputs, do_action, then_outputs, allowed_side_effects } contract.' },
         enter: { type: 'boolean', description: 'Enter the created room immediately (INV_1).' },
-        stage_only: { type: 'boolean', description: 'Stage as a pending proposal instead of committing immediately.' }
+        stage_only: { type: 'boolean', description: 'Stage as a pending proposal instead of committing immediately.' },
+        origin_relation: { type: 'string', enum: ['derived_from', 'linked_from', 'created_by'], description: 'How this room relates to its origin chat/node.' },
+        origin_chat_seq: { type: 'integer', description: 'Exact chat seq position in the origin room.' },
+        origin_message_id: { type: 'string', description: 'Optional message ID in the origin room.' },
+        origin_tool_name: { type: 'string', description: 'Tool/function name creating or linking this room.' },
+        origin_user_verbatim: { type: 'string', description: 'Exact word-for-word user message that triggered this room.' },
+        origin_ai_response: { type: 'string', description: 'Exact focused AI response tied to this room.' },
+        human_approved: { type: 'boolean', description: 'Approve grounding immediately to lift the probation salience cap (0.45 -> 0.72+).' }
       },
       required: ['title', 'reason'],
       additionalProperties: false
@@ -2266,6 +2282,13 @@ const TOOLS = [
         belief: { type: 'string', description: 'Optional founding premise / root belief.' },
         founding_contradiction: { type: 'string', description: 'Optional initial contradiction solved.' },
         modified_by: { type: 'string', description: 'Actor identifier stored in Modified By audit column.' },
+        origin_relation: { type: 'string', enum: ['derived_from', 'linked_from', 'created_by'], description: 'Origin relation label.' },
+        origin_chat_seq: { type: 'integer', description: 'Exact chat seq position in origin room.' },
+        origin_message_id: { type: 'string', description: 'Optional message ID in origin room.' },
+        origin_tool_name: { type: 'string', description: 'Tool/function name updating or linking this room.' },
+        origin_user_verbatim: { type: 'string', description: 'Exact word-for-word user message backing this update.' },
+        origin_ai_response: { type: 'string', description: 'Exact focused AI response backing this update.' },
+        human_approved: { type: 'boolean', description: 'Approve grounding to lift the probation salience cap.' },
         lean_code: { type: 'string', description: 'Forbidden — Locked Lean Column rejects direct edits.' }
       },
       additionalProperties: false
@@ -2606,6 +2629,24 @@ const TOOLS = [
       },
       additionalProperties: false
     }
+  },
+  {
+    name: 'penny_pull_chat_history',
+    description: 'Pull saved and cleared chat history filtered by room_id, seq window, role, or search query without mutating the active LLM context window (INV_2).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        room_id: { type: 'string', description: 'Room ID to filter by, or "all" (defaults to active room).' },
+        include_cleared: { type: 'boolean', description: 'Include cleared/archived messages (default true).' },
+        only_cleared: { type: 'boolean', description: 'Return only cleared/archived messages (default false).' },
+        around_seq: { type: 'integer', description: 'Center retrieval window around this chat sequence number.' },
+        window: { type: 'integer', description: 'Number of messages before/after around_seq (default 5).' },
+        role: { type: 'string', description: 'Optional filter: user, assistant, or system.' },
+        search: { type: 'string', description: 'Optional case-insensitive substring filter.' },
+        limit: { type: 'integer', description: 'Max messages returned (1-500, default 100).' }
+      },
+      additionalProperties: false
+    }
   }
 ];
 
@@ -2695,6 +2736,7 @@ async function dispatchRpcRequest(req) {
       else if (name === 'penny_p2p_submit_job') out = await toolPennyP2pSubmitJob(args);
       else if (name === 'penny_p2p_publish_public') out = await toolPennyP2pPublishPublic(args);
       else if (name === 'penny_p2p_query_graph') out = toolPennyP2pQueryGraph(args);
+      else if (name === 'penny_pull_chat_history') out = toolPennyPullChatHistory(args);
       else {
         return { response: { jsonrpc: '2.0', id: req.id, error: { code: -32602, message: `Unknown tool: ${name}` } } };
       }

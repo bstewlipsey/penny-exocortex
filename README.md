@@ -41,7 +41,7 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
 | **LogicBench (`n=50`)** | 88.0% (44/50) | **96.0% (48/50)** | **+8.0%**, 0 regressions (default reasoning `9/10 -> 10/10`) |
 | **LongMemEval (`n=16`)** | 43.8% (7/16) | **68.8% (11/16)** | **+25.0%** with **42.9% fewer tokens** (`1.75M -> 1.00M`) |
 | **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
-| **Automated QA Suite (`npm test`)** | — | **84 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks |
+| **Automated QA Suite (`npm test`)** | — | **89 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 provenance & ledger |
 
 *(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*
 
@@ -76,6 +76,7 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
   - Bounded fractal Rooms (`INV_1` single active zone, `INV_2` zero blind loading, `INV_3` stale suppression, `INV_4` split guards).
   - **Locked Lean Column (`ERR_LOCKED_LEAN_COLUMN`)**: Chat AI edits `core_goal`, `node_goal`, `intention`, `belief`, and `ste_spec` only—the deterministic STE-to-Lean compiler owns `lean_code`.
   - **6 Core + 9 Extended Deterministic Emotion Metrics & Focus Compass** with 5 one-click lenses (`penny_ready`, `needs_human`, `silently_outdated`, `spinning_wheels`, `unproven_core`) and non-monotonic Peircean abduction (`SUPERSEDES` sets `weight = 0` while preserving immutable history).
+  - **V3.7 Write-Path Provenance, Probation Salience Cap & Room-Indexed Chat Ledger:** Every Room records an explicit **`origin_pointer`** (`source_room_id @ #seq · tool_name`), verbatim user message (`origin_user_verbatim`), and focused AI response (`origin_ai_response`). Ungrounded AI-drafted Rooms start on **probation** (`salience_base = 0.45`, shown in the Diagnostics table's new `Origin` + `Sal%` columns) until grounded against their source receipt, human-approved (`0.72`), or Lean 4-verified (`0.85`). `clear_context_window()` never deletes chat history—cleared turns stay indexed by `room_id` and `seq` (tokenized at rest), unloaded from the LLM (`INV_2`), and filterable anytime via `/history`, `GET /api/console/chat-history`, or `penny_pull_chat_history`.
   - **Graph-Bolt Vaultless Tokenizer**: Pure-JS SHA-256 & HMAC-SHA256 format-preserving tokens (`ENTITY_ALPHA_*`, `VAL_USD_*`, `EMAIL_TOK_*`, etc.) with case-insensitive cross-field referential integrity, STE/Lean keyword protection, fail-closed leak self-check (`ERR_TOKENIZER_LEAK_DETECTED`), and optional Microsoft Presidio HTTP sidecar (`PENNY_PRESIDIO_URL`).
 - **[`storage_adapter.js`](storage_adapter.js)** — **Swappable Tokenized-at-Rest Storage**
   - Backends: `local_json`, built-in `sqlite` (`node:sqlite`, zero npm deps), `firebase_rtdb`, and custom `sql_http`.
@@ -85,14 +86,14 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
   - Optional **Graph-Bolt outbound scrubbing** replaces private names, currencies, emails, phones, and custom terms *before* prompts leave your PC and unlocks tokens locally on the returned reply.
 - **[`lean_runner.js`](lean_runner.js)**, **[`penny_gates.js`](penny_gates.js)**, & **[`lean-verifier/`](lean-verifier/)**
   - Real Lean 4 compiler runner with local binary discovery, SHA-256 cache, and optional containerized HTTP verifier (`Dockerfile` + `server.js`).
-- **[`penny-mcp/server.js`](penny-mcp/server.js)** — **46 MCP Tools** over stdio JSON-RPC (or HTTP+OAuth via `mcp_http_oauth.js`).
+- **[`penny-mcp/server.js`](penny-mcp/server.js)** — **47 MCP Tools** over stdio JSON-RPC (or HTTP+OAuth via `mcp_http_oauth.js`), including `penny_pull_chat_history` for room-filtered recall of saved & cleared turns.
 - **[`server.js`](server.js)** & **[`console.html`](console.html)** — Local HTTP server, Focus Compass 2D UI, and settings drawer for switching both the **LLM Brain** and **Storage Provider** (with optional Firebase self-hosting via `.firebaserc.example` and `database.rules.example.json`).
 
 ---
 
 ## Quickstart
 
-### 1. Run the Automated QA Suite (84 checks)
+### 1. Run the Automated QA Suite (89 checks)
 ```bash
 git clone https://github.com/bstewlipsey/penny-exocortex.git
 cd penny-exocortex
@@ -128,7 +129,9 @@ node penny-mcp/server.js
 | `POST /api/storage/sync` | Run `save`, `load`, or `verify_roundtrip` against the active backend with Graph-Bolt + AES-256-GCM vaulting. |
 | `POST /api/tokenizer/preview` | Preview Graph-Bolt tokenization + round-trip unlock (optional Presidio sidecar). |
 | `POST /api/ste/compile-verify` | Compile Formal STE into Lean 4 and verify with local Lean kernel. |
-| `GET /api/console/diagnostics` | Compute 6+9 Emotion Comparator metrics, quadrants, and Emotion Lenses. |
+| `GET /api/console/diagnostics` | Compute 6+9 Emotion Comparator metrics, quadrants, Emotion Lenses, `Origin` pointer & `Sal%` probation status. |
+| `GET /api/console/chat-history` | Pull saved and cleared chat history filtered by `room_id`, `only_cleared`, `around_seq`, `role`, or `search` (`INV_2` preserved). |
+| `POST /api/console/ground-room` | Run write-path grounding check or record human approval to lift the `0.45` probation salience cap (`0.72+`). |
 
 ---
 

@@ -11,6 +11,91 @@
   const MAX_ZONE_TOKENS = 3600;
   const RECENT_TAIL_COUNT = 8;
   const MAX_STATE_TRACE_ENTRIES = 40;
+  const PROBATION_SALIENCE_CAP = 0.45;
+  const GROUNDED_SALIENCE_DEFAULT = 0.72;
+  const VERIFIED_SALIENCE_DEFAULT = 0.85;
+  const VALID_GROUNDING_STATUSES = new Set(['PROBATION', 'GROUNDED', 'VERIFIED_GROUNDED']);
+  const VALID_ORIGIN_RELATIONS = new Set(['derived_from', 'linked_from', 'created_by']);
+  const GROUNDING_STOPWORDS = new Set([
+    'a', 'an', 'the', 'and', 'or', 'but', 'if', 'then', 'else', 'is', 'are', 'was', 'were',
+    'be', 'been', 'being', 'to', 'of', 'in', 'on', 'for', 'with', 'as', 'by', 'at', 'from',
+    'that', 'this', 'these', 'those', 'it', 'its', 'we', 'i', 'you', 'they', 'he', 'she',
+    'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'should', 'could', 'can',
+    'may', 'might', 'must', 'about', 'into', 'over', 'after', 'before', 'when', 'where'
+  ]);
+
+  function normalizeOriginPointer(raw, fallbackRoomId, ts) {
+    const src = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : null;
+    const sourceRoomId = String((src && (src.source_room_id || src.node_id)) || fallbackRoomId || '').trim() || null;
+    const hasSeq = src && src.chat_seq !== undefined && src.chat_seq !== null && Number.isFinite(Number(src.chat_seq)) && Number(src.chat_seq) > 0;
+    const chatSeq = hasSeq ? Math.floor(Number(src.chat_seq)) : null;
+    const messageId = src && src.message_id ? String(src.message_id).trim() || null : null;
+    const toolName = src && src.tool_name ? String(src.tool_name).trim() || null : null;
+    const rawRel = src && src.relation ? String(src.relation).trim().toLowerCase() : '';
+    const relation = VALID_ORIGIN_RELATIONS.has(rawRel) ? rawRel : 'derived_from';
+    const capturedAt = String((src && src.captured_at) || ts || nowIso());
+    if (!sourceRoomId && !chatSeq && !messageId && !toolName) return null;
+    return {
+      relation,
+      source_room_id: sourceRoomId,
+      chat_seq: chatSeq,
+      message_id: messageId,
+      tool_name: toolName,
+      captured_at: capturedAt
+    };
+  }
+
+  function formatOriginPointerLabel(originPointer, fallbackDerivedId) {
+    const op = (originPointer && typeof originPointer === 'object') ? originPointer : null;
+    const roomId = (op && op.source_room_id) || fallbackDerivedId || '';
+    const seq = (op && Number.isFinite(Number(op.chat_seq)) && Number(op.chat_seq) > 0) ? Math.floor(Number(op.chat_seq)) : null;
+    const tool = (op && op.tool_name) ? String(op.tool_name).trim() : '';
+    const parts = [];
+    if (roomId && seq !== null) parts.push(`${roomId} @ #${seq}`);
+    else if (roomId) parts.push(String(roomId));
+    else if (seq !== null) parts.push(`#${seq}`);
+    if (tool) parts.push(tool);
+    return parts.length ? parts.join(' · ') : '—';
+  }
+
+  function tokenizeGroundingTerms(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, ' ')
+      .split(/\s+/)
+      .filter(t => t.length >= 3 && !GROUNDING_STOPWORDS.has(t));
+  }
+
+  function evaluateWritePathGrounding(room) {
+    const r = (room && typeof room === 'object') ? room : {};
+    if (r.state === 'VERIFIED_COLLAPSED' || r.grounding_status === 'VERIFIED_GROUNDED') {
+      return { grounded: true, status: 'VERIFIED_GROUNDED', overlap_pct: 100 };
+    }
+    if (r.grounding_status === 'GROUNDED') {
+      return { grounded: true, status: 'GROUNDED', overlap_pct: 100 };
+    }
+    const verbatim = String(r.origin_user_verbatim || '').trim();
+    if (!verbatim) {
+      return { grounded: false, status: 'PROBATION', overlap_pct: 0 };
+    }
+    const srcTerms = Array.from(new Set(tokenizeGroundingTerms(verbatim)));
+    if (!srcTerms.length) {
+      return { grounded: false, status: 'PROBATION', overlap_pct: 0 };
+    }
+    const targetCorpus = [r.title, r.subject, r.body, r.ste_spec, r.reason].filter(Boolean).join(' ');
+    const targetSet = new Set(tokenizeGroundingTerms(targetCorpus));
+    let matched = 0;
+    for (const term of srcTerms) {
+      if (targetSet.has(term)) matched++;
+    }
+    const overlapPct = Math.round((matched / srcTerms.length) * 100);
+    const grounded = overlapPct >= 35;
+    return {
+      grounded,
+      status: grounded ? 'GROUNDED' : 'PROBATION',
+      overlap_pct: overlapPct
+    };
+  }
 
   const ERROR_CODES = Object.freeze({
     ERR_INV1_MULTI_ACTIVE: 'ERR_INV1_MULTI_ACTIVE',
@@ -310,6 +395,7 @@
       proposals: [],
       pinned_seqs: [],
       context_floor_seq: 0,
+      chat_clear_history: [],
       trace_log: [],
       updated_at: ts
     };
@@ -412,6 +498,10 @@
     ];
     if (r.project_id) lines.push(`project_id: ${yamlScalar(r.project_id)}`);
     if (r.arch_tier && r.arch_tier !== 'auto') lines.push(`arch_tier: ${yamlScalar(r.arch_tier)}`);
+    if (r.grounding_status) lines.push(`grounding_status: ${yamlScalar(r.grounding_status)}`);
+    if (r.origin_pointer && typeof r.origin_pointer === 'object') {
+      lines.push(`origin_pointer: ${yamlScalar(formatOriginPointerLabel(r.origin_pointer, r.derived_from_id))}`);
+    }
     if (r.node_goal) lines.push(`node_goal: ${yamlScalar(r.node_goal)}`);
     if (r.intention) lines.push(`intention: ${yamlScalar(r.intention)}`);
     if (r.belief) lines.push(`belief: ${yamlScalar(r.belief)}`);
@@ -1108,6 +1198,9 @@
         : [],
       parent_room_id: parentId,
       derived_from_id: derivedFromId,
+      origin_pointer: normalizeOriginPointer(room && room.origin_pointer, derivedFromId, (room && room.updated_at) || ts),
+      origin_user_verbatim: String((room && room.origin_user_verbatim) || ''),
+      origin_ai_response: String((room && room.origin_ai_response) || ''),
       reason: String((room && room.reason) || defaultReason).trim(),
       surprisal_note: String((room && room.surprisal_note) || '').trim(),
       rules: Array.isArray(room && room.rules) ? room.rules.filter(Boolean).map(r => normalizeRule(r, derivedFromId || id, ts)) : [],
@@ -1125,6 +1218,15 @@
         ? room.premises.map(String).map(s => s.trim()).filter(Boolean)
         : [],
       salience_base: Number.isFinite(Number(room && room.salience_base)) ? Number(room.salience_base) : 0.5,
+      grounding_status: (() => {
+        const explicit = room && room.grounding_status ? String(room.grounding_status).trim().toUpperCase() : '';
+        if (VALID_GROUNDING_STATUSES.has(explicit)) return explicit;
+        if (st === 'VERIFIED_COLLAPSED') return 'VERIFIED_GROUNDED';
+        const isSys = id === 'room-general' || id === 'room-method-scientific' || id === 'room-method-ste-rulebook';
+        const sal = Number.isFinite(Number(room && room.salience_base)) ? Number(room.salience_base) : 0.5;
+        if (isSys || sal >= 0.7) return 'GROUNDED';
+        return 'PROBATION';
+      })(),
       token_est: estimateTokens(body),
       lean_verification: (room && room.lean_verification && typeof room.lean_verification === 'object')
         ? cloneJson(room.lean_verification)
@@ -1183,6 +1285,15 @@
         ? Array.from(new Set(rawState.pinned_seqs.map(Number).filter(Number.isFinite)))
         : [],
       context_floor_seq: Math.max(0, Number(rawState.context_floor_seq) || 0),
+      chat_clear_history: Array.isArray(rawState.chat_clear_history)
+        ? rawState.chat_clear_history.filter(Boolean).slice(-100).map(ev => ({
+            epoch: Number.isFinite(Number(ev.epoch)) ? Number(ev.epoch) : 0,
+            floor_seq: Math.max(0, Number(ev.floor_seq) || 0),
+            cleared_at: String(ev.cleared_at || nowIso()),
+            room_id: String(ev.room_id || 'room-general'),
+            archived_count: Math.max(0, Number(ev.archived_count) || 0)
+          }))
+        : [],
       trace_log: Array.isArray(rawState.trace_log)
         ? rawState.trace_log.filter(Boolean).slice(-MAX_STATE_TRACE_ENTRIES).map(t => ({
             id: String(t.id || makeId('trace')),
@@ -1282,7 +1393,9 @@
         room_id: String(m.room_id || state.active_room_id || 'room-general'),
         linked_room_ids: Array.isArray(m.linked_room_ids) ? m.linked_room_ids.map(String) : [],
         viewport_snapshot: Array.isArray(m.viewport_snapshot) ? m.viewport_snapshot.map(Number).filter(Number.isFinite) : [],
-        context_receipt: m.context_receipt || null
+        context_receipt: m.context_receipt || null,
+        tool_name: m.tool_name ? String(m.tool_name).trim() || null : null,
+        channel: m.channel ? String(m.channel).trim() : (m.device_id === 'mcp' ? 'mcp' : 'console')
       };
     });
 
@@ -1578,17 +1691,21 @@
       viewport_snapshot: Array.isArray(msgInput.viewport_snapshot)
         ? Array.from(new Set(msgInput.viewport_snapshot.map(Number).filter(Number.isFinite)))
         : [],
-      context_receipt: msgInput.context_receipt || null
+      context_receipt: msgInput.context_receipt || null,
+      tool_name: msgInput.tool_name ? String(msgInput.tool_name).trim() || null : null,
+      channel: msgInput.channel ? String(msgInput.channel).trim() : (msgInput.device_id === 'mcp' ? 'mcp' : 'console')
     };
 
     state.messages.push(msg);
     const room = rooms[roomId];
     if (room) {
       if (!room.message_seqs.includes(seq)) room.message_seqs.push(seq);
-      const tag = msg.role === 'user' ? 'User' : 'Penny';
-      const line = `[#${seq} ${tag}] ${msg.text}`;
-      room.body = room.body ? `${room.body}\n${line}` : line;
-      room.token_est = estimateTokens(room.body);
+      if (msgInput.preserve_room_body !== true) {
+        const tag = msg.role === 'user' ? 'User' : 'Penny';
+        const line = `[#${seq} ${tag}] ${msg.text}`;
+        room.body = room.body ? `${room.body}\n${line}` : line;
+        room.token_est = estimateTokens(room.body);
+      }
       room.updated_at = msg.ts;
     }
     state.updated_at = msg.ts;
@@ -2092,6 +2209,19 @@
       state.pinned_seqs = [];
     }
     state.updated_at = nowIso();
+    if (!Array.isArray(state.chat_clear_history)) state.chat_clear_history = [];
+    const archivedCount = (state.messages || []).filter(m => Number(m && m.seq || 0) <= state.context_floor_seq).length;
+    const prevEpoch = state.chat_clear_history.length ? Number(state.chat_clear_history[state.chat_clear_history.length - 1].epoch || 0) : 0;
+    state.chat_clear_history.push({
+      epoch: prevEpoch + 1,
+      floor_seq: state.context_floor_seq,
+      cleared_at: state.updated_at,
+      room_id: String(state.active_room_id || 'room-general'),
+      archived_count: archivedCount
+    });
+    if (state.chat_clear_history.length > 100) {
+      state.chat_clear_history = state.chat_clear_history.slice(-100);
+    }
     if (!(opts && opts.silent_trace === true)) {
       appendTraceEntry(state, {
         kind: 'context',
@@ -6738,6 +6868,8 @@
       : [];
 
     target.state = 'VERIFIED_COLLAPSED';
+    target.grounding_status = 'VERIFIED_GROUNDED';
+    target.salience_base = Math.max(Number(target.salience_base) || 0, VERIFIED_SALIENCE_DEFAULT);
     target.subject = clampTextTokens(summary, 50);
     if (proofPayload && proofPayload.verified_rule) {
       const vr = String(proofPayload.verified_rule).trim();
@@ -6853,6 +6985,88 @@
     const subject = clampTextTokens(String((opts && opts.subject) || body || reason), 50);
     const parentPid = (parentRoom.project_id && parentRoom.project_id !== 'system') ? parentRoom.project_id : '';
     const projectId = String((opts && opts.project_id) || parentPid || (state.active_project_id && state.active_project_id !== 'all' ? state.active_project_id : '')).trim();
+    const originToolName = String((opts && opts.origin_tool_name) || (opts && opts.origin_pointer && opts.origin_pointer.tool_name) || 'create_fractal_room').trim() || 'create_fractal_room';
+    const originUserVerbatim = String((opts && opts.origin_user_verbatim) || '').trim();
+    const originAiResponse = String((opts && opts.origin_ai_response) || '').trim();
+    const explicitSeq = (opts && opts.origin_chat_seq !== undefined && opts.origin_chat_seq !== null && Number.isFinite(Number(opts.origin_chat_seq)) && Number(opts.origin_chat_seq) > 0)
+      ? Math.floor(Number(opts.origin_chat_seq))
+      : ((opts && opts.origin_pointer && Number.isFinite(Number(opts.origin_pointer.chat_seq)) && Number(opts.origin_pointer.chat_seq) > 0)
+        ? Math.floor(Number(opts.origin_pointer.chat_seq))
+        : null);
+    let capturedSeq = explicitSeq;
+    let capturedMsgId = (opts && opts.origin_message_id) ? String(opts.origin_message_id).trim() || null : ((opts && opts.origin_pointer && opts.origin_pointer.message_id) ? String(opts.origin_pointer.message_id).trim() || null : null);
+
+    if ((originUserVerbatim || originAiResponse) && (!opts || opts.record_in_chat_ledger !== false) && capturedSeq === null) {
+      if (originUserVerbatim) {
+        const um = appendMessage(state, {
+          role: 'user',
+          text: originUserVerbatim,
+          room_id: sourceId,
+          device_id: originToolName.startsWith('penny_') ? 'mcp' : 'pc',
+          channel: originToolName.startsWith('penny_') ? 'mcp' : 'console',
+          tool_name: originToolName,
+          preserve_room_body: true
+        });
+        capturedSeq = um.seq;
+        capturedMsgId = um.id;
+      }
+      if (originAiResponse) {
+        const am = appendMessage(state, {
+          role: 'assistant',
+          text: originAiResponse,
+          room_id: sourceId,
+          device_id: originToolName.startsWith('penny_') ? 'mcp' : 'server',
+          channel: originToolName.startsWith('penny_') ? 'mcp' : 'console',
+          tool_name: originToolName,
+          preserve_room_body: true
+        });
+        if (capturedSeq === null) {
+          capturedSeq = am.seq;
+          capturedMsgId = am.id;
+        }
+      }
+    } else if (capturedSeq === null && Array.isArray(state.messages) && state.messages.length) {
+      const matching = state.messages.filter(m => m && (m.room_id === sourceId || m.room_id === parentId));
+      if (matching.length) {
+        const latest = matching[matching.length - 1];
+        capturedSeq = Number(latest.seq) || null;
+        capturedMsgId = latest.id ? String(latest.id) : null;
+      }
+    }
+
+    const originPointer = normalizeOriginPointer({
+      relation: (opts && opts.origin_relation) || (opts && opts.origin_pointer && opts.origin_pointer.relation) || 'derived_from',
+      source_room_id: (opts && opts.origin_pointer && opts.origin_pointer.source_room_id) || sourceId,
+      chat_seq: capturedSeq,
+      message_id: capturedMsgId,
+      tool_name: originToolName,
+      captured_at: ts
+    }, sourceId, ts);
+
+    const draftCandidate = {
+      title,
+      subject,
+      body,
+      reason,
+      ste_spec: String((opts && opts.ste_spec) || ''),
+      origin_user_verbatim: originUserVerbatim,
+      state: body ? 'BELIEVED' : 'DORMANT',
+      grounding_status: 'PROBATION'
+    };
+    const isHumanApproved = Boolean(
+      (opts && opts.human_approved === true) ||
+      (opts && String(opts.modified_by || '').toLowerCase() === 'human') ||
+      (opts && String(opts.grounding_status || '').toUpperCase() === 'GROUNDED')
+    );
+    const groundingEval = isHumanApproved
+      ? { grounded: true, status: 'GROUNDED', overlap_pct: 100 }
+      : evaluateWritePathGrounding(draftCandidate);
+    const initialGroundingStatus = groundingEval.grounded ? 'GROUNDED' : 'PROBATION';
+    const requestedSalience = Number.isFinite(Number(opts && opts.salience_base)) ? Number(opts.salience_base) : null;
+    const initialSalience = initialGroundingStatus === 'GROUNDED'
+      ? (requestedSalience !== null ? requestedSalience : GROUNDED_SALIENCE_DEFAULT)
+      : Math.min(PROBATION_SALIENCE_CAP, requestedSalience !== null ? requestedSalience : PROBATION_SALIENCE_CAP);
+
     const child = normalizeRoom({
       id: (opts && opts.id && !rooms[opts.id]) ? String(opts.id).trim() : newId,
       project_id: projectId,
@@ -6874,16 +7088,20 @@
         modified_by: String((opts && opts.modified_by) || 'system').trim() || 'system',
         action: 'create_room',
         field: 'room',
-        summary: `Created "${title}"`
+        summary: `Created "${title}" [${initialGroundingStatus}, sal=${initialSalience.toFixed(2)}]`
       }],
       parent_room_id: parentId,
       derived_from_id: sourceId,
+      origin_pointer: originPointer,
+      origin_user_verbatim: originUserVerbatim,
+      origin_ai_response: originAiResponse,
       reason,
       surprisal_note: String((opts && opts.surprisal_note) || '').trim(),
       logic_contract: (opts && opts.logic_contract) || undefined,
       kind: (opts && opts.kind === 'method') ? 'method' : 'topic',
       state: body ? 'BELIEVED' : 'DORMANT',
-      salience_base: 0.72,
+      grounding_status: initialGroundingStatus,
+      salience_base: initialSalience,
       updated_at: ts
     }, newId);
 
@@ -7526,8 +7744,47 @@
           ? { pattern: p.trim(), reason: 'Forbidden by parent architecture rule.' }
           : { pattern: String(p.pattern).trim(), reason: String(p.reason || 'Forbidden by parent architecture rule.').trim() });
     }
+    if (patch.origin_pointer !== undefined) {
+      target.origin_pointer = normalizeOriginPointer(patch.origin_pointer, target.derived_from_id || target.parent_room_id, ts);
+      touchedFields.push('origin_pointer');
+    } else if (patch.origin_chat_seq !== undefined || patch.origin_tool_name !== undefined || patch.origin_relation !== undefined) {
+      const merged = Object.assign({}, target.origin_pointer || {}, {
+        relation: patch.origin_relation !== undefined ? patch.origin_relation : (target.origin_pointer && target.origin_pointer.relation),
+        chat_seq: patch.origin_chat_seq !== undefined ? patch.origin_chat_seq : (target.origin_pointer && target.origin_pointer.chat_seq),
+        message_id: patch.origin_message_id !== undefined ? patch.origin_message_id : (target.origin_pointer && target.origin_pointer.message_id),
+        tool_name: patch.origin_tool_name !== undefined ? patch.origin_tool_name : (target.origin_pointer && target.origin_pointer.tool_name),
+        captured_at: ts
+      });
+      target.origin_pointer = normalizeOriginPointer(merged, target.derived_from_id || target.parent_room_id, ts);
+      touchedFields.push('origin_pointer');
+    }
+    if (patch.origin_user_verbatim !== undefined) {
+      target.origin_user_verbatim = String(patch.origin_user_verbatim || '').trim();
+      touchedFields.push('origin_user_verbatim');
+    }
+    if (patch.origin_ai_response !== undefined) {
+      target.origin_ai_response = String(patch.origin_ai_response || '').trim();
+      touchedFields.push('origin_ai_response');
+    }
+    const explicitGrounding = patch.grounding_status ? String(patch.grounding_status).trim().toUpperCase() : '';
+    if (patch.human_approved === true || explicitGrounding === 'GROUNDED' || explicitGrounding === 'VERIFIED_GROUNDED') {
+      target.grounding_status = explicitGrounding === 'VERIFIED_GROUNDED' ? 'VERIFIED_GROUNDED' : 'GROUNDED';
+      touchedFields.push('grounding_status');
+      const unlockedSal = Number.isFinite(Number(patch.salience_base)) ? Number(patch.salience_base) : GROUNDED_SALIENCE_DEFAULT;
+      target.salience_base = Math.max(Number(target.salience_base) || 0, unlockedSal);
+    } else if (patch.origin_user_verbatim !== undefined && target.grounding_status === 'PROBATION') {
+      const check = evaluateWritePathGrounding(target);
+      if (check.grounded) {
+        target.grounding_status = 'GROUNDED';
+        touchedFields.push('grounding_status');
+        target.salience_base = Math.max(Number(target.salience_base) || 0, Number.isFinite(Number(patch.salience_base)) ? Number(patch.salience_base) : GROUNDED_SALIENCE_DEFAULT);
+      }
+    }
     if (patch.salience_base !== undefined && Number.isFinite(Number(patch.salience_base))) {
-      target.salience_base = Number(patch.salience_base);
+      const nextSal = Number(patch.salience_base);
+      target.salience_base = (target.grounding_status === 'PROBATION' && nextSal > PROBATION_SALIENCE_CAP)
+        ? PROBATION_SALIENCE_CAP
+        : nextSal;
     }
     if (patch.logic_contract !== undefined) {
       target.logic_contract = normalizeLogicContract(patch.logic_contract);
@@ -7808,6 +8065,29 @@
             movedSeqs.push(assistantMsg.seq);
           }
           topicRoom.token_est = estimateTokens(topicRoom.body);
+          if (!topicRoom.origin_pointer || !topicRoom.origin_pointer.chat_seq) {
+            topicRoom.origin_pointer = normalizeOriginPointer({
+              relation: 'created_by',
+              source_room_id: prevRoom.id,
+              chat_seq: userMsg ? userMsg.seq : (assistantMsg ? assistantMsg.seq : null),
+              message_id: userMsg ? userMsg.id : (assistantMsg ? assistantMsg.id : null),
+              tool_name: 'runBackgroundGatekeeper',
+              captured_at: ts
+            }, prevRoom.id, ts);
+          }
+          if (!topicRoom.origin_user_verbatim && userMsg && userMsg.text) {
+            topicRoom.origin_user_verbatim = String(userMsg.text);
+          }
+          if (!topicRoom.origin_ai_response && assistantMsg && assistantMsg.text) {
+            topicRoom.origin_ai_response = String(assistantMsg.text);
+          }
+          const gateEval = evaluateWritePathGrounding(topicRoom);
+          if (topicRoom.state !== 'VERIFIED_COLLAPSED') {
+            topicRoom.grounding_status = gateEval.grounded ? 'GROUNDED' : 'PROBATION';
+            topicRoom.salience_base = gateEval.grounded
+              ? Math.max(Number(topicRoom.salience_base) || 0, GROUNDED_SALIENCE_DEFAULT)
+              : Math.min(PROBATION_SALIENCE_CAP, Number(topicRoom.salience_base) || PROBATION_SALIENCE_CAP);
+          }
           const minMoved = movedSeqs.length ? Math.min(...movedSeqs) : null;
           enter_room(state, topicRoom.id, {
             force_clear: true,
@@ -10617,6 +10897,14 @@
       node_goal: room.node_goal || '',
       intention: room.intention || '',
       belief: room.belief || '',
+      origin_pointer: room.origin_pointer ? cloneJson(room.origin_pointer) : null,
+      origin_pointer_label: formatOriginPointerLabel(room.origin_pointer, room.derived_from_id),
+      origin_user_verbatim: room.origin_user_verbatim || '',
+      origin_ai_response: room.origin_ai_response || '',
+      grounding_status: room.grounding_status || 'PROBATION',
+      salience_base: Number.isFinite(Number(room.salience_base)) ? Number(room.salience_base) : 0.5,
+      salience_pct: Math.round((Number.isFinite(Number(room.salience_base)) ? Number(room.salience_base) : 0.5) * 100),
+      room_chat_count: (Array.isArray(state && state.messages) ? state.messages.filter(m => m && m.room_id === room.id).length : 0),
       modified_at: room.modified_at || room.updated_at || '',
       modified_by: room.modified_by || 'system',
       active_hypotheses_count: activeHyps,
@@ -10938,11 +11226,143 @@
     return lines.join('\n');
   }
 
+  function ground_room_provenance(state, roomId, opts = {}) {
+    const rooms = getRoomsMap(state);
+    const target = rooms[roomId || state.active_room_id];
+    if (!target) {
+      return makeEngineError(ERROR_CODES.ERR_ROOM_NOT_FOUND, `Room "${roomId}" not found.`);
+    }
+    if (target.state === 'STALE') {
+      return makeEngineError(ERROR_CODES.ERR_INV3_STALE_ROOM, `INV_3: Cannot ground STALE room "${target.id}".`);
+    }
+    const ts = nowIso();
+    if (opts && opts.origin_pointer !== undefined) {
+      target.origin_pointer = normalizeOriginPointer(opts.origin_pointer, target.derived_from_id || target.parent_room_id, ts);
+    } else if (opts && (opts.origin_chat_seq !== undefined || opts.origin_tool_name !== undefined || opts.origin_relation !== undefined)) {
+      target.origin_pointer = normalizeOriginPointer(Object.assign({}, target.origin_pointer || {}, {
+        relation: opts.origin_relation !== undefined ? opts.origin_relation : (target.origin_pointer && target.origin_pointer.relation),
+        chat_seq: opts.origin_chat_seq !== undefined ? opts.origin_chat_seq : (target.origin_pointer && target.origin_pointer.chat_seq),
+        message_id: opts.origin_message_id !== undefined ? opts.origin_message_id : (target.origin_pointer && target.origin_pointer.message_id),
+        tool_name: opts.origin_tool_name !== undefined ? opts.origin_tool_name : (target.origin_pointer && target.origin_pointer.tool_name),
+        captured_at: ts
+      }), target.derived_from_id || target.parent_room_id, ts);
+    }
+    if (opts && opts.origin_user_verbatim !== undefined) {
+      target.origin_user_verbatim = String(opts.origin_user_verbatim || '').trim();
+    }
+    if (opts && opts.origin_ai_response !== undefined) {
+      target.origin_ai_response = String(opts.origin_ai_response || '').trim();
+    }
+
+    const groundingCheck = evaluateWritePathGrounding(Object.assign({}, target, { grounding_status: 'PROBATION' }));
+    if (opts && opts.human_approved === true) {
+      target.grounding_status = target.state === 'VERIFIED_COLLAPSED' ? 'VERIFIED_GROUNDED' : 'GROUNDED';
+      const unlockedSal = Number.isFinite(Number(opts.salience_base)) ? Number(opts.salience_base) : GROUNDED_SALIENCE_DEFAULT;
+      target.salience_base = Math.max(Number(target.salience_base) || 0, unlockedSal);
+    } else if (groundingCheck.grounded) {
+      target.grounding_status = target.state === 'VERIFIED_COLLAPSED' ? 'VERIFIED_GROUNDED' : 'GROUNDED';
+      const unlockedSal = Number.isFinite(Number(opts && opts.salience_base)) ? Number(opts.salience_base) : GROUNDED_SALIENCE_DEFAULT;
+      target.salience_base = Math.max(Number(target.salience_base) || 0, unlockedSal);
+    } else {
+      target.grounding_status = 'PROBATION';
+      target.salience_base = Math.min(PROBATION_SALIENCE_CAP, Number(target.salience_base) || PROBATION_SALIENCE_CAP);
+    }
+
+    appendRoomAudit(target, {
+      modified_by: (opts && opts.modified_by) || (opts && opts.human_approved ? 'human' : 'grounding_check'),
+      action: 'ground_room_provenance',
+      field: 'grounding_status',
+      summary: `Grounding -> ${target.grounding_status} (sal=${target.salience_base.toFixed(2)}, overlap=${groundingCheck.overlap_pct}%)`,
+      ts
+    });
+    target.updated_at = ts;
+    target.yaml_spec = renderRoomYamlSpec(target);
+    state.updated_at = ts;
+    appendTraceEntry(state, {
+      kind: 'ground_room_provenance',
+      ok: true,
+      code: 'OK',
+      summary: `Room "${target.title}" grounding=${target.grounding_status} (sal=${target.salience_base.toFixed(2)})`,
+      active_room_id: state.active_room_id,
+      details: { room_id: target.id, grounding_status: target.grounding_status, overlap_pct: groundingCheck.overlap_pct }
+    });
+    return {
+      ok: true,
+      room_id: target.id,
+      grounding_status: target.grounding_status,
+      salience_base: target.salience_base,
+      grounding_check: groundingCheck,
+      origin_pointer: target.origin_pointer ? cloneJson(target.origin_pointer) : null,
+      origin_pointer_label: formatOriginPointerLabel(target.origin_pointer, target.derived_from_id)
+    };
+  }
+
+  function pull_room_chat_history(state, opts = {}) {
+    const rooms = getRoomsMap(state);
+    const rawRoomId = (opts && opts.room_id !== undefined && opts.room_id !== null)
+      ? String(opts.room_id).trim()
+      : '';
+    const filterRoomId = rawRoomId || String((state && state.active_room_id) || 'room-general');
+    const isAll = filterRoomId.toLowerCase() === 'all';
+    if (!isAll && !rooms[filterRoomId]) {
+      return makeEngineError(ERROR_CODES.ERR_ROOM_NOT_FOUND, `Room "${filterRoomId}" not found.`);
+    }
+    const floorSeq = Math.max(0, Number(state && state.context_floor_seq) || 0);
+    const includeCleared = !(opts && opts.include_cleared === false);
+    const onlyCleared = Boolean(opts && opts.only_cleared === true);
+    const roleFilter = (opts && opts.role) ? String(opts.role).trim().toLowerCase() : '';
+    const searchNeedle = (opts && opts.search) ? String(opts.search).trim().toLowerCase() : '';
+    const hasAround = opts && opts.around_seq !== undefined && opts.around_seq !== null && Number.isFinite(Number(opts.around_seq)) && Number(opts.around_seq) > 0;
+    const aroundSeq = hasAround ? Math.floor(Number(opts.around_seq)) : null;
+    const windowSize = (opts && Number.isFinite(Number(opts.window)) && Number(opts.window) >= 0) ? Math.floor(Number(opts.window)) : 5;
+    const limit = Math.max(1, Math.min(500, Number.isFinite(Number(opts && opts.limit)) ? Math.floor(Number(opts.limit)) : 100));
+
+    const allMsgs = Array.isArray(state && state.messages) ? state.messages : [];
+    const roomMsgs = isAll ? allMsgs.slice() : allMsgs.filter(m => m && m.room_id === filterRoomId);
+    let clearedCount = 0;
+    let activeCount = 0;
+    for (const m of roomMsgs) {
+      if (Number(m.seq || 0) <= floorSeq) clearedCount++;
+      else activeCount++;
+    }
+
+    let filtered = roomMsgs.filter((m) => {
+      const seq = Number(m.seq || 0);
+      const isCleared = seq <= floorSeq;
+      if (onlyCleared && !isCleared) return false;
+      if (!includeCleared && isCleared) return false;
+      if (roleFilter && String(m.role || '').toLowerCase() !== roleFilter) return false;
+      if (aroundSeq !== null && Math.abs(seq - aroundSeq) > windowSize) return false;
+      if (searchNeedle && !String(m.text || '').toLowerCase().includes(searchNeedle)) return false;
+      return true;
+    });
+
+    if (filtered.length > limit) {
+      filtered = aroundSeq !== null
+        ? filtered.slice(0, limit)
+        : filtered.slice(-limit);
+    }
+
+    return {
+      ok: true,
+      room_id: filterRoomId,
+      context_floor_seq: floorSeq,
+      total_in_room: roomMsgs.length,
+      cleared_count: clearedCount,
+      active_count: activeCount,
+      clear_epochs: Array.isArray(state && state.chat_clear_history) ? state.chat_clear_history.slice(-20) : [],
+      messages: filtered.map(m => Object.assign({}, m, { is_cleared: Number(m.seq || 0) <= floorSeq }))
+    };
+  }
+
   return {
     ROOM_SPLIT_TOKEN_THRESHOLD,
     MAX_ZONE_TOKENS,
     RECENT_TAIL_COUNT,
     MAX_STATE_TRACE_ENTRIES,
+    PROBATION_SALIENCE_CAP,
+    GROUNDED_SALIENCE_DEFAULT,
+    VERIFIED_SALIENCE_DEFAULT,
     ERROR_CODES,
     estimateTokens,
     clampTextTokens,
@@ -11050,6 +11470,11 @@
     tokenizeTextGraphBolt,
     detokenizeTextGraphBolt,
     tokenizeRoomPayloadForNetwork,
-    detokenizeNetworkResult
+    detokenizeNetworkResult,
+    normalizeOriginPointer,
+    formatOriginPointerLabel,
+    evaluateWritePathGrounding,
+    ground_room_provenance,
+    pull_room_chat_history
   };
 }));

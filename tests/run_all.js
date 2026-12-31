@@ -1748,7 +1748,7 @@ async function runProjectIsolationAndNativeGraphSuite(errCodes, warnings) {
     return 'Sec 16 L1 handshake, limitation pushback, urgency escalation, and auto-clear verified';
   });
 
-  await s.runCheck('penny-mcp server.js exposes 46 tools and sets isError=true on tool failure', () => {
+  await s.runCheck('penny-mcp server.js exposes 47 tools and sets isError=true on tool failure', () => {
     const mcpPath = path.join(PROJECT_DIR, 'penny-mcp', 'server.js');
     const liveConsolePath = path.join(PROJECT_DIR, 'exocortex_console.json');
     let tmpDir = null;
@@ -1777,7 +1777,7 @@ async function runProjectIsolationAndNativeGraphSuite(errCodes, warnings) {
     const listResp = lines.find(m => m.id === 2);
     assert.ok(listResp && listResp.result && Array.isArray(listResp.result.tools));
     const names = new Set(listResp.result.tools.map(t => t.name));
-    assert.strictEqual(names.size, 46, `Expected 46 MCP tools, got ${names.size}`);
+    assert.strictEqual(names.size, 47, `Expected 47 MCP tools, got ${names.size}`);
     [
       'penny_get_diagnostics',
       'penny_update_node_columns',
@@ -3916,7 +3916,7 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
     return `zero-compute BYO-AI graph ok (${p1.cid.slice(0, 18)} -> ${p2.cid.slice(0, 18)})`;
   });
 
-  await s.runCheck('Isolated HTTP server + p2p_worker.js + 46-tool MCP stdio check', async () => {
+  await s.runCheck('Isolated HTTP server + p2p_worker.js + 47-tool MCP stdio check', async () => {
     const testPort = await getFreePort();
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'penny-qa-p2p-'));
     const stateFile = path.join(tmpDir, 'exocortex_console.json');
@@ -3971,7 +3971,7 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
       const graphResp = await httpRequestJson(`${baseUrl}/api/p2p/graph`, 'GET');
       assert.ok(graphResp.json.total >= 2);
 
-      // Verify MCP stdio exposes 46 tools including 5 new P2P/Graph-Bolt tools
+      // Verify MCP stdio exposes 47 tools including Graph-Bolt/P2P + chat history tools
       const reqs = [
         JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }),
         JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
@@ -3994,8 +3994,8 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
       const lines = String(mcpRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
       const toolsList = lines.find(m => m.id === 2).result.tools;
       const names = new Set(toolsList.map(t => t.name));
-      assert.strictEqual(toolsList.length, 46, `Expected 46 MCP tools, got ${toolsList.length}`);
-      ['penny_tokenize_room', 'penny_p2p_status', 'penny_p2p_submit_job', 'penny_p2p_publish_public', 'penny_p2p_query_graph'].forEach(n => {
+      assert.strictEqual(toolsList.length, 47, `Expected 47 MCP tools, got ${toolsList.length}`);
+      ['penny_tokenize_room', 'penny_p2p_status', 'penny_p2p_submit_job', 'penny_p2p_publish_public', 'penny_p2p_query_graph', 'penny_pull_chat_history'].forEach(n => {
         assert.ok(names.has(n), `Missing MCP tool ${n}`);
       });
       const stJson = JSON.parse(lines.find(m => m.id === 3).result.content[0].text);
@@ -4275,6 +4275,189 @@ async function runSwappableStorageAndLlmSuite(errCodes, warnings) {
   return s.finish();
 }
 
+async function runV37WritePathAndChatLedgerSuite(errorCodesSet, warnings) {
+  const s = makeSuiteRunner(errorCodesSet, warnings);
+  const StorageAdapter = require(path.join(PROJECT_DIR, 'storage_adapter.js'));
+
+  await s.runCheck('Auto-capture origin_pointer, verbatim user/AI text & diagnostics Origin label', () => {
+    const state = Engine.createInitialConsoleState();
+    const u = Engine.appendMessage(state, { role: 'user', text: 'Never email clients on Sundays unless urgent.', room_id: 'room-general' });
+    const created = Engine.create_fractal_room(state, {
+      id: 'room-v37-sunday',
+      title: 'Sunday Email Rule',
+      subject: 'Never email clients on Sundays unless urgent.',
+      reason: 'Preserve explicit weekend contact rule.',
+      parent_room_id: 'room-general',
+      origin_tool_name: 'penny_create_room',
+      origin_user_verbatim: 'Never email clients on Sundays unless urgent.',
+      origin_ai_response: 'Created Sunday Email Rule scoped to client communications.'
+    });
+    assert.strictEqual(created.ok, true);
+    const rm = state.rooms['room-v37-sunday'];
+    assert.ok(rm.origin_pointer && rm.origin_pointer.source_room_id === 'room-general');
+    assert.ok(Number(rm.origin_pointer.chat_seq) > Number(u.seq));
+    assert.strictEqual(rm.origin_pointer.tool_name, 'penny_create_room');
+    assert.strictEqual(rm.origin_user_verbatim, 'Never email clients on Sundays unless urgent.');
+    assert.strictEqual(rm.origin_ai_response, 'Created Sunday Email Rule scoped to client communications.');
+    assert.ok(rm.yaml_spec.includes('origin_pointer:'));
+    assert.ok(rm.yaml_spec.includes('grounding_status:'));
+    const diag = Engine.computeRoomDiagnostics(state, 'room-v37-sunday');
+    assert.ok(diag.origin_pointer_label.includes('room-general @ #'));
+    assert.ok(diag.origin_pointer_label.includes('penny_create_room'));
+    return `origin_pointer=${diag.origin_pointer_label}`;
+  });
+
+  await s.runCheck('Probation salience cap (0.45) clamps ungrounded AI drafts until grounded/verified', () => {
+    const state = Engine.createInitialConsoleState();
+    const created = Engine.create_fractal_room(state, {
+      id: 'room-v37-probation',
+      title: 'Billing Summary Draft',
+      subject: 'Quarterly invoices settle net 60.',
+      reason: 'Drafted by AI without matching verbatim source.',
+      origin_user_verbatim: 'Always ship refrigerated freight with temperature sensors.',
+      salience_base: 0.95
+    });
+    assert.strictEqual(created.ok, true);
+    const rm = state.rooms['room-v37-probation'];
+    assert.strictEqual(rm.grounding_status, 'PROBATION');
+    assert.strictEqual(rm.salience_base, Engine.PROBATION_SALIENCE_CAP);
+
+    Engine.update_room_notes(state, 'room-v37-probation', { salience_base: 0.99 });
+    assert.strictEqual(state.rooms['room-v37-probation'].salience_base, Engine.PROBATION_SALIENCE_CAP);
+
+    const g = Engine.ground_room_provenance(state, 'room-v37-probation', { human_approved: true });
+    assert.strictEqual(g.ok, true);
+    assert.strictEqual(g.grounding_status, 'GROUNDED');
+    assert.strictEqual(g.salience_base, Engine.GROUNDED_SALIENCE_DEFAULT);
+
+    const vc = Engine.verify_and_collapse(state, 'room-v37-probation', {
+      summary: 'Verified billing summary.',
+      verified_rule: 'Net 60 confirmed.',
+      allow_unverified_collapse: true
+    });
+    assert.strictEqual(vc.ok, true);
+    assert.strictEqual(state.rooms['room-v37-probation'].grounding_status, 'VERIFIED_GROUNDED');
+    assert.ok(state.rooms['room-v37-probation'].salience_base >= Engine.VERIFIED_SALIENCE_DEFAULT);
+    return '0.45 cap -> 0.72 grounded -> 0.85 verified ok';
+  });
+
+  await s.runCheck('clear_context_window keeps full history & pull_room_chat_history filters by room/cleared/around_seq', () => {
+    const state = Engine.createInitialConsoleState();
+    const rA = Engine.create_fractal_room(state, { id: 'room-v37-a', title: 'Alpha', reason: 'A', human_approved: true });
+    const rB = Engine.create_fractal_room(state, { id: 'room-v37-b', title: 'Beta', reason: 'B', human_approved: true });
+    assert.ok(rA.ok && rB.ok);
+    const m1 = Engine.appendMessage(state, { role: 'user', text: 'Alpha secret note one', room_id: 'room-v37-a' });
+    Engine.appendMessage(state, { role: 'user', text: 'Beta unrelated note', room_id: 'room-v37-b' });
+    Engine.clear_context_window(state);
+    Engine.appendMessage(state, { role: 'user', text: 'Alpha fresh post-clear note', room_id: 'room-v37-a' });
+
+    assert.strictEqual(state.chat_clear_history.length, 1);
+    const onlyClearedA = Engine.pull_room_chat_history(state, { room_id: 'room-v37-a', only_cleared: true });
+    assert.strictEqual(onlyClearedA.ok, true);
+    assert.strictEqual(onlyClearedA.messages.length, 1);
+    assert.strictEqual(onlyClearedA.messages[0].text, 'Alpha secret note one');
+    assert.strictEqual(onlyClearedA.messages[0].is_cleared, true);
+
+    const allA = Engine.pull_room_chat_history(state, { room_id: 'room-v37-a', include_cleared: true });
+    assert.strictEqual(allA.messages.length, 2);
+    assert.strictEqual(allA.cleared_count, 1);
+    assert.strictEqual(allA.active_count, 1);
+
+    const around = Engine.pull_room_chat_history(state, { room_id: 'room-v37-a', around_seq: m1.seq, window: 0 });
+    assert.strictEqual(around.messages.length, 1);
+    assert.strictEqual(around.messages[0].seq, m1.seq);
+    return 'clear epochs + room/cleared/around_seq filters ok';
+  });
+
+  await s.runCheck('Graph-Bolt storage tokenizes origin_user_verbatim & origin_ai_response with zero leaks', () => {
+    const salt = 'qa-v37-salt-secret-999';
+    const state = Engine.createInitialConsoleState();
+    Engine.create_fractal_room(state, {
+      id: 'room-v37-priv',
+      title: 'Private Deal',
+      subject: 'Negotiate broker fee.',
+      reason: 'Track private negotiation.',
+      origin_user_verbatim: 'Email Sarah Vance at sarah.vance@example.com about $4,850 quote.',
+      origin_ai_response: 'Logged quote for Sarah Vance ($4,850).'
+    });
+    const enc = StorageAdapter.tokenizeStateForStorage(state, { accountSalt: salt });
+    assert.strictEqual(enc.ok, true, enc.error);
+    const serialized = JSON.stringify(enc.stored_state);
+    assert.ok(!serialized.includes('sarah.vance@example.com'), 'Email leaked in verbatim field');
+    assert.ok(!serialized.includes('4,850'), 'Currency leaked in verbatim field');
+    const dec = StorageAdapter.detokenizeStateFromStorage(enc.stored_state, { accountSalt: salt });
+    assert.strictEqual(dec.ok, true, dec.error);
+    assert.ok(dec.state.rooms['room-v37-priv'].origin_user_verbatim.includes('sarah.vance@example.com'));
+    assert.ok(dec.state.rooms['room-v37-priv'].origin_ai_response.includes('4,850'));
+    return 'verbatim receipts tokenized & restored losslessly';
+  });
+
+  await s.runCheck('HTTP /api/console/chat-history, /api/console/ground-room & MCP penny_pull_chat_history', async () => {
+    const testPort = await getFreePort();
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'penny-qa-v37-'));
+    const stateFile = path.join(tmpDir, 'exocortex_console.json');
+    const srvProc = spawn(process.execPath, [path.join(PROJECT_DIR, 'server.js')], {
+      env: Object.assign({}, process.env, {
+        PORT: String(testPort),
+        PENNY_DATA_DIR: tmpDir,
+        PENNY_STATE_FILE: stateFile,
+        PENNY_AUTH_DISABLED: '1',
+        PENNY_DISABLE_CLOUD_WORKER: '1',
+        PENNY_DISABLE_TUNNEL: '1'
+      }),
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const baseUrl = `http://127.0.0.1:${testPort}`;
+    try {
+      await waitForServerReady(baseUrl);
+      const chatRes = await httpRequestJson(`${baseUrl}/api/console/chat`, 'POST', {
+        message: 'Track freight broker Alpha rate at $1,900',
+        offline: true
+      });
+      assert.strictEqual(chatRes.status, 200);
+      await httpRequestJson(`${baseUrl}/api/console/controller`, 'POST', { action: 'clear_context' });
+      const histRes = await httpRequestJson(`${baseUrl}/api/console/chat-history?room_id=room-general&only_cleared=true`, 'GET');
+      assert.strictEqual(histRes.status, 200);
+      assert.strictEqual(histRes.json.ok, true);
+      assert.ok(histRes.json.messages.length >= 1);
+
+      const gRes = await httpRequestJson(`${baseUrl}/api/console/ground-room`, 'POST', {
+        room_id: 'room-general',
+        human_approved: true
+      });
+      assert.strictEqual(gRes.status, 200);
+      assert.strictEqual(gRes.json.grounding_status, 'GROUNDED');
+
+      const reqs = [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'penny_pull_chat_history', arguments: { room_id: 'room-general', only_cleared: true } } })
+      ].join('\n') + '\n';
+      const mcpRes = spawnSync(process.execPath, [path.join(PROJECT_DIR, 'penny-mcp', 'server.js')], {
+        input: reqs,
+        encoding: 'utf8',
+        timeout: 10000,
+        windowsHide: true,
+        env: Object.assign({}, process.env, {
+          PENNY_DATA_DIR: tmpDir,
+          PENNY_STATE_FILE: stateFile
+        })
+      });
+      assert.strictEqual(mcpRes.status, 0, mcpRes.stderr);
+      const lines = String(mcpRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
+      const toolOut = JSON.parse(lines.find(m => m.id === 2).result.content[0].text);
+      assert.strictEqual(toolOut.ok, true);
+      assert.ok(toolOut.messages.length >= 1);
+      return 'HTTP chat-history/ground-room + MCP penny_pull_chat_history ok';
+    } finally {
+      try { srvProc.kill(); } catch (_) {}
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+    }
+  });
+
+  return s.finish();
+}
+
 async function runAllTests() {
   const started = Date.now();
   const errorCodesSet = new Set();
@@ -4298,7 +4481,8 @@ async function runAllTests() {
     phase1_ai_connection_and_hardening: await runPhase1AiAndHardeningSuite(errorCodesSet, warnings),
     dec28_diagnostics_locked_lean_and_gating: await runDec28DiagnosticsLockedLeanAndGatingSuite(errorCodesSet, warnings),
     p2p_testnet_and_graph_bolt: await runP2pTestnetAndGraphBoltSuite(errorCodesSet, warnings),
-    swappable_storage_and_llm: await runSwappableStorageAndLlmSuite(errorCodesSet, warnings)
+    swappable_storage_and_llm: await runSwappableStorageAndLlmSuite(errorCodesSet, warnings),
+    v37_write_path_provenance_and_chat_ledger: await runV37WritePathAndChatLedgerSuite(errorCodesSet, warnings)
   };
 
   let passed = 0;

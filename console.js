@@ -32,6 +32,7 @@
   let localTraceLog = [];
   let cachedLeanStatus = null;
   let showArchivedMessages = false;
+  let archiveRoomFilter = 'ALL';
   let lastRenderedFeedHtml = null;
   let lastRenderedDrawerRoomsHtml = null;
   let slashMenuOpen = false;
@@ -52,6 +53,7 @@
     { cmd: '/urgent', icon: '🚦', desc: 'See all blockers ranked toward completion' },
     { cmd: '/missing', icon: '🧭', desc: 'Check operational completeness & missing details' },
     { cmd: '/diagnostics', icon: '📊', desc: 'Open 6-Metric Focus Compass, 2D scatter plot & filter table' },
+    { cmd: '/history', icon: '🗂️', desc: 'Filter and pull saved & cleared chat history by room' },
     { cmd: '/questions', icon: '❓', desc: 'See open questions or clashes to resolve' },
     { cmd: '/focus', icon: '👁️', desc: 'See what Penny is looking at right now' },
     { cmd: '/build', icon: '🚀', desc: 'Run verified code build pass' },
@@ -1806,6 +1808,57 @@
     renderFeed({ scrollToBottom: false });
   };
 
+  window.setArchiveRoomFilter = function (roomId) {
+    archiveRoomFilter = String(roomId || 'ALL').trim() || 'ALL';
+    showArchivedMessages = true;
+    renderFeed({ scrollToBottom: false });
+  };
+
+  window.jumpToOriginChat = function (sourceRoomId, chatSeq) {
+    archiveRoomFilter = sourceRoomId ? String(sourceRoomId) : 'ALL';
+    showArchivedMessages = true;
+    const panel = document.getElementById('console_diagnostics_panel');
+    if (panel) panel.hidden = true;
+    const btn = document.getElementById('btn_toggle_diagnostics');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    renderFeed({ scrollToBottom: false });
+    if (Number.isFinite(Number(chatSeq)) && Number(chatSeq) > 0) {
+      setTimeout(() => {
+        const el = document.querySelector(`.msg-row[data-seq="${Number(chatSeq)}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.style.outline = '2px solid #38bdf8';
+          setTimeout(() => { el.style.outline = ''; }, 2400);
+        }
+      }, 60);
+    }
+  };
+
+  window.approveRoomProvenanceUi = async function (roomId) {
+    const rid = String(roomId || '').trim();
+    if (!rid) return;
+    if (serverOnline && !isHostedOnFirebase()) {
+      try {
+        const res = await serverFetch('/api/console/ground-room', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ room_id: rid, human_approved: true })
+        });
+        const data = await res.json().catch(() => null);
+        if (data && data.ok && data.state) {
+          consoleState = Engine.ensureConsoleState(data.state);
+          renderAll({ scrollToBottom: false });
+          return;
+        }
+      } catch (_) {}
+    }
+    if (typeof Engine.ground_room_provenance === 'function') {
+      Engine.ground_room_provenance(consoleState, rid, { human_approved: true });
+      persistLocalState();
+      renderAll({ scrollToBottom: false });
+    }
+  };
+
   window.clearContextWindowUi = async function (opts = {}) {
     await runControllerAction('clear_context', opts);
     showArchivedMessages = false;
@@ -1878,6 +1931,7 @@
     if (low === '/urgent' || low === '/blockers') return 'urgent';
     if (low === '/missing' || low === '/whats-next' || low === '/completeness') return 'missing';
     if (low === '/diagnostics' || low === '/compass' || low === '/scatter') return 'diagnostics';
+    if (low === '/history' || low === '/chat-history' || low === '/archive') return 'history';
     if (low === '/next') return 'next';
     if (low === '/clear' || low === '/fresh') return 'clear';
     if (low === '/build') return 'build';
@@ -2089,6 +2143,10 @@
         await window.runConsoleCertifyProject();
       } else if (xrayKind === 'diagnostics') {
         window.toggleDiagnosticsPanel(true);
+      } else if (xrayKind === 'history') {
+        archiveRoomFilter = consoleState.active_room_id || 'ALL';
+        showArchivedMessages = true;
+        renderFeed({ scrollToBottom: true });
       } else {
         window.showConsoleXray(xrayKind);
       }
@@ -2286,11 +2344,14 @@
 
     let nextHtml;
     const floorSeq = Math.max(0, Number(consoleState.context_floor_seq) || 0);
-    const visibleMessages = (showArchivedMessages || floorSeq <= 0)
+    const baseVisible = (showArchivedMessages || floorSeq <= 0)
       ? consoleState.messages
       : consoleState.messages.filter(m => Number(m.seq || 0) > floorSeq);
-    const archivedCount = Math.max(0, consoleState.messages.length - visibleMessages.length);
-    const hasContent = Boolean(visibleMessages.length || localXrayCards.length || archivedCount > 0);
+    const visibleMessages = (showArchivedMessages && archiveRoomFilter && archiveRoomFilter !== 'ALL')
+      ? baseVisible.filter(m => m && m.room_id === archiveRoomFilter)
+      : baseVisible;
+    const archivedCount = Math.max(0, consoleState.messages.length - baseVisible.length);
+    const hasContent = Boolean(visibleMessages.length || localXrayCards.length || archivedCount > 0 || showArchivedMessages);
     if (!hasContent) {
       nextHtml = `<div class="empty-state">
         <strong>Hi, I'm Penny.</strong><br>
@@ -2298,16 +2359,23 @@
         Type <code>/tree</code> anytime to see your memory grow.
       </div>`;
     } else {
-      const archiveBannerHtml = (floorSeq > 0 && (archivedCount > 0 || (showArchivedMessages && consoleState.messages.some(m => Number(m.seq || 0) <= floorSeq))))
-        ? `<div class="xray-card" style="padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      const roomOpts = ['<option value="ALL"' + (archiveRoomFilter === 'ALL' ? ' selected' : '') + '>All rooms</option>']
+        .concat(Object.values(consoleState.rooms || {}).filter(Boolean).map(r =>
+          `<option value="${escapeHtml(r.id)}"${archiveRoomFilter === r.id ? ' selected' : ''}>${escapeHtml(r.title || r.id)}</option>`
+        )).join('');
+      const archiveBannerHtml = (floorSeq > 0 || showArchivedMessages) && (archivedCount > 0 || showArchivedMessages)
+        ? `<div class="xray-card" style="padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
             <span style="font-size:0.78rem;color:var(--muted);">
               ${showArchivedMessages
-                ? 'Showing earlier messages tucked in long-term memory.'
+                ? `Showing saved &amp; cleared messages (${visibleMessages.length} match${visibleMessages.length === 1 ? '' : 'es'}).`
                 : `Clean slate active · ${archivedCount} earlier message(s) tucked in memory.`}
             </span>
-            <button type="button" class="banner-btn secondary" onclick="toggleArchivedMessages(${showArchivedMessages ? 'false' : 'true'})">
-              ${showArchivedMessages ? 'Hide earlier' : 'Show earlier'}
-            </button>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${showArchivedMessages ? `<select aria-label="Filter archived chat by room" onchange="setArchiveRoomFilter(this.value)" style="font-size:0.75rem;padding:2px 6px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;">${roomOpts}</select>` : ''}
+              <button type="button" class="banner-btn secondary" onclick="toggleArchivedMessages(${showArchivedMessages ? 'false' : 'true'})">
+                ${showArchivedMessages ? 'Hide earlier' : 'Show earlier'}
+              </button>
+            </div>
           </div>`
         : '';
 
@@ -2707,9 +2775,24 @@
       const modText = `${shortTs} · ${it.modified_by || 'system'}`;
       const ownerShort = getDiagOwnerShort(it.owner);
       const ridAttr = escapeHtml(it.room_id);
+      const op = it.origin_pointer && typeof it.origin_pointer === 'object' ? it.origin_pointer : null;
+      const originLabel = escapeHtml(it.origin_pointer_label || '—');
+      const originRoomAttr = escapeHtml((op && op.source_room_id) || '');
+      const originSeqNum = op && Number.isFinite(Number(op.chat_seq)) ? Number(op.chat_seq) : 0;
+      const originTipParts = [];
+      if (it.origin_user_verbatim) originTipParts.push(`User: ${String(it.origin_user_verbatim).slice(0, 180)}`);
+      if (it.origin_ai_response) originTipParts.push(`AI: ${String(it.origin_ai_response).slice(0, 180)}`);
+      const originTipAttr = escapeHtml(originTipParts.join(' | ') || originLabel);
+      const salPct = Number.isFinite(Number(it.salience_pct)) ? Number(it.salience_pct) : 50;
+      const gStatus = String(it.grounding_status || 'PROBATION');
+      const salBadge = gStatus === 'PROBATION'
+        ? `<button type="button" class="diag-room-link" title="Probation salience cap — click to approve &amp; unlock" onclick="approveRoomProvenanceUi('${ridAttr}')">${salPct}% ⏳</button>`
+        : (gStatus === 'VERIFIED_GROUNDED' ? `${salPct}% ✓` : `${salPct}%`);
       return `<tr data-room-id="${ridAttr}">` +
         `<td data-value="${escapeHtml(it.title)}"><button type="button" class="diag-room-link" onclick="enterRoomFromDrawer('${ridAttr}')">${escapeHtml(it.title)}</button></td>` +
         `<td data-value="${escapeHtml(ownerShort)}"><span class="diag-owner-badge owner-${escapeHtml(String(it.owner || 'ZONE').toLowerCase())}">${escapeHtml(ownerShort)}</span></td>` +
+        `<td data-value="${originLabel}" title="${originTipAttr}"><button type="button" class="diag-room-link" onclick="jumpToOriginChat('${originRoomAttr}', ${originSeqNum})">${originLabel}</button></td>` +
+        `<td data-value="${salPct}" class="${gStatus === 'PROBATION' ? 'diag-ent-high' : ''}">${salBadge}</td>` +
         `<td data-value="${m.semantic_fidelity_pct}">${m.semantic_fidelity_pct}%</td>` +
         `<td data-value="${m.formal_proof_health_pct}">${m.formal_proof_health_pct}%</td>` +
         `<td data-value="${m.input_binding_pct}">${m.input_binding_pct}%</td>` +
@@ -2725,7 +2808,7 @@
         `<td data-value="${escapeHtml(it.modified_at || '')}" class="diag-mod-cell">${escapeHtml(modText)}</td>` +
         `</tr>`;
     }).join('');
-    tbody.innerHTML = rowsHtml || '<tr><td colspan="15" class="diag-empty">No rooms match this filter.</td></tr>';
+    tbody.innerHTML = rowsHtml || '<tr><td colspan="17" class="diag-empty">No rooms match this filter.</td></tr>';
   }
 
   window.toggleDiagnosticsPanel = function (force) {
