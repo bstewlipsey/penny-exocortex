@@ -199,6 +199,67 @@ const TOS_CASES = [
         'NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true'
       ].join('\n')
     }
+  },
+  {
+    key: 'google_gemini',
+    platform: 'Google Gemini Apps (ToS & Privacy Hub)',
+    sections: 'Activity Deletion vs. 3-Year Human Review Retention',
+    conflict_title: 'Account-Disconnection Deletion Loophole',
+    source_url: 'https://support.google.com/gemini/answer/13594961',
+    plain_promise: 'Google\'s Gemini Apps Privacy Hub and Google Terms of Service (https://policies.google.com/terms) let users delete their Gemini Apps Activity (chats) at any time and turn off activity history (leaving only a 72-hour temporary operational window).',
+    plain_clash: 'In the same Gemini Apps Privacy Hub, chats selected for human review or annotation are disconnected from your Google Account and stored separately for up to 3 years—meaning deleting your Gemini Apps Activity does not delete conversations already pulled for human review.',
+    why_it_clashes: 'Disassociating reviewed chats from the user account silently severs the deletion link, leaving an unguarded path where deleted chats are still retained for up to 3 years—violating the deletion safety invariant.',
+    broken: {
+      id: 'room-tos-gemini-broken',
+      title: 'Google Gemini ToS — Activity Deletion vs. 3-Year Human Review Loophole',
+      subject: 'Deleting Gemini Apps Activity fails to remove chats already pulled for human review because they are disconnected from the user account and kept up to 3 years.',
+      reason: 'Formalizes the account-disconnection loophole between Gemini chat deletion and 3-year human review retention.',
+      edge_reason: 'Disassociating human-reviewed chats silently bypasses user chat deletion requests for up to 3 years.',
+      logic_contract: {
+        if_inputs: ['user_deleted_chat', 'selected_for_human_review', 'disconnected_from_account'],
+        do_action: 'Determine whether a Gemini conversation is retained for up to 3 years after user deletion.',
+        then_outputs: ['retained_for_3_years'],
+        limitations: ['Focuses on 3-year human-review retention vs. user deletion; does not model the separate 72-hour temporary operational window when Gemini Apps Activity is off.'],
+        unbound_ifs: [],
+        allowed_side_effects: []
+      },
+      ste_spec: [
+        'INPUT user_deleted_chat : Bool',
+        'INPUT selected_for_human_review : Bool',
+        'INPUT disconnected_from_account : Bool',
+        'OUTPUT retained_for_3_years : Bool DEFAULT false',
+        'WHEN selected_for_human_review IS true AND disconnected_from_account IS true THEN retained_for_3_years MUST BE true',
+        'NEVER user_deleted_chat IS true AND retained_for_3_years IS true'
+      ].join('\n')
+    },
+    fixed: {
+      id: 'room-tos-gemini-fixed',
+      title: 'Google Gemini ToS [PATCHED] — Deletion Propagates Past Disassociation (3-Year Review Reconciled)',
+      subject: 'Reconciles Gemini chat deletion with human review by blocking 3-year retention whenever the user deletes the chat.',
+      reason: 'Closes the disconnection loophole so user deletion overrides 3-year human-review retention.',
+      edge_reason: 'Supersedes deletion-loophole draft with Lean 4-verified deletion propagation.',
+      redline_options: [
+        '**Option A (Privacy-preserving fix, modeled & proved below):** Use an opaque salted deletion tombstone (or delay disassociation past a cooling-off window) so `user_deleted_chat = true` purges queued/reviewed copies and blocks 3-year retention (`FORBID retained_for_3_years WHEN user_deleted_chat IS true`).',
+        '**Option B (Opt-in & transparency fix):** Make human review opt-in instead of on-by-default for 18+ accounts, and display an explicit warning on the Delete button when any chat has already been exported to the 3-year review pool.'
+      ],
+      logic_contract: {
+        if_inputs: ['user_deleted_chat', 'selected_for_human_review', 'disconnected_from_account'],
+        do_action: 'Determine 3-year human-review retention while strictly honoring user chat deletion.',
+        then_outputs: ['retained_for_3_years'],
+        limitations: ['Assumes an opaque tombstone token or pre-disassociation hold window exists to propagate deletion without re-identifying the user.'],
+        unbound_ifs: [],
+        allowed_side_effects: []
+      },
+      ste_spec: [
+        'INPUT user_deleted_chat : Bool',
+        'INPUT selected_for_human_review : Bool',
+        'INPUT disconnected_from_account : Bool',
+        'OUTPUT retained_for_3_years : Bool DEFAULT false',
+        'FORBID retained_for_3_years WHEN user_deleted_chat IS true',
+        'WHEN user_deleted_chat IS false AND selected_for_human_review IS true AND disconnected_from_account IS true THEN retained_for_3_years MUST BE true',
+        'NEVER user_deleted_chat IS true AND retained_for_3_years IS true'
+      ].join('\n')
+    }
   }
 ];
 
@@ -252,7 +313,7 @@ async function main() {
   const proj = Engine.create_project(state, {
     id: 'proj-tos-contradiction-audit',
     title: 'Terms of Service — Live Contradiction & Loophole Audit',
-    core_goal: 'Formalize published Terms of Service clauses from GitHub, Reddit, and Zoom in Formal STE to catch real contradictions/loopholes with exact counterexamples and prove patched clauses in Lean 4.',
+    core_goal: 'Formalize published Terms of Service clauses from GitHub, Reddit, Zoom, and Google Gemini in Formal STE to catch real contradictions/loopholes with exact counterexamples and prove patched clauses in Lean 4.',
     reason: 'Demonstrate Penny acting as a deterministic formal logic auditor on real-world policy text.'
   });
   if (!proj.ok) throw new Error(`create_project failed: ${proj.error}`);
@@ -381,7 +442,7 @@ async function main() {
   const exportObj = {
     version: '4.0',
     exported_at: new Date().toISOString(),
-    note: 'Standalone example of Penny (Exocortex V3.6) auditing real published Terms of Service clauses (GitHub, Reddit, Zoom) for formal contradictions and loopholes, then proving patched Formal STE clauses in real Lean 4. Formal logic analysis only, not legal advice.',
+    note: 'Standalone example of Penny (Exocortex V3.6) auditing real published Terms of Service clauses (GitHub, Reddit, Zoom, Google Gemini) for formal contradictions and loopholes, then proving patched Formal STE clauses in real Lean 4. Formal logic analysis only, not legal advice.',
     active_project_id: 'proj-tos-contradiction-audit',
     active_room_id: rootId,
     projects: { 'proj-tos-contradiction-audit': state.projects['proj-tos-contradiction-audit'] },
@@ -493,7 +554,7 @@ async function main() {
   });
 
   md.push(
-    '## 5. Root Invariant (`room-tos-audit-root`)',
+    `## ${TOS_CASES.length + 2}. Root Invariant (\`room-tos-audit-root\`)`,
     '',
     'Every broken draft above was rejected as `CONTESTED`, linked to this baseline rule via a `CONTRADICTS` edge, and then moved to `STALE` (`salience = 0`) when superseded by its Lean 4-verified patch:',
     '',

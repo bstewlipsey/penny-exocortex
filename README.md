@@ -14,7 +14,7 @@ Want to see real verified Exocortex graphs directly in your browser?
 
 1. **[`examples/PENNY_SELF_MODEL.md`](examples/PENNY_SELF_MODEL.md)** ([JSON](examples/penny_self_model.json)) — Penny modeling its own codebase (**26 Rooms**: 21 `VERIFIED_COLLAPSED` with Formal STE specs + Lean 4 proofs, 5 `STALE` retired/superseded rooms, **31 typed Web edges**).
 2. **[`examples/US_CONSTITUTION_MODEL.md`](examples/US_CONSTITUTION_MODEL.md)** ([JSON](examples/us_constitution_model.json)) — Core U.S. Constitutional rules & amendments (**18 Rooms**: 12 `VERIFIED_COLLAPSED` Lean 4 proofs + 6 `STALE` repealed/amended clauses showing `SUPERSEDES` revision history in action).
-3. **[`examples/TOS_CONTRADICTIONS_AUDIT.md`](examples/TOS_CONTRADICTIONS_AUDIT.md)** ([JSON](examples/tos_contradictions_audit.json)) — Real-world Terms of Service bug hunt (**GitHub ToS**, **Reddit User Agreement**, **Zoom ToS**): shows Penny rejecting live clause contradictions & loopholes with exact counterexamples (`ERR_STE_CONTRADICTION` / `ERR_STE_INVARIANT_VIOLATION`), then proving the patched clauses in real Lean 4.
+3. **[`examples/TOS_CONTRADICTIONS_AUDIT.md`](examples/TOS_CONTRADICTIONS_AUDIT.md)** ([JSON](examples/tos_contradictions_audit.json)) — Real-world Terms of Service bug hunt (**GitHub ToS**, **Reddit User Agreement**, **Zoom ToS**, **Google Gemini ToS**): shows Penny rejecting live clause contradictions & loopholes with exact counterexamples (`ERR_STE_CONTRADICTION` / `ERR_STE_INVARIANT_VIOLATION`), then proving the patched clauses in real Lean 4.
 
 ---
 
