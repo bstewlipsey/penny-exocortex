@@ -119,9 +119,12 @@ Open the `⋯` menu in `/console` to switch:
 - **LLM Brain:** Google Gemini, any OpenAI-compatible API, or local Ollama (`http://127.0.0.1:11434/api/chat`), plus toggle Graph-Bolt prompt scrubbing.
 - **Storage Provider:** Local JSON, Local SQLite (`node:sqlite`), Firebase RTDB, or custom SQL HTTP, plus toggle AES-256-GCM tokenized-at-rest vaulting and run **Sync & Verify**.
 
-### 3. Connect Any AI via MCP (stdio)
+### 3. Connect Any AI via MCP (stdio — Optional Direct Firebase Sync)
 ```bash
 node penny-mcp/server.js
+
+# Or sync directly with Firebase RTDB without running localhost:3000:
+PENNY_MCP_FIREBASE_SYNC=1 node penny-mcp/server.js
 ```
 
 ---

@@ -4956,6 +4956,29 @@ async function runInvestigatorDomainLensSuite(errorCodesSet, warnings) {
     const ca2Ok = byId.get('room-inv-ok');
     assert.ok(ca2Ok.matched_requirements.includes('zero-egress'), 'Compound positive term zero-egress must still match');
 
+    // Short-word boundary regression: "target" / "evaluation" must NOT match "tar" / "eval"
+    Engine.create_fractal_room(state, {
+      id: 'room-inv-target-word',
+      project_id: 'proj-inv-a',
+      title: 'Target Evaluation Pipeline',
+      subject: 'Target path evaluation and startup review.',
+      reason: 'Verifies short-word trailing boundaries.',
+      human_approved: true
+    });
+    const secRep = Engine.investigate_rooms(state, {
+      lens: 'security-4-slot',
+      project_id: 'proj-inv-a',
+      top: 10
+    });
+    assert.strictEqual(secRep.ok, true);
+    const sec2 = secRep.rules.find(r => r.rule_id === 'SEC-2');
+    const targetHit = sec2.findings.find(f => f.room_id === 'room-inv-target-word');
+    if (targetHit) {
+      assert.strictEqual(targetHit.matched_anchors.includes('tar'), false, '"tar" must not match inside "target"');
+      assert.strictEqual(targetHit.matched_anchors.includes('eval'), false, '"eval" must not match inside "evaluation"');
+      assert.strictEqual(targetHit.verdict, 'notApplicable');
+    }
+
     const badRep = Engine.investigate_rooms(state, { lens: 'does-not-exist' });
     assert.strictEqual(badRep.ok, false);
     return `CA-2 + BOT-1 + read-only + ${rep.cross_project_bridges.length} bridge(s) ok`;
@@ -5035,7 +5058,30 @@ async function runInvestigatorDomainLensSuite(errorCodesSet, warnings) {
       const ca2Mcp = toolOut.rules.find(r => r.rule_id === 'CA-2');
       assert.strictEqual(ca2Mcp.findings.find(f => f.room_id === 'room-http-inv-gap').verdict, 'missingElementGap');
       assert.strictEqual(ca2Mcp.findings.find(f => f.room_id === 'room-http-inv-ok').verdict, 'verifiedSupports');
-      return 'HTTP GET+POST /api/console/investigate + MCP penny_investigate ok';
+
+      // Direct-Firebase MCP offline fallback check (missing auth file -> graceful paired:false, exit 0)
+      const fbHealthReqs = [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'penny_health', arguments: {} } })
+      ].join('\n') + '\n';
+      const fbRes = spawnSync(process.execPath, [path.join(PROJECT_DIR, 'penny-mcp', 'server.js')], {
+        input: fbHealthReqs,
+        encoding: 'utf8',
+        timeout: 15000,
+        windowsHide: true,
+        env: Object.assign({}, process.env, {
+          PENNY_DATA_DIR: tmpDir,
+          PENNY_STATE_FILE: stateFile,
+          PENNY_MCP_FIREBASE_SYNC: '1',
+          PENNY_WORKER_AUTH_FILE: path.join(tmpDir, 'does_not_exist_auth.json')
+        })
+      });
+      assert.strictEqual(fbRes.status, 0, fbRes.stderr);
+      const fbLines = String(fbRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
+      const fbHealth = JSON.parse(fbLines.find(m => m.id === 2).result.content[0].text);
+      assert.strictEqual(fbHealth.direct_firebase_mcp.enabled, true);
+      assert.strictEqual(fbHealth.direct_firebase_mcp.paired, false);
+      return 'HTTP GET+POST /api/console/investigate + MCP penny_investigate + direct_firebase_mcp fallback ok';
     } finally {
       try { srvProc.kill(); } catch (_) {}
       try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}

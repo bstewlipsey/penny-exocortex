@@ -13,6 +13,7 @@ const Engine = require(path.join(PROJECT_DIR, 'exocortex_engine.js'));
 const pennyIo = require(path.join(PROJECT_DIR, 'penny_io.js'));
 const leanRunner = require(path.join(PROJECT_DIR, 'lean_runner.js'));
 const P2pTestnet = require(path.join(PROJECT_DIR, 'p2p_testnet.js'));
+const PcWorker = require(path.join(PROJECT_DIR, 'pc_worker.js'));
 const ServerMod = require(path.join(PROJECT_DIR, 'server.js'));
 const { runAllTests } = require(path.join(PROJECT_DIR, 'tests', 'run_all.js'));
 
@@ -29,6 +30,43 @@ const GRAPH_BOLT_SALT_PATH = process.env.PENNY_GRAPH_BOLT_SALT_FILE
   ? path.resolve(process.env.PENNY_GRAPH_BOLT_SALT_FILE)
   : path.join(MCP_DATA_DIR, '.graph_bolt_salt');
 const LOCAL_TOKEN_PATH = path.join(PROJECT_DIR, 'exocortex_local_token.txt');
+const DIRECT_FIREBASE_SYNC_ENABLED = /^(1|true|yes)$/i.test(String(process.env.PENNY_MCP_FIREBASE_SYNC || '').trim());
+const DIRECT_FIREBASE_SYNC_TTL_MS = Math.max(1000, Number(process.env.PENNY_MCP_FIREBASE_SYNC_TTL_MS || 10000));
+let _directFirebaseWorker = null;
+let _lastFirebaseSyncAtMs = 0;
+let _stateDirtySinceFirebaseSync = false;
+
+function getDirectFirebaseWorker() {
+  if (_directFirebaseWorker) return _directFirebaseWorker;
+  const authPath = process.env.PENNY_WORKER_AUTH_FILE
+    ? path.resolve(process.env.PENNY_WORKER_AUTH_FILE)
+    : path.join(PROJECT_DIR, '.pc_worker_auth.json');
+  _directFirebaseWorker = PcWorker.createWorker({
+    readConsoleStateSafe: () => readConsoleStateSafe().state,
+    writeConsoleStateSafe: (st) => pennyIo.writeConsoleStateFile(getConsoleStatePath(), st, Engine)
+  }, { authPath });
+  return _directFirebaseWorker;
+}
+
+async function syncDirectFirebase(force = false) {
+  if (!DIRECT_FIREBASE_SYNC_ENABLED) return { enabled: false, skipped: true };
+  try {
+    const worker = getDirectFirebaseWorker();
+    const st = worker.getStatus();
+    if (!st.paired) return { enabled: true, paired: false, skipped: true };
+    if (!force && (Date.now() - _lastFirebaseSyncAtMs) < DIRECT_FIREBASE_SYNC_TTL_MS) {
+      return { enabled: true, paired: true, cached: true, last_sync_at: st.last_sync_at || null };
+    }
+    const res = await worker.syncConsoleWithCloud();
+    if (res && res.ok) {
+      _lastFirebaseSyncAtMs = Date.now();
+      _stateDirtySinceFirebaseSync = false;
+    }
+    return Object.assign({ enabled: true, paired: true }, res || { ok: false });
+  } catch (err) {
+    return { enabled: true, paired: false, ok: false, error: err && err.message ? err.message : String(err) };
+  }
+}
 
 function sendJsonRpc(msg) {
   process.stdout.write(JSON.stringify(msg) + '\n');
@@ -95,6 +133,7 @@ function notifyLocalServer(action = 'mcp_update') {
 
 function writeConsoleStateSafe(state, action = 'mcp_update') {
   const clean = pennyIo.writeConsoleStateFile(getConsoleStatePath(), state, Engine);
+  _stateDirtySinceFirebaseSync = true;
   notifyLocalServer(action);
   return clean;
 }
@@ -152,6 +191,9 @@ async function toolPennyHealth() {
   const consoleStatePath = getConsoleStatePath();
   const stateExists = fs.existsSync(consoleStatePath);
   const stateSize = stateExists ? fs.statSync(consoleStatePath).size : 0;
+  const fbStatus = DIRECT_FIREBASE_SYNC_ENABLED ? getDirectFirebaseWorker().getStatus() : null;
+  const directFirebaseActive = Boolean(DIRECT_FIREBASE_SYNC_ENABLED && fbStatus && fbStatus.paired);
+  const localServerOptional = Boolean(directFirebaseActive && !localServerHealth.ok);
 
   return {
     ok: allSynced,
@@ -162,12 +204,22 @@ async function toolPennyHealth() {
       exists: stateExists,
       size_bytes: stateSize
     },
+    direct_firebase_mcp: {
+      enabled: DIRECT_FIREBASE_SYNC_ENABLED,
+      paired: Boolean(fbStatus && fbStatus.paired),
+      last_sync_at: (fbStatus && fbStatus.last_sync_at) || null,
+      last_error: (fbStatus && fbStatus.last_error) || null,
+      localhost_required: !directFirebaseActive
+    },
     local_server_3000: {
       running: Boolean(localServerHealth.ok),
       status: localServerHealth.status || 0,
       mode: localServerHealth.mode,
+      ...(localServerOptional ? { optional: true } : {}),
       ...(localServerHealth.port ? { port: localServerHealth.port } : {}),
-      ...(localServerHealth.note ? { note: localServerHealth.note } : {}),
+      ...(localServerOptional
+        ? { note: 'Direct Firebase RTDB MCP sync is active; localhost:3000 is not required.' }
+        : (localServerHealth.note ? { note: localServerHealth.note } : {})),
       error: localServerHealth.error || null
     },
     lean4: {
@@ -2775,6 +2827,9 @@ async function dispatchRpcRequest(req) {
     if (method === 'tools/call') {
       const name = String(params.name || '');
       const args = (params.arguments && typeof params.arguments === 'object') ? params.arguments : {};
+      if (DIRECT_FIREBASE_SYNC_ENABLED && name !== 'penny_run_suite') {
+        await syncDirectFirebase(name === 'penny_health');
+      }
       let out;
       if (name === 'penny_health') out = await toolPennyHealth();
       else if (name === 'penny_get_state') out = await toolPennyGetState(args);
@@ -2828,6 +2883,9 @@ async function dispatchRpcRequest(req) {
       else if (name === 'penny_investigate') out = toolPennyInvestigate(args);
       else {
         return { response: { jsonrpc: '2.0', id: req.id, error: { code: -32602, message: `Unknown tool: ${name}` } } };
+      }
+      if (DIRECT_FIREBASE_SYNC_ENABLED && _stateDirtySinceFirebaseSync && name !== 'penny_run_suite') {
+        await syncDirectFirebase(true);
       }
       return {
         response: {

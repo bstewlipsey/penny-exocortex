@@ -12529,7 +12529,9 @@
       const isCompound = needle.includes(' ') || needle.includes('-');
       const re = isCompound
         ? new RegExp(escaped, 'gi')
-        : new RegExp(`\\b${escaped}`, 'gi');
+        : (needle.length <= 4
+          ? new RegExp(`\\b${escaped}s?\\b`, 'gi')
+          : new RegExp(`\\b${escaped}`, 'gi'));
       let m;
       while ((m = re.exec(hay)) !== null) {
         if (!rejectNegated) return true;
