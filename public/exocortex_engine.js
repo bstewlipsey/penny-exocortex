@@ -12041,8 +12041,110 @@
     };
   }
 
+  const _SEARCH_INDEX_CACHE = new WeakMap();
+
+  function tokenizeForSearchIndex(text) {
+    const str = String(text || '').toLowerCase();
+    if (!str) return [];
+    const parts = str.replace(/[^a-z0-9_]+/g, ' ').split(/\s+/);
+    const out = [];
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i]) out.push(parts[i]);
+    }
+    return out;
+  }
+
+  function addRoomTextTokensToPostings(postings, roomId, text) {
+    const toks = tokenizeForSearchIndex(text);
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i];
+      let set = postings.get(t);
+      if (!set) {
+        set = new Set();
+        postings.set(t, set);
+      }
+      set.add(roomId);
+    }
+  }
+
+  function computeSearchIndexSignature(state, rooms) {
+    const roomKeys = Object.keys(rooms);
+    const roomCount = roomKeys.length;
+    const msgs = Array.isArray(state.messages) ? state.messages : [];
+    const msgCount = msgs.length;
+    const firstKey = roomCount > 0 ? roomKeys[0] : '';
+    const lastKey = roomCount > 0 ? roomKeys[roomCount - 1] : '';
+    const firstMod = firstKey && rooms[firstKey] ? `${rooms[firstKey].state || ''}:${rooms[firstKey].updated_at || rooms[firstKey].modified_at || ''}` : '';
+    const lastMod = lastKey && rooms[lastKey] ? `${rooms[lastKey].state || ''}:${rooms[lastKey].updated_at || rooms[lastKey].modified_at || ''}` : '';
+    const lastMsgSeq = msgCount > 0 && msgs[msgCount - 1] ? String(msgs[msgCount - 1].seq || '') : '';
+    return `${roomCount}|${msgCount}|${state.updated_at || ''}|${firstKey}:${firstMod}|${lastKey}:${lastMod}|${lastMsgSeq}`;
+  }
+
+  function getOrBuildSearchIndex(state, rooms) {
+    const sig = computeSearchIndexSignature(state, rooms);
+    const cached = _SEARCH_INDEX_CACHE.get(state);
+    if (cached && cached.roomsRef === rooms && cached.sig === sig) {
+      return cached;
+    }
+    const postings = new Map();
+    const msgsByRoom = new Map();
+    const roomEntries = Object.values(rooms);
+    for (let i = 0; i < roomEntries.length; i++) {
+      const room = roomEntries[i];
+      if (!room || !room.id) continue;
+      const lc = room.logic_contract || {};
+      const ruleText = Array.isArray(room.rules) ? room.rules.map(r => (r && r.directive) || '').join(' ') : '';
+      const lcText = [
+        ...(Array.isArray(lc.if_inputs) ? lc.if_inputs : []),
+        lc.do_action || '',
+        ...(Array.isArray(lc.then_outputs) ? lc.then_outputs : [])
+      ].join(' ');
+      const premText = Array.isArray(room.premises) ? room.premises.join(' ') : '';
+      const full = [
+        room.id,
+        room.title || '',
+        room.subject || '',
+        room.node_goal || '',
+        room.ste_spec || '',
+        ruleText,
+        lcText,
+        room.reason || '',
+        room.intention || '',
+        room.belief || '',
+        premText,
+        room.body || '',
+        room.origin_user_verbatim || '',
+        room.origin_ai_response || ''
+      ].join(' ');
+      addRoomTextTokensToPostings(postings, room.id, full);
+    }
+    const msgs = Array.isArray(state.messages) ? state.messages : [];
+    for (let i = 0; i < msgs.length; i++) {
+      const m = msgs[i];
+      if (!m || !m.room_id) continue;
+      let arr = msgsByRoom.get(m.room_id);
+      if (!arr) {
+        arr = [];
+        msgsByRoom.set(m.room_id, arr);
+      }
+      arr.push(m);
+      if (m.text) addRoomTextTokensToPostings(postings, m.room_id, m.text);
+    }
+    const entry = {
+      roomsRef: rooms,
+      sig,
+      postings,
+      msgsByRoom,
+      vocab: Array.from(postings.keys())
+    };
+    _SEARCH_INDEX_CACHE.set(state, entry);
+    return entry;
+  }
+
   function search_rooms(rawState, opts = {}) {
-    const state = ensureConsoleState(rawState);
+    const state = (rawState && rawState.rooms && !Array.isArray(rawState.rooms))
+      ? rawState
+      : ensureConsoleState(rawState);
     const rooms = getRoomsMap(state);
     const queryRaw = String((opts && (opts.query !== undefined ? opts.query : opts.q)) || '').trim();
     const queryLower = queryRaw.toLowerCase();
@@ -12061,24 +12163,74 @@
     const visibilityFilter = (opts && opts.visibility) ? String(opts.visibility).trim().toUpperCase() : '';
     const limit = Math.max(1, Math.min(100, Number.isFinite(Number(opts && opts.limit)) ? Math.floor(Number(opts.limit)) : 15));
     const scope = getProjectScope(state, opts && opts.project_id);
-    const msgsByRoom = new Map();
-    if (includeChat && Array.isArray(state.messages)) {
-      for (const m of state.messages) {
-        if (!m || !m.room_id) continue;
-        if (!msgsByRoom.has(m.room_id)) msgsByRoom.set(m.room_id, []);
-        msgsByRoom.get(m.room_id).push(m);
+
+    const searchIndex = getOrBuildSearchIndex(state, rooms);
+    const msgsByRoom = searchIndex.msgsByRoom;
+
+    const escapeReg = (s) => String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const termExactRegexes = terms.map(t => ({
+      term: t,
+      exactRe: new RegExp(`(?:^|[^a-z0-9_])${escapeReg(t)}(?:$|[^a-z0-9_])`)
+    }));
+    const phraseExactRe = queryLower.length >= 2
+      ? new RegExp(`(?:^|[^a-z0-9_])${escapeReg(queryLower)}(?:$|[^a-z0-9_])`)
+      : null;
+
+    // Narrow candidate rooms using inverted token index when query has terms
+    let candidateRooms;
+    let indexedCandidateCount = 0;
+    if (!terms.length) {
+      candidateRooms = Object.values(rooms);
+      indexedCandidateCount = candidateRooms.length;
+    } else {
+      const candidateIds = new Set();
+      for (let i = 0; i < terms.length; i++) {
+        const t = terms[i];
+        const exactSet = searchIndex.postings.get(t);
+        if (exactSet) {
+          for (const rid of exactSet) candidateIds.add(rid);
+        }
+        // Only do partial-substring vocabulary scan for terms length >= 3
+        // so short numeric tokens like "88" never match "#884".
+        if (t.length >= 3) {
+          const vocab = searchIndex.vocab;
+          for (let j = 0; j < vocab.length; j++) {
+            const vk = vocab[j];
+            if (vk !== t && vk.includes(t)) {
+              const pSet = searchIndex.postings.get(vk);
+              if (pSet) {
+                for (const rid of pSet) candidateIds.add(rid);
+              }
+            }
+          }
+        }
       }
+      candidateRooms = [];
+      for (const rid of candidateIds) {
+        const rm = rooms[rid];
+        if (rm) candidateRooms.push(rm);
+      }
+      indexedCandidateCount = candidateRooms.length;
     }
 
     const countHits = (text) => {
       const hay = String(text || '').toLowerCase();
-      if (!hay || !terms.length) return { hits: 0, phrase: false };
+      if (!hay || !terms.length) return { hits: 0, phraseBonus: 0 };
       let hits = 0;
-      for (const t of terms) {
-        if (hay.includes(t)) hits++;
+      for (let i = 0; i < termExactRegexes.length; i++) {
+        const { term, exactRe } = termExactRegexes[i];
+        if (exactRe.test(hay)) {
+          hits += 1.0;
+        } else if (term.length >= 3 && hay.includes(term)) {
+          hits += 0.15;
+        }
       }
-      const phrase = queryLower.length >= 2 && hay.includes(queryLower);
-      return { hits, phrase };
+      let phraseBonus = 0;
+      if (phraseExactRe) {
+        if (phraseExactRe.test(hay)) phraseBonus = 1.2;
+        else if (queryLower.length >= 3 && hay.includes(queryLower)) phraseBonus = 0.5;
+      }
+      return { hits, phraseBonus };
     };
 
     const makeSnippet = (candidates) => {
@@ -12105,7 +12257,8 @@
 
     let scanned = 0;
     const matches = [];
-    for (const room of Object.values(rooms)) {
+    for (let cIdx = 0; cIdx < candidateRooms.length; cIdx++) {
+      const room = candidateRooms[cIdx];
       if (!room) continue;
       if (!scope.is_all && !scope.room_ids.has(room.id)) continue;
       if (room.kind === 'method' && !includeMethods && (!queryLower || !String(room.title || '').toLowerCase().includes(queryLower))) continue;
@@ -12127,13 +12280,26 @@
       let rawScore = 0;
       const matchedFields = [];
       const snippetCandidates = [];
+      const matchedUniqueTerms = new Set();
+      let exactPhraseMatched = false;
+
+      const recordMatchedTerms = (val) => {
+        if (!val || !terms.length) return;
+        const hay = String(val).toLowerCase();
+        for (let i = 0; i < termExactRegexes.length; i++) {
+          const { term, exactRe } = termExactRegexes[i];
+          if (exactRe.test(hay)) matchedUniqueTerms.add(term);
+        }
+        if (phraseExactRe && phraseExactRe.test(hay)) exactPhraseMatched = true;
+      };
 
       const checkField = (name, val, weight, addSnippet) => {
         if (!val || !terms.length) return;
-        const { hits, phrase } = countHits(val);
-        if (hits > 0 || phrase) {
-          rawScore += hits * weight + (phrase ? weight * 1.2 : 0);
+        const { hits, phraseBonus } = countHits(val);
+        if (hits > 0 || phraseBonus > 0) {
+          rawScore += hits * weight + phraseBonus * weight;
           matchedFields.push(name);
+          recordMatchedTerms(val);
           if (addSnippet) snippetCandidates.push(val);
         }
       };
@@ -12162,9 +12328,10 @@
         const roomMsgs = msgsByRoom.get(room.id) || [];
         let chatHits = 0;
         for (const m of roomMsgs) {
-          const { hits, phrase } = countHits(m.text);
-          if (hits > 0 || phrase) {
-            chatHits += hits + (phrase ? 1 : 0);
+          const { hits, phraseBonus } = countHits(m.text);
+          if (hits > 0 || phraseBonus > 0) {
+            chatHits += hits + (phraseBonus > 0 ? 1 : 0);
+            recordMatchedTerms(m.text);
             if (matchedChatSeqs.length < 5) matchedChatSeqs.push(Number(m.seq));
             snippetCandidates.push(m.text);
           }
@@ -12176,6 +12343,13 @@
       }
 
       if (terms.length && rawScore <= 0) continue;
+      if (terms.length > 0) {
+        const coverage = matchedUniqueTerms.size / terms.length;
+        rawScore *= (0.4 + 0.6 * coverage);
+        if (terms.length >= 2 && exactPhraseMatched) {
+          rawScore += 10.0;
+        }
+      }
       const sal = Number.isFinite(Number(room.salience_base)) ? Number(room.salience_base) : 0.5;
       const finalScore = Number((rawScore * (0.5 + sal)).toFixed(3));
       const lv = room.lean_verification || null;
@@ -12212,6 +12386,7 @@
       include_stale: includeStale,
       include_chat: includeChat,
       scanned_rooms: scanned,
+      indexed_candidates: indexedCandidateCount,
       total_matches: matches.length,
       results: matches.slice(0, limit)
     };
@@ -12342,13 +12517,30 @@
     ].join('\n').toLowerCase();
   }
 
-  function findInvestigatorMatchedTerms(text, terms) {
+  const INVESTIGATOR_NEGATION_PREFIX_RE = /(?:\b(?:without|no|not|never|lacks|lacking|missing|absent|none|neither|nor|bypass(?:es|ed|ing)?|skip(?:s|ped|ping)?|omits?|omitted)\b(?:\s+[a-z0-9_-]+){0,2}\s*)$/i;
+
+  function findInvestigatorMatchedTerms(text, terms, opts = {}) {
+    const rejectNegated = Boolean(opts && opts.rejectNegated);
+    const hay = String(text || '').toLowerCase();
     return (Array.isArray(terms) ? terms : []).filter(t => {
       const needle = String(t || '').trim().toLowerCase();
       if (!needle) return false;
-      if (needle.includes(' ') || needle.includes('-')) return text.includes(needle);
-      const re = new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
-      return re.test(text);
+      const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const isCompound = needle.includes(' ') || needle.includes('-');
+      const re = isCompound
+        ? new RegExp(escaped, 'gi')
+        : new RegExp(`\\b${escaped}`, 'gi');
+      let m;
+      while ((m = re.exec(hay)) !== null) {
+        if (!rejectNegated) return true;
+        const startIdx = m.index;
+        const rawPrefix = hay.slice(Math.max(0, startIdx - 36), startIdx);
+        const clausePrefix = rawPrefix.split(/[.!?;\n]/).pop() || '';
+        if (!INVESTIGATOR_NEGATION_PREFIX_RE.test(clausePrefix)) {
+          return true;
+        }
+      }
+      return false;
     }).map(t => String(t).trim().toLowerCase());
   }
 
@@ -12431,7 +12623,7 @@
       if (!room) continue;
       const text = getInvestigatorRoomFullText(room);
       const matchedAnchors = findInvestigatorMatchedTerms(text, rule.anchorTerms);
-      const matchedReqs = findInvestigatorMatchedTerms(text, rule.requirementTerms);
+      const matchedReqs = findInvestigatorMatchedTerms(text, rule.requirementTerms, { rejectNegated: true });
       const lawContradicted = contradictedIds.has(room.id) || room.state === 'CONTESTED';
       const anchorPresent = matchedAnchors.length > 0;
       const requirementPresent = matchedReqs.length > 0;

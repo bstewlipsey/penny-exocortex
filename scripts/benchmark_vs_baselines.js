@@ -16,7 +16,7 @@ const PROJECT_DIR = path.resolve(__dirname, '..');
 const Engine = require(path.join(PROJECT_DIR, 'exocortex_engine.js'));
 const OUT_PATH = path.join(PROJECT_DIR, 'benchmarks', 'penny_vs_baselines_benchmark.json');
 
-const SCALES = [25, 100, 250, 500, 1000, 2500, 5000];
+const SCALES = [25, 100, 250, 500, 1000, 2500, 5000, 10000];
 
 const TOPICS = [
   ['freight-temp', 'Reefer Temp Calibration', 'Keep cold chain trailers below 38 degrees.', 'CAL-REEFER-88'],

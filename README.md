@@ -41,7 +41,7 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
 | **LogicBench (`n=50`)** | 88.0% (44/50) | **96.0% (48/50)** | **+8.0%**, 0 regressions (default reasoning `9/10 -> 10/10`) |
 | **LongMemEval (`n=16`)** | 43.8% (7/16) | **68.8% (11/16)** | **+25.0%** with **42.9% fewer tokens** (`1.75M -> 1.00M`) |
 | **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
-| **Infinite-Memory Scaling & Naive RAG Baseline (`N=5,000` rooms / `1.42M` tok)** | 128k drops 90.96% · 1M drops 29.41% · Naive RAG: 25% Top-1, 35% STALE leaks | **817 tokens** (`1,733.8x` smaller), **95% Top-1 / 100% Top-5**, **0% STALE leaks** | `0%` PROBATION Top-1 override, `100.12ms` scan ([full details](benchmarks/README.md)) |
+| **Infinite-Memory Scaling & Naive RAG Baseline (`N=10,000` rooms / `2.84M` tok)** | 128k drops 95.49% · 1M drops 64.76% · Naive RAG: 30% Top-1, 35% STALE leaks | **833 tokens** (`3,407.9x` smaller), **100% Top-1 / 100% Top-5**, **0% STALE leaks** | `0%` PROBATION Top-1 override, `63.25ms` warm / `730.41ms` cold ([full details](benchmarks/README.md)) |
 | **Automated QA Suite (`npm test`)** | — | **100 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 polarity guard, search, min-cut split & Investigator Domain Lens |
 
 *(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*

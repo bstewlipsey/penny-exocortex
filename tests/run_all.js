@@ -4519,7 +4519,36 @@ async function runNodeTopicSearchSuite(errorCodesSet, warnings) {
     assert.strictEqual(res.results[0].lean_code, undefined, 'INV_2: raw lean_code must not be returned');
     assert.ok(res.results[0].snippet.length <= 185);
     assert.ok(res.results[0].matched_fields.includes('title'));
-    return `top=${res.results[0].room_id} score=${res.results[0].score} > ${res.results[1].score}`;
+
+    // Word-boundary exact token scoring: CAL-REEFER-88 must beat filler #884 containing "calibration"
+    Engine.create_fractal_room(state, {
+      id: 'room-scale-fill-884',
+      title: 'logistics calibration record #884',
+      subject: 'Routine logistics calibration checkpoint #884.',
+      body: 'Routine calibration notes referencing record #884 and cal checks.',
+      reason: 'Distractor room.',
+      human_approved: true
+    });
+    Engine.create_fractal_room(state, {
+      id: 'room-b3-freight-temp',
+      title: 'Reefer Temp Calibration',
+      subject: 'Keep cold chain trailers below 38 degrees.',
+      body: 'Active code marker CAL-REEFER-88.',
+      reason: 'Exact marker room.',
+      human_approved: true
+    });
+    const wbRes = Engine.search_rooms(state, { query: 'CAL-REEFER-88', limit: 5 });
+    assert.strictEqual(wbRes.results[0].room_id, 'room-b3-freight-temp', 'Word-boundary exact token CAL-REEFER-88 must outrank #884');
+    // Also verify WeakMap cache invalidates when a new room is added
+    Engine.create_fractal_room(state, {
+      id: 'room-srch-cache-fresh',
+      title: 'Quantum Potato Marker',
+      reason: 'Added after prior search to test index invalidation.',
+      human_approved: true
+    });
+    const freshRes = Engine.search_rooms(state, { query: 'Quantum Potato' });
+    assert.strictEqual(freshRes.results[0].room_id, 'room-srch-cache-fresh');
+    return `top=${res.results[0].room_id} score=${res.results[0].score} > ${res.results[1].score} + word-boundary + cache refresh ok`;
   });
 
   await s.runCheck('INV_3 stale suppression hides STALE rooms unless include_stale=true', () => {
@@ -4888,13 +4917,21 @@ async function runInvestigatorDomainLensSuite(errorCodesSet, warnings) {
     assert.ok(byId.get('room-inv-ok').verdict === 'contradictionAnomaly' || byId.get('room-inv-ok').verdict === 'verifiedSupports');
     assert.ok(rep.cross_project_bridges.some(b => b.to_project === 'proj-inv-b' && b.to_room_id === 'room-inv-bridge-target'), 'Expected cross-project BRIDGES_TO analogy candidate');
 
-    // Custom botany/chemistry lens verification
+    // Custom botany/chemistry lens verification including negation-aware matching
     Engine.create_fractal_room(state, {
       id: 'room-inv-plant-gap',
       project_id: 'proj-inv-a',
       title: 'Albino Fern Specimen',
       subject: 'Plant leaf tissue sample grown in dark chamber.',
-      reason: 'Botany observation of pale specimen grown in darkness.',
+      reason: 'Botany observation without chlorophyll.',
+      human_approved: true
+    });
+    Engine.create_fractal_room(state, {
+      id: 'room-inv-plant-ok',
+      project_id: 'proj-inv-a',
+      title: 'Healthy Green Fern Specimen',
+      subject: 'Plant leaf tissue sample grown in sunlight.',
+      reason: 'Botany observation with green chlorophyll.',
       human_approved: true
     });
     const customRep = Engine.investigate_rooms(state, {
@@ -4909,9 +4946,15 @@ async function runInvestigatorDomainLensSuite(errorCodesSet, warnings) {
     });
     assert.strictEqual(customRep.ok, true);
     assert.strictEqual(customRep.lens.is_custom, true);
-    const botHit = customRep.rules[0].findings.find(f => f.room_id === 'room-inv-plant-gap');
-    assert.ok(botHit, 'Expected BOT-1 finding for plant specimen');
-    assert.strictEqual(botHit.verdict, 'missingElementGap');
+    const botGapHit = customRep.rules[0].findings.find(f => f.room_id === 'room-inv-plant-gap');
+    const botOkHit = customRep.rules[0].findings.find(f => f.room_id === 'room-inv-plant-ok');
+    assert.ok(botGapHit, 'Expected BOT-1 finding for albino plant specimen');
+    assert.strictEqual(botGapHit.verdict, 'missingElementGap', '"without chlorophyll" must NOT count as requirementPresent');
+    assert.ok(botOkHit, 'Expected BOT-1 finding for healthy plant specimen');
+    assert.strictEqual(botOkHit.verdict, 'verifiedSupports');
+    // Positive compound term "zero-egress" must still match cleanly
+    const ca2Ok = byId.get('room-inv-ok');
+    assert.ok(ca2Ok.matched_requirements.includes('zero-egress'), 'Compound positive term zero-egress must still match');
 
     const badRep = Engine.investigate_rooms(state, { lens: 'does-not-exist' });
     assert.strictEqual(badRep.ok, false);

@@ -13,7 +13,7 @@ const PROJECT_DIR = path.resolve(__dirname, '..');
 const Engine = require(path.join(PROJECT_DIR, 'exocortex_engine.js'));
 const OUT_PATH = path.join(PROJECT_DIR, 'benchmarks', 'infinite_scaling_benchmark.json');
 
-const SCALES = [25, 100, 250, 500, 1000, 2500, 5000];
+const SCALES = [25, 100, 250, 500, 1000, 2500, 5000, 10000];
 
 const TOPICS = [
   ['freight-temp', 'Reefer Temp Calibration', 'Keep cold chain trailers below 38 degrees.', 'CAL-REEFER-88'],
@@ -299,6 +299,8 @@ function measureScale(targetN) {
     stale_leak_rate_pct: r2((staleLeaks / queries.length) * 100),
     probation_override_rate_pct: r2((probationOverrides / queries.length) * 100),
     avg_query_ms: r2(mean(queryMs)),
+    cold_query_ms: r2(queryMs[0] || 0),
+    warm_query_ms: r2(queryMs.length > 1 ? mean(queryMs.slice(1)) : (queryMs[0] || 0)),
     p95_query_ms: r2(p95(queryMs)),
     avg_relatedness_ms: r2(mean(relMs)),
     queries_run: queries.length
