@@ -1767,6 +1767,16 @@ const server = http.createServer(async (req, res) => {
       });
       sendJson(res, 200, searchRes);
     }
+    else if (pathname === '/api/console/related') {
+      const cState = readConsoleStateSafe();
+      const q = parsedUrl.searchParams;
+      const relRes = ExocortexEngine.compute_room_relatedness(cState, q.get('room_id') || cState.active_room_id, {
+        project_id: q.get('project_id') || undefined,
+        include_stale: q.get('include_stale') === 'true',
+        limit: q.get('limit') !== null && q.get('limit') !== '' ? Number(q.get('limit')) : undefined
+      });
+      sendJson(res, relRes.ok ? 200 : 404, relRes);
+    }
     else if (pathname === '/api/console/state') {
       const cState = readConsoleStateSafe();
       const sinceSeq = Number(parsedUrl.searchParams.get('since_seq') || 0);
@@ -2131,6 +2141,8 @@ const server = http.createServer(async (req, res) => {
         result = ExocortexEngine.ground_room_provenance(cState, payload.room_id, payload || {});
       } else if (action === 'search_rooms') {
         result = ExocortexEngine.search_rooms(cState, payload || {});
+      } else if (action === 'compute_relatedness') {
+        result = ExocortexEngine.compute_room_relatedness(cState, payload.room_id, payload || {});
       } else if (action === 'pull_next_urgent') {
         result = ExocortexEngine.pull_next_urgent(cState, { skip_room_id: payload.skip_room_id || null });
       } else if (action === 'peek_subrooms') {
@@ -2140,7 +2152,10 @@ const server = http.createServer(async (req, res) => {
       } else if (action === 'pull_via_web') {
         result = ExocortexEngine.pull_via_web(cState, payload.edge_id, payload.query_constraint || '');
       } else if (action === 'split_room') {
-        result = ExocortexEngine.split_room(cState, payload.room_id, payload.schema_partition || null);
+        result = ExocortexEngine.split_room(cState, payload.room_id, payload.schema_partition || null, {
+          recursive: Boolean(payload.recursive),
+          max_depth: payload.max_depth
+        });
       } else if (action === 'verify_and_collapse') {
         result = ExocortexEngine.verify_and_collapse(cState, payload.room_id, payload.proof_payload || {});
       } else if (action === 'set_room_output') {

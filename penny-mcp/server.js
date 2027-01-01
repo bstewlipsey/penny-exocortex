@@ -943,7 +943,10 @@ function toolPennyAddRule(args = {}) {
 function toolPennySplitRoom(args = {}) {
   const { state } = readConsoleStateSafe();
   const roomId = String(args.room_id || state.active_room_id || 'room-general');
-  const res = Engine.split_room(state, roomId, args.schema_partition || null);
+  const res = Engine.split_room(state, roomId, args.schema_partition || null, {
+    recursive: Boolean(args.recursive),
+    max_depth: args.max_depth
+  });
   if (res && res.ok) writeConsoleStateSafe(state);
   return res;
 }
@@ -1891,6 +1894,11 @@ function toolPennySearchRooms(args = {}) {
   return Engine.search_rooms(state, args || {});
 }
 
+function toolPennyGetRelatedRooms(args = {}) {
+  const { state } = readConsoleStateSafe();
+  return Engine.compute_room_relatedness(state, args && args.room_id, args || {});
+}
+
 const TOOLS = [
   {
     name: 'penny_health',
@@ -2101,7 +2109,9 @@ const TOOLS = [
       type: 'object',
       properties: {
         room_id: { type: 'string', description: 'Room ID to split (defaults to active room).' },
-        schema_partition: { type: 'object', description: 'Optional explicit partition schema.' }
+        schema_partition: { type: 'object', description: 'Optional explicit partition schema.' },
+        recursive: { type: 'boolean', description: 'Recursively split oversized children until every leaf fits under 1,200 tokens.' },
+        max_depth: { type: 'integer', description: 'Maximum recursion depth when recursive=true (default 3).' }
       },
       additionalProperties: false
     }
@@ -2671,6 +2681,20 @@ const TOOLS = [
       required: ['query'],
       additionalProperties: false
     }
+  },
+  {
+    name: 'penny_get_related_rooms',
+    description: 'Compute deterministic 0-100% contract and topic relatedness from one Room to every other Room (shared symbol Jaccard, THEN->IF causal pipe, TF-IDF cosine, optional dense embedding cosine).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        room_id: { type: 'string', description: 'Reference room ID (defaults to active room).' },
+        project_id: { type: 'string', description: 'Optional project scope.' },
+        include_stale: { type: 'boolean', description: 'Include STALE superseded rooms (default false).' },
+        limit: { type: 'integer', description: 'Max ranked rooms returned (1-100, default 25).' }
+      },
+      additionalProperties: false
+    }
   }
 ];
 
@@ -2762,6 +2786,7 @@ async function dispatchRpcRequest(req) {
       else if (name === 'penny_p2p_query_graph') out = toolPennyP2pQueryGraph(args);
       else if (name === 'penny_pull_chat_history') out = toolPennyPullChatHistory(args);
       else if (name === 'penny_search_rooms') out = toolPennySearchRooms(args);
+      else if (name === 'penny_get_related_rooms') out = toolPennyGetRelatedRooms(args);
       else {
         return { response: { jsonrpc: '2.0', id: req.id, error: { code: -32602, message: `Unknown tool: ${name}` } } };
       }

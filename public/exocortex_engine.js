@@ -6672,8 +6672,446 @@
     };
   }
 
+  // ==================== DETERMINISTIC CONTRACT SIMILARITY & SMART MIN-CUT SPLIT ====================
+
+  function extractRoomSymbolSet(room) {
+    const r = (room && typeof room === 'object') ? room : {};
+    const inputs = new Set();
+    const outputs = new Set();
+    const all = new Set();
+    const addSym = (raw, bucket) => {
+      const s = String(raw || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_').replace(/^_+|_+$/g, '');
+      if (!s || s.length < 2) return;
+      all.add(s);
+      if (bucket) bucket.add(s);
+    };
+
+    const lc = (r.logic_contract && typeof r.logic_contract === 'object') ? r.logic_contract : {};
+    for (const v of (Array.isArray(lc.if_inputs) ? lc.if_inputs : [])) addSym(v, inputs);
+    for (const v of (Array.isArray(lc.then_outputs) ? lc.then_outputs : [])) addSym(v, outputs);
+
+    const steText = String(r.ste_spec || '');
+    if (steText.trim()) {
+      for (const line of steText.split(/\r?\n/)) {
+        const trimmed = line.trim();
+        let m;
+        if ((m = trimmed.match(/^INPUT\s+([A-Za-z_][A-Za-z0-9_]*)\s*:/i))) {
+          addSym(m[1], inputs);
+        } else if ((m = trimmed.match(/^OUTPUT\s+([A-Za-z_][A-Za-z0-9_]*)\s*:/i))) {
+          addSym(m[1], outputs);
+        } else if ((m = trimmed.match(/^ENUM\s+([A-Za-z_][A-Za-z0-9_]*)\s*:/i))) {
+          addSym(m[1], null);
+        } else if ((m = trimmed.match(/^FORBID\s+([A-Za-z_][A-Za-z0-9_]*)\s+WHEN\s+/i))) {
+          addSym(m[1], outputs);
+        } else if ((m = trimmed.match(/\bTHEN\s+([A-Za-z_][A-Za-z0-9_]*)\s+MUST\s+BE\b/i))) {
+          addSym(m[1], outputs);
+        }
+      }
+    }
+
+    if (Array.isArray(r.rules)) {
+      for (const rl of r.rules) {
+        if (!rl || rl.status === 'superseded' || rl.status === 'retired') continue;
+        const toks = String(rl.directive || '').match(/[A-Za-z_][A-Za-z0-9_]*_[A-Za-z0-9_]*/g) || [];
+        for (const tk of toks) addSym(tk, null);
+      }
+    }
+    return { all, inputs, outputs };
+  }
+
+  function computeJaccardOverlap(setA, setB) {
+    if (!setA || !setB || (!setA.size && !setB.size)) return 0;
+    let inter = 0;
+    for (const x of setA) {
+      if (setB.has(x)) inter++;
+    }
+    const union = setA.size + setB.size - inter;
+    return union > 0 ? inter / union : 0;
+  }
+
+  function computeCausalPipeScore(symA, symB) {
+    const shared = new Set();
+    if (symA && symB) {
+      for (const v of symA.outputs) {
+        if (symB.inputs.has(v)) shared.add(v);
+      }
+      for (const v of symB.outputs) {
+        if (symA.inputs.has(v)) shared.add(v);
+      }
+    }
+    const list = Array.from(shared);
+    return {
+      score: list.length ? Math.min(1, 0.7 + (list.length - 1) * 0.15) : 0,
+      shared_pipe_vars: list
+    };
+  }
+
+  function tokenizeSimilarityTerms(text) {
+    return String(text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, ' ')
+      .split(/\s+/)
+      .filter(t => t.length >= 2 && !GROUNDING_STOPWORDS.has(t));
+  }
+
+  function buildTfIdfVectors(docs) {
+    const docList = Array.isArray(docs) ? docs : [];
+    const N = docList.length || 1;
+    const df = new Map();
+    const tfs = docList.map((d) => {
+      const terms = tokenizeSimilarityTerms(d && d.text);
+      const tf = new Map();
+      const seen = new Set();
+      for (const t of terms) {
+        tf.set(t, (tf.get(t) || 0) + 1);
+        if (!seen.has(t)) {
+          seen.add(t);
+          df.set(t, (df.get(t) || 0) + 1);
+        }
+      }
+      return { id: d.id, tf, total: terms.length || 1 };
+    });
+    const out = new Map();
+    for (const item of tfs) {
+      const vec = new Map();
+      for (const [term, count] of item.tf.entries()) {
+        const idf = Math.log((N + 1) / ((df.get(term) || 0) + 1)) + 1;
+        vec.set(term, (count / item.total) * idf);
+      }
+      out.set(item.id, vec);
+    }
+    return out;
+  }
+
+  function cosineSimilaritySparse(vecA, vecB) {
+    if (!vecA || !vecB || !vecA.size || !vecB.size) return 0;
+    let dot = 0;
+    let magA = 0;
+    let magB = 0;
+    for (const [k, v] of vecA.entries()) {
+      magA += v * v;
+      const bv = vecB.get(k);
+      if (bv) dot += v * bv;
+    }
+    for (const v of vecB.values()) magB += v * v;
+    const denom = Math.sqrt(magA) * Math.sqrt(magB);
+    return denom > 0 ? Math.max(0, Math.min(1, dot / denom)) : 0;
+  }
+
+  function cosineSimilarityDense(arrA, arrB) {
+    if (!Array.isArray(arrA) || !Array.isArray(arrB) || !arrA.length || arrA.length !== arrB.length) return null;
+    let dot = 0;
+    let magA = 0;
+    let magB = 0;
+    for (let i = 0; i < arrA.length; i++) {
+      const a = Number(arrA[i]);
+      const b = Number(arrB[i]);
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+      dot += a * b;
+      magA += a * a;
+      magB += b * b;
+    }
+    const denom = Math.sqrt(magA) * Math.sqrt(magB);
+    return denom > 0 ? Math.max(0, Math.min(1, dot / denom)) : 0;
+  }
+
+  function buildRoomSimilarityText(room) {
+    const r = (room && typeof room === 'object') ? room : {};
+    const lc = (r.logic_contract && typeof r.logic_contract === 'object') ? r.logic_contract : {};
+    const rulesText = Array.isArray(r.rules) ? r.rules.map(x => (x && x.directive) || '').join(' ') : '';
+    return [
+      r.title, r.title,
+      r.subject, r.node_goal, r.reason,
+      r.intention, r.belief,
+      Array.isArray(lc.if_inputs) ? lc.if_inputs.join(' ') : '',
+      lc.do_action || '',
+      Array.isArray(lc.then_outputs) ? lc.then_outputs.join(' ') : '',
+      rulesText,
+      r.ste_spec || '',
+      String(r.body || '').slice(0, 1200)
+    ].filter(Boolean).join(' ');
+  }
+
+  function computeContractRelatedness(roomA, roomB, tfidfMap) {
+    const symA = extractRoomSymbolSet(roomA);
+    const symB = extractRoomSymbolSet(roomB);
+    const jaccard = computeJaccardOverlap(symA.all, symB.all);
+    const pipe = computeCausalPipeScore(symA, symB);
+    const sharedSymbols = [];
+    for (const v of symA.all) {
+      if (symB.all.has(v)) sharedSymbols.push(v);
+    }
+
+    let tfidf = 0;
+    if (tfidfMap && roomA && roomB && tfidfMap.has(roomA.id) && tfidfMap.has(roomB.id)) {
+      tfidf = cosineSimilaritySparse(tfidfMap.get(roomA.id), tfidfMap.get(roomB.id));
+    } else {
+      const localMap = buildTfIdfVectors([
+        { id: '__a__', text: buildRoomSimilarityText(roomA) },
+        { id: '__b__', text: buildRoomSimilarityText(roomB) }
+      ]);
+      tfidf = cosineSimilaritySparse(localMap.get('__a__'), localMap.get('__b__'));
+    }
+
+    const emb = cosineSimilarityDense(roomA && roomA.embedding_vector, roomB && roomB.embedding_vector);
+    const hasSymbols = symA.all.size > 0 && symB.all.size > 0;
+    const ioCoupling = hasSymbols ? Math.max(jaccard, 0.5 * jaccard + 0.5 * pipe.score) : null;
+
+    let total;
+    if (emb !== null) {
+      total = 0.50 * (ioCoupling !== null ? ioCoupling : tfidf) + 0.30 * tfidf + 0.20 * emb;
+    } else if (ioCoupling !== null) {
+      total = 0.60 * ioCoupling + 0.40 * tfidf;
+    } else {
+      total = tfidf;
+    }
+
+    return {
+      relatedness_pct: Math.round(Math.max(0, Math.min(1, total)) * 100),
+      symbol_jaccard_pct: Math.round(jaccard * 100),
+      causal_pipe_pct: Math.round(pipe.score * 100),
+      tfidf_cosine_pct: Math.round(tfidf * 100),
+      embedding_cosine_pct: emb !== null ? Math.round(emb * 100) : null,
+      shared_symbols: sharedSymbols.slice(0, 12),
+      shared_pipe_vars: pipe.shared_pipe_vars.slice(0, 12)
+    };
+  }
+
+  function compute_room_relatedness(rawState, roomId, opts = {}) {
+    const state = ensureConsoleState(rawState);
+    const rooms = getRoomsMap(state);
+    const refId = String(roomId || state.active_room_id || 'room-general').trim();
+    const refRoom = rooms[refId];
+    if (!refRoom) {
+      return makeEngineError(ERROR_CODES.ERR_ROOM_NOT_FOUND, `Room "${refId}" not found.`);
+    }
+    const includeStale = Boolean(opts && opts.include_stale === true);
+    const includeMethods = Boolean(opts && opts.include_methods === true);
+    const limit = Math.max(1, Math.min(100, Number.isFinite(Number(opts && opts.limit)) ? Math.floor(Number(opts.limit)) : 25));
+    const scope = getProjectScope(state, opts && opts.project_id);
+
+    const candidates = Object.values(rooms).filter(r => {
+      if (!r || r.id === refRoom.id) return false;
+      if (!scope.is_all && !scope.room_ids.has(r.id)) return false;
+      if (r.kind === 'method' && !includeMethods) return false;
+      if (r.state === 'STALE' && !includeStale) return false;
+      return true;
+    });
+
+    const docs = [refRoom, ...candidates].map(r => ({ id: r.id, text: buildRoomSimilarityText(r) }));
+    const tfidfMap = buildTfIdfVectors(docs);
+
+    const ranked = candidates.map(r => {
+      const sim = computeContractRelatedness(refRoom, r, tfidfMap);
+      return Object.assign({
+        room_id: r.id,
+        title: r.title || r.id,
+        state: r.state || 'DORMANT',
+        grounding_status: r.grounding_status || 'PROBATION',
+        salience_base: Number.isFinite(Number(r.salience_base)) ? Number(r.salience_base) : 0.5
+      }, sim);
+    }).sort((a, b) => {
+      if (b.relatedness_pct !== a.relatedness_pct) return b.relatedness_pct - a.relatedness_pct;
+      if (b.salience_base !== a.salience_base) return b.salience_base - a.salience_base;
+      return String(a.title || '').localeCompare(String(b.title || ''));
+    });
+
+    return {
+      ok: true,
+      reference_room_id: refRoom.id,
+      reference_title: refRoom.title || refRoom.id,
+      total_compared: ranked.length,
+      ranked: ranked.slice(0, limit)
+    };
+  }
+
+  function cluster_contracts_by_relatedness(rawState, opts = {}) {
+    const state = ensureConsoleState(rawState);
+    const rooms = getRoomsMap(state);
+    const minPct = Number.isFinite(Number(opts && opts.min_relatedness_pct)) ? Number(opts.min_relatedness_pct) : 35;
+    const maxTokens = Number.isFinite(Number(opts && opts.max_cluster_tokens)) ? Number(opts.max_cluster_tokens) : ROOM_SPLIT_TOKEN_THRESHOLD;
+    const scope = getProjectScope(state, opts && opts.project_id);
+    const includeStale = Boolean(opts && opts.include_stale === true);
+
+    const nodes = Object.values(rooms).filter(r => {
+      if (!r || r.kind === 'method') return false;
+      if (!scope.is_all && !scope.room_ids.has(r.id)) return false;
+      if (r.state === 'STALE' && !includeStale) return false;
+      return true;
+    });
+    const tfidfMap = buildTfIdfVectors(nodes.map(r => ({ id: r.id, text: buildRoomSimilarityText(r) })));
+
+    const assigned = new Set();
+    const clusters = [];
+    for (const seed of nodes) {
+      if (assigned.has(seed.id)) continue;
+      const members = [seed];
+      assigned.add(seed.id);
+      let tokSum = Number(seed.token_est) || estimateTokens(seed.body || '');
+
+      for (const cand of nodes) {
+        if (assigned.has(cand.id)) continue;
+        const cTok = Number(cand.token_est) || estimateTokens(cand.body || '');
+        if (tokSum + cTok > maxTokens) continue;
+        const sim = computeContractRelatedness(seed, cand, tfidfMap);
+        if (sim.relatedness_pct >= minPct) {
+          members.push(cand);
+          assigned.add(cand.id);
+          tokSum += cTok;
+        }
+      }
+      clusters.push({
+        cluster_id: `cluster-${clusters.length + 1}`,
+        room_ids: members.map(m => m.id),
+        titles: members.map(m => m.title || m.id),
+        token_est: tokSum
+      });
+    }
+    return { ok: true, min_relatedness_pct: minPct, max_cluster_tokens: maxTokens, cluster_count: clusters.length, clusters };
+  }
+
+  function formatRelatednessView(relRes) {
+    const res = relRes && typeof relRes === 'object' ? relRes : { ranked: [] };
+    if (!res.ok) return res.error || 'Could not compute node relatedness.';
+    const list = Array.isArray(res.ranked) ? res.ranked : [];
+    const lines = [
+      `Related to "${res.reference_title}" (${res.reference_room_id}) · compared ${res.total_compared || 0} room(s)`
+    ];
+    if (!list.length) {
+      lines.push('(No other active rooms in scope.)');
+      return lines.join('\n');
+    }
+    list.forEach((it, idx) => {
+      const pipeNote = it.shared_pipe_vars && it.shared_pipe_vars.length ? ` · pipe: ${it.shared_pipe_vars.join(', ')}` : '';
+      const symNote = it.shared_symbols && it.shared_symbols.length ? ` · shared: ${it.shared_symbols.slice(0, 4).join(', ')}` : '';
+      const embNote = it.embedding_cosine_pct !== null ? ` Emb:${it.embedding_cosine_pct}%` : '';
+      lines.push(`${idx + 1}. ${it.relatedness_pct}% — ${it.title} (${it.room_id}) [Sym:${it.symbol_jaccard_pct}% Pipe:${it.causal_pipe_pct}% TF-IDF:${it.tfidf_cosine_pct}%${embNote}]${pipeNote}${symNote}`);
+    });
+    return lines.join('\n');
+  }
+
+  function tryPartitionSteByOutputs(steSpec) {
+    const raw = String(steSpec || '').trim();
+    if (!raw) return null;
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const sharedHeader = [];
+    const outputs = [];
+    const outputSet = new Set();
+    const clauseLines = [];
+    const invLines = [];
+
+    for (const line of lines) {
+      let m;
+      if ((m = line.match(/^OUTPUT\s+([A-Za-z_][A-Za-z0-9_]*)\s*:/i))) {
+        outputs.push({ name: m[1], line });
+        outputSet.add(m[1].toLowerCase());
+      } else if (/^(ENUM|INPUT)\s+/i.test(line)) {
+        sharedHeader.push(line);
+      } else if (/^NEVER\s+/i.test(line) || /^REQUIRE\s+/i.test(line)) {
+        invLines.push(line);
+      } else {
+        clauseLines.push(line);
+      }
+    }
+    if (outputs.length < 2) return null;
+
+    const mid = Math.ceil(outputs.length / 2);
+    const groupA = outputs.slice(0, mid);
+    const groupB = outputs.slice(mid);
+    const setA = new Set(groupA.map(o => o.name.toLowerCase()));
+    const setB = new Set(groupB.map(o => o.name.toLowerCase()));
+
+    const clausesA = [];
+    const clausesB = [];
+    for (const cl of clauseLines) {
+      let targetOut = null;
+      const mf = cl.match(/^FORBID\s+([A-Za-z_][A-Za-z0-9_]*)\s+WHEN\b/i);
+      const mw = cl.match(/\bTHEN\s+([A-Za-z_][A-Za-z0-9_]*)\s+MUST\s+BE\b/i);
+      if (mf) targetOut = mf[1].toLowerCase();
+      else if (mw) targetOut = mw[1].toLowerCase();
+      if (targetOut && setA.has(targetOut)) clausesA.push(cl);
+      else if (targetOut && setB.has(targetOut)) clausesB.push(cl);
+      else {
+        clausesA.push(cl);
+        clausesB.push(cl);
+      }
+    }
+
+    const invA = [];
+    const invB = [];
+    for (const il of invLines) {
+      const low = il.toLowerCase();
+      const hitsA = Array.from(setA).some(o => new RegExp(`\\b${o}\\b`).test(low));
+      const hitsB = Array.from(setB).some(o => new RegExp(`\\b${o}\\b`).test(low));
+      if (hitsA && !hitsB) invA.push(il);
+      else if (hitsB && !hitsA) invB.push(il);
+      else {
+        invA.push(il);
+        invB.push(il);
+      }
+    }
+
+    const buildGroupSte = (grpOuts, grpClauses, grpInvs) => [
+      ...sharedHeader,
+      ...grpOuts.map(o => o.line),
+      ...grpClauses,
+      ...grpInvs
+    ].join('\n');
+
+    return {
+      steA: buildGroupSte(groupA, clausesA, invA),
+      steB: buildGroupSte(groupB, clausesB, invB),
+      labelA: groupA.map(o => o.name).join(', '),
+      labelB: groupB.map(o => o.name).join(', '),
+      sharedVars: sharedHeader
+        .map(l => {
+          const m = l.match(/^(?:INPUT|ENUM)\s+([A-Za-z_][A-Za-z0-9_]*)/i);
+          return m ? m[1] : null;
+        })
+        .filter(Boolean)
+    };
+  }
+
+  function findSemanticMinCutIndex(rawLines) {
+    const N = rawLines.length;
+    if (N <= 2) return { cutIndex: 1, seamPct: 0 };
+    const tfidfMap = buildTfIdfVectors(rawLines.map((ln, idx) => ({ id: idx, text: ln })));
+    const minK = N >= 4 ? Math.max(1, Math.floor(N * 0.25)) : 1;
+    const maxK = N >= 4 ? Math.min(N - 1, Math.ceil(N * 0.75)) : (N - 1);
+    const mid = N / 2;
+
+    let bestK = Math.max(1, Math.ceil(N / 2));
+    let bestScore = Infinity;
+    let bestRawSim = 0;
+
+    for (let k = minK; k <= maxK; k++) {
+      // Compare left context window vs right context window across seam k
+      const leftStart = Math.max(0, k - 2);
+      const rightEnd = Math.min(N, k + 2);
+      let pairSum = 0;
+      let pairCount = 0;
+      for (let i = leftStart; i < k; i++) {
+        for (let j = k; j < rightEnd; j++) {
+          pairSum += cosineSimilaritySparse(tfidfMap.get(i), tfidfMap.get(j));
+          pairCount++;
+        }
+      }
+      const adjSim = pairCount > 0 ? (pairSum / pairCount) : 0;
+      // Mild bonus for natural heading / section transitions & proximity to midpoint
+      const isHeading = /^(#{1,4}\s+|[-=]{3,}|\d+\.\s+)/.test(String(rawLines[k] || '').trim());
+      const balancePenalty = (Math.abs(k - mid) / N) * 0.08;
+      const adjusted = adjSim - (isHeading ? 0.12 : 0) + balancePenalty;
+      if (adjusted < bestScore) {
+        bestScore = adjusted;
+        bestK = k;
+        bestRawSim = adjSim;
+      }
+    }
+    return { cutIndex: bestK, seamPct: Math.round(Math.max(0, Math.min(1, bestRawSim)) * 100) };
+  }
+
   // INV_4: Decompose Room body into discrete child Rooms on disk & reset Active_Zone
-  function split_room(state, roomId, schemaPartition = null) {
+  function split_room(state, roomId, schemaPartition = null, opts = {}) {
     const rooms = getRoomsMap(state);
     const target = rooms[roomId || state.active_room_id];
     if (!target) return makeEngineError(ERROR_CODES.ERR_ROOM_NOT_FOUND, `Room "${roomId}" not found.`);
@@ -6687,7 +7125,10 @@
     }
 
     const rawLines = String(target.body || '').split(/\r?\n/).filter(Boolean);
-    if (!Array.isArray(schemaPartition) && target.message_seqs.length < 2 && rawLines.length < 2) {
+    const steSplitPre = (!Array.isArray(schemaPartition) && target.ste_spec)
+      ? tryPartitionSteByOutputs(target.ste_spec)
+      : null;
+    if (!Array.isArray(schemaPartition) && !steSplitPre && target.message_seqs.length < 2 && rawLines.length < 2) {
       return makeEngineError(
         ERROR_CODES.ERR_INV4_SPLIT_TOO_SMALL,
         `Room "${target.title}" is too small to split (needs at least 2 notes or lines).`
@@ -6696,14 +7137,68 @@
 
     const ts = nowIso();
     let partitions = [];
+    let splitStrategy = 'explicit_partition';
+    let seamRelatednessPct = 0;
+    let sharedSymbols = [];
+
+    const extractSeqFromLine = (ln) => {
+      const m = String(ln || '').match(/^\[#(\d+)\s+/);
+      return m ? Number(m[1]) : null;
+    };
+
     if (Array.isArray(schemaPartition) && schemaPartition.length >= 2) {
+      splitStrategy = 'explicit_partition';
       partitions = schemaPartition.map((p, idx) => ({
         title: String((p && p.title) || `${target.title} Part ${idx + 1}`),
         body: String((p && p.body) || ''),
         ste_spec: String((p && p.ste_spec) || ''),
         message_seqs: Array.isArray(p && p.message_seqs) ? p.message_seqs : []
       }));
+    } else if (steSplitPre) {
+      splitStrategy = 'ste_symbol_cluster';
+      sharedSymbols = steSplitPre.sharedVars;
+      const docVecs = buildTfIdfVectors([
+        { id: '__a__', text: steSplitPre.steA },
+        { id: '__b__', text: steSplitPre.steB },
+        ...rawLines.map((ln, idx) => ({ id: idx, text: ln }))
+      ]);
+      const linesA = [];
+      const linesB = [];
+      const seqsA = [];
+      const seqsB = [];
+      rawLines.forEach((ln, idx) => {
+        const sA = cosineSimilaritySparse(docVecs.get(idx), docVecs.get('__a__'));
+        const sB = cosineSimilaritySparse(docVecs.get(idx), docVecs.get('__b__'));
+        const sq = extractSeqFromLine(ln);
+        if (sA >= sB) {
+          linesA.push(ln);
+          if (sq !== null) seqsA.push(sq);
+        } else {
+          linesB.push(ln);
+          if (sq !== null) seqsB.push(sq);
+        }
+      });
+      if (!linesA.length && !linesB.length && target.message_seqs.length >= 2) {
+        const midS = Math.ceil(target.message_seqs.length / 2);
+        seqsA.push(...target.message_seqs.slice(0, midS));
+        seqsB.push(...target.message_seqs.slice(midS));
+      }
+      partitions = [
+        {
+          title: `${target.title} · ${steSplitPre.labelA}`.slice(0, 80),
+          body: linesA.join('\n'),
+          ste_spec: steSplitPre.steA,
+          message_seqs: seqsA
+        },
+        {
+          title: `${target.title} · ${steSplitPre.labelB}`.slice(0, 80),
+          body: linesB.join('\n'),
+          ste_spec: steSplitPre.steB,
+          message_seqs: seqsB
+        }
+      ];
     } else {
+      splitStrategy = 'semantic_min_cut';
       const existingTitles = new Set(existingChildRooms.map(c => String(c.title || '').toLowerCase()));
       const nextPartTitle = (startNum) => {
         let n = startNum;
@@ -6712,22 +7207,41 @@
         existingTitles.add(chosen.toLowerCase());
         return chosen;
       };
-      const seqs = target.message_seqs.slice();
-      const midSeq = Math.max(1, Math.ceil(seqs.length / 2));
-      const midLine = Math.max(1, Math.ceil(rawLines.length / 2));
+      const minCut = findSemanticMinCutIndex(rawLines);
+      seamRelatednessPct = minCut.seamPct;
+      const linesLeft = rawLines.slice(0, minCut.cutIndex);
+      const linesRight = rawLines.slice(minCut.cutIndex);
+      const leftSeqs = linesLeft.map(extractSeqFromLine).filter(n => n !== null);
+      const rightSeqs = linesRight.map(extractSeqFromLine).filter(n => n !== null);
+      let seqsA = leftSeqs;
+      let seqsB = rightSeqs;
+      if (!leftSeqs.length && !rightSeqs.length && target.message_seqs.length) {
+        const ratio = rawLines.length ? (minCut.cutIndex / rawLines.length) : 0.5;
+        const cutSeq = Math.max(1, Math.min(target.message_seqs.length - 1, Math.round(target.message_seqs.length * ratio)));
+        seqsA = target.message_seqs.slice(0, cutSeq);
+        seqsB = target.message_seqs.slice(cutSeq);
+      }
       partitions = [
         {
           title: nextPartTitle(1),
-          body: rawLines.slice(0, midLine).join('\n'),
-          message_seqs: seqs.slice(0, midSeq)
+          body: linesLeft.join('\n'),
+          message_seqs: seqsA
         },
         {
           title: nextPartTitle(2),
-          body: rawLines.slice(midLine).join('\n'),
-          message_seqs: seqs.slice(midSeq)
+          body: linesRight.join('\n'),
+          message_seqs: seqsB
         }
       ];
     }
+
+    const parentGrounding = target.grounding_status === 'PROBATION' ? 'PROBATION' : 'GROUNDED';
+    const parentSalience = parentGrounding === 'PROBATION'
+      ? Math.min(PROBATION_SALIENCE_CAP, Number(target.salience_base) || PROBATION_SALIENCE_CAP)
+      : Math.max(0.65, Number(target.salience_base) || 0.65);
+    const parentInputs = (target.logic_contract && Array.isArray(target.logic_contract.if_inputs))
+      ? target.logic_contract.if_inputs.slice()
+      : [];
 
     const createdChildren = [];
     const baseChildCount = target.child_room_ids.length;
@@ -6740,8 +7254,16 @@
         title: part.title,
         subject: clampTextTokens(part.body || part.title, 50),
         body: part.body,
-        reason: `Split from "${target.title}" (${target.id}) via INV_4`,
+        reason: `Split from "${target.title}" (${target.id}) via INV_4 (${splitStrategy})`,
         derived_from_id: target.id,
+        origin_pointer: {
+          relation: 'derived_from',
+          source_room_id: target.id,
+          chat_seq: (part.message_seqs && part.message_seqs.length) ? Number(part.message_seqs[0]) : null,
+          tool_name: 'split_room',
+          captured_at: ts
+        },
+        logic_contract: parentInputs.length ? { if_inputs: parentInputs, do_action: '', then_outputs: [] } : undefined,
         ste_spec: part.ste_spec || '',
         parent_room_id: target.id,
         child_room_ids: [],
@@ -6749,7 +7271,8 @@
         kind: target.kind,
         message_seqs: part.message_seqs,
         premises: [],
-        salience_base: 0.65,
+        grounding_status: parentGrounding,
+        salience_base: parentSalience,
         updated_at: ts
       }, childId);
       rooms[child.id] = child;
@@ -6769,11 +7292,39 @@
         target_id: child.id,
         type: 'SUPPORTS',
         salience_weight: 0.75,
-        reason: 'Fractal room split (INV_4)',
+        reason: `Fractal room split (INV_4 · ${splitStrategy})`,
         status: 'approved',
         updated_at: ts
       });
     }
+
+    // Wire sibling BRIDGES_TO edges so neither sibling loses shared context (INV_2 compatible)
+    let siblingBridgesCreated = 0;
+    const symMap = new Map(createdChildren.map(ch => [ch.id, extractRoomSymbolSet(ch)]));
+    const childTfIdf = buildTfIdfVectors(createdChildren.map(ch => ({ id: ch.id, text: buildRoomSimilarityText(ch) })));
+    for (let i = 0; i < createdChildren.length - 1; i++) {
+      const cA = createdChildren[i];
+      const cB = createdChildren[i + 1];
+      const sim = computeContractRelatedness(cA, cB, childTfIdf);
+      if (i === 0 && splitStrategy === 'semantic_min_cut') {
+        // Report actual seam relatedness if not already computed or keep min-cut window %
+      }
+      const bridgeShared = sharedSymbols.length ? sharedSymbols : sim.shared_symbols;
+      const sharedNote = bridgeShared.length ? `shared: ${bridgeShared.slice(0, 6).join(', ')}` : 'adjacent split context';
+      const seamPct = splitStrategy === 'semantic_min_cut' ? seamRelatednessPct : sim.relatedness_pct;
+      state.edges.push({
+        id: makeId('edge'),
+        source_id: cA.id,
+        target_id: cB.id,
+        type: 'BRIDGES_TO',
+        salience_weight: 0.7,
+        reason: `Sibling split bridge (${seamPct}% relatedness · ${sharedNote})`,
+        status: 'approved',
+        updated_at: ts
+      });
+      siblingBridgesCreated++;
+    }
+    void symMap;
 
     // Flush oversized parent body into a condensed Level-2 summary
     target.subject = clampTextTokens(`Split into ${createdChildren.map(c => c.title).join(', ')}. ${target.subject}`, 50);
@@ -6782,8 +7333,24 @@
     target.state = 'BELIEVED';
     target.updated_at = ts;
 
+    // Optional recursive split until every leaf fits under ROOM_SPLIT_TOKEN_THRESHOLD
+    const recursiveSplits = [];
+    const depth = (opts && Number.isFinite(Number(opts._depth))) ? Math.floor(Number(opts._depth)) : 0;
+    const maxDepth = (opts && Number.isFinite(Number(opts.max_depth))) ? Math.floor(Number(opts.max_depth)) : 3;
+    if (opts && opts.recursive === true && depth < maxDepth) {
+      for (const ch of createdChildren) {
+        const chLines = String(ch.body || '').split(/\r?\n/).filter(Boolean);
+        if (Number(ch.token_est || 0) > ROOM_SPLIT_TOKEN_THRESHOLD && (chLines.length >= 2 || ch.message_seqs.length >= 2)) {
+          const subRes = split_room(state, ch.id, null, { recursive: true, max_depth: maxDepth, _depth: depth + 1 });
+          if (subRes && subRes.ok) {
+            recursiveSplits.push({ room_id: ch.id, strategy: subRes.split_strategy, children: subRes.children });
+          }
+        }
+      }
+    }
+
     const lastChild = createdChildren[createdChildren.length - 1];
-    if (lastChild) {
+    if (lastChild && !recursiveSplits.length) {
       state.active_room_id = lastChild.id;
       enforceSingleActiveZone(state);
     }
@@ -6808,7 +7375,7 @@
       ok: steSplitCheck.ok,
       code: steSplitCheck.ok ? 'OK' : ERROR_CODES.ERR_STE_CONTRADICTION,
       summary: steSplitCheck.ok
-        ? `Split "${target.title}" into ${createdChildren.length} children (STE Tier-0 clean)`
+        ? `Split "${target.title}" into ${createdChildren.length} children via ${splitStrategy} (STE Tier-0 clean)`
         : `Split "${target.title}" detected ${steIssues.length} child issue(s), ${crossCheck.conflicts.length} cross-room conflict(s)`,
       active_room_id: state.active_room_id
     });
@@ -6816,7 +7383,11 @@
     return {
       ok: true,
       parent_id: target.id,
-      children: createdChildren.map(c => ({ id: c.id, title: c.title, state: c.state })),
+      split_strategy: splitStrategy,
+      seam_relatedness_pct: seamRelatednessPct,
+      sibling_bridges_created: siblingBridgesCreated,
+      recursive_splits: recursiveSplits,
+      children: createdChildren.map(c => ({ id: c.id, title: c.title, state: c.state, token_est: c.token_est })),
       active_room_id: state.active_room_id,
       ste_split_check: steSplitCheck
     };
@@ -11673,6 +12244,11 @@
     ground_room_provenance,
     pull_room_chat_history,
     search_rooms,
-    formatSearchResultsView
+    formatSearchResultsView,
+    extractRoomSymbolSet,
+    computeContractRelatedness,
+    compute_room_relatedness,
+    cluster_contracts_by_relatedness,
+    formatRelatednessView
   };
 }));

@@ -1748,7 +1748,7 @@ async function runProjectIsolationAndNativeGraphSuite(errCodes, warnings) {
     return 'Sec 16 L1 handshake, limitation pushback, urgency escalation, and auto-clear verified';
   });
 
-  await s.runCheck('penny-mcp server.js exposes 48 tools and sets isError=true on tool failure', () => {
+  await s.runCheck('penny-mcp server.js exposes 49 tools and sets isError=true on tool failure', () => {
     const mcpPath = path.join(PROJECT_DIR, 'penny-mcp', 'server.js');
     const liveConsolePath = path.join(PROJECT_DIR, 'exocortex_console.json');
     let tmpDir = null;
@@ -1777,7 +1777,7 @@ async function runProjectIsolationAndNativeGraphSuite(errCodes, warnings) {
     const listResp = lines.find(m => m.id === 2);
     assert.ok(listResp && listResp.result && Array.isArray(listResp.result.tools));
     const names = new Set(listResp.result.tools.map(t => t.name));
-    assert.strictEqual(names.size, 48, `Expected 48 MCP tools, got ${names.size}`);
+    assert.strictEqual(names.size, 49, `Expected 49 MCP tools, got ${names.size}`);
     [
       'penny_get_diagnostics',
       'penny_update_node_columns',
@@ -3916,7 +3916,7 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
     return `zero-compute BYO-AI graph ok (${p1.cid.slice(0, 18)} -> ${p2.cid.slice(0, 18)})`;
   });
 
-  await s.runCheck('Isolated HTTP server + p2p_worker.js + 48-tool MCP stdio check', async () => {
+  await s.runCheck('Isolated HTTP server + p2p_worker.js + 49-tool MCP stdio check', async () => {
     const testPort = await getFreePort();
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'penny-qa-p2p-'));
     const stateFile = path.join(tmpDir, 'exocortex_console.json');
@@ -3971,7 +3971,7 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
       const graphResp = await httpRequestJson(`${baseUrl}/api/p2p/graph`, 'GET');
       assert.ok(graphResp.json.total >= 2);
 
-      // Verify MCP stdio exposes 48 tools including Graph-Bolt/P2P + chat history + search tools
+      // Verify MCP stdio exposes 49 tools including Graph-Bolt/P2P + chat history + search + relatedness tools
       const reqs = [
         JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }),
         JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} }),
@@ -3994,8 +3994,8 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
       const lines = String(mcpRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
       const toolsList = lines.find(m => m.id === 2).result.tools;
       const names = new Set(toolsList.map(t => t.name));
-      assert.strictEqual(toolsList.length, 48, `Expected 48 MCP tools, got ${toolsList.length}`);
-      ['penny_tokenize_room', 'penny_p2p_status', 'penny_p2p_submit_job', 'penny_p2p_publish_public', 'penny_p2p_query_graph', 'penny_pull_chat_history', 'penny_search_rooms'].forEach(n => {
+      assert.strictEqual(toolsList.length, 49, `Expected 49 MCP tools, got ${toolsList.length}`);
+      ['penny_tokenize_room', 'penny_p2p_status', 'penny_p2p_submit_job', 'penny_p2p_publish_public', 'penny_p2p_query_graph', 'penny_pull_chat_history', 'penny_search_rooms', 'penny_get_related_rooms'].forEach(n => {
         assert.ok(names.has(n), `Missing MCP tool ${n}`);
       });
       const stJson = JSON.parse(lines.find(m => m.id === 3).result.content[0].text);
@@ -4594,6 +4594,197 @@ async function runNodeTopicSearchSuite(errorCodesSet, warnings) {
   return s.finish();
 }
 
+async function runSemanticSimilarityAndMincutSplitSuite(errorCodesSet, warnings) {
+  const s = makeSuiteRunner(errorCodesSet, warnings);
+
+  await s.runCheck('compute_room_relatedness ranks shared symbols + THEN->IF causal pipe above unrelated room', () => {
+    const state = Engine.createInitialConsoleState();
+    Engine.create_fractal_room(state, {
+      id: 'room-rel-a',
+      title: 'Public Repo AI Training Gate',
+      subject: 'Evaluate AI opt-out for public repository content.',
+      reason: 'Primary AI policy contract.',
+      logic_contract: { if_inputs: ['is_public_repo', 'ai_opt_out'], do_action: 'Check training permission', then_outputs: ['ai_training_allowed'] },
+      human_approved: true
+    });
+    Engine.create_fractal_room(state, {
+      id: 'room-rel-b',
+      title: 'Copilot Model Training Logger',
+      subject: 'Audit repository AI training consent logs.',
+      reason: 'Consumes training permission output.',
+      logic_contract: { if_inputs: ['ai_training_allowed', 'user_plan'], do_action: 'Log training consent event', then_outputs: ['audit_logged'] },
+      human_approved: true
+    });
+    Engine.create_fractal_room(state, {
+      id: 'room-rel-c',
+      title: 'Bakery Sourdough Recipe',
+      subject: 'Hydration ratio and oven steam timing.',
+      reason: 'Completely unrelated note.',
+      logic_contract: { if_inputs: ['flour_grams', 'water_temp'], do_action: 'Bake crusty loaf', then_outputs: ['loaf_ready'] },
+      human_approved: true
+    });
+    const rel = Engine.compute_room_relatedness(state, 'room-rel-a');
+    assert.strictEqual(rel.ok, true);
+    assert.strictEqual(rel.ranked[0].room_id, 'room-rel-b');
+    assert.ok(rel.ranked[0].shared_pipe_vars.includes('ai_training_allowed'), 'Expected causal pipe var ai_training_allowed');
+    assert.ok(rel.ranked[0].relatedness_pct > rel.ranked[1].relatedness_pct, 'Causal sibling must score higher than bakery');
+    assert.strictEqual(rel.ranked[1].room_id, 'room-rel-c');
+    return `${rel.ranked[0].room_id}=${rel.ranked[0].relatedness_pct}% vs ${rel.ranked[1].room_id}=${rel.ranked[1].relatedness_pct}%`;
+  });
+
+  await s.runCheck('Smart min-cut split_room() cleaves on topic shift and wires sibling BRIDGES_TO edge', () => {
+    const state = Engine.createInitialConsoleState();
+    const mixedBody = [
+      'Refrigerated freight trailer temperature sensor must stay below 38 degrees Fahrenheit.',
+      'Check reefer compressor telemetry alarms before every refrigerated freight dispatch.',
+      'Log trailer cooling temperature readings during refrigerated freight transit.',
+      'Seal refrigerated trailer doors immediately after freight thermometer verification.',
+      'Quarterly payroll tax filings require federal withholding reconciliation.',
+      'Submit quarterly payroll tax vouchers before the statutory IRS deadline.',
+      'Verify employee payroll tax withholding tables each fiscal quarter.'
+    ].join('\n');
+    Engine.create_fractal_room(state, {
+      id: 'room-mincut-src',
+      title: 'Mixed Freight & Payroll Notes',
+      body: mixedBody,
+      reason: 'Mixed notes to test semantic min-cut seam.',
+      human_approved: true
+    });
+    const sp = Engine.split_room(state, 'room-mincut-src');
+    assert.strictEqual(sp.ok, true);
+    assert.strictEqual(sp.split_strategy, 'semantic_min_cut');
+    assert.strictEqual(sp.sibling_bridges_created, 1);
+    const c1 = state.rooms[sp.children[0].id];
+    const c2 = state.rooms[sp.children[1].id];
+    assert.ok(c1.body.includes('Refrigerated freight') && !c1.body.includes('payroll tax'), `Part 1 should stay freight-only: ${c1.body}`);
+    assert.ok(c2.body.includes('payroll tax') && !c2.body.includes('Refrigerated freight'), `Part 2 should stay payroll-only: ${c2.body}`);
+    assert.ok(c1.origin_pointer && c1.origin_pointer.source_room_id === 'room-mincut-src' && c1.origin_pointer.tool_name === 'split_room');
+    const bridge = state.edges.find(e => e.type === 'BRIDGES_TO' && e.source_id === c1.id && e.target_id === c2.id);
+    assert.ok(bridge && bridge.reason.includes('Sibling split bridge'), 'Missing sibling BRIDGES_TO edge');
+    return `clean seam at ${sp.seam_relatedness_pct}% + sibling BRIDGES_TO ok`;
+  });
+
+  await s.runCheck('Multi-output STE clustering preserves shared INPUTs & recursive split shrinks >2600 tok room', () => {
+    const state = Engine.createInitialConsoleState();
+    const steSpec = [
+      'INPUT is_active : Bool',
+      'INPUT has_consent : Bool',
+      'OUTPUT allow_email : Bool DEFAULT false',
+      'OUTPUT allow_export : Bool DEFAULT false',
+      'FORBID allow_email WHEN has_consent IS false',
+      'WHEN is_active IS true AND has_consent IS true THEN allow_email MUST BE true',
+      'FORBID allow_export WHEN is_active IS false',
+      'WHEN is_active IS true AND has_consent IS true THEN allow_export MUST BE true'
+    ].join('\n');
+    Engine.create_fractal_room(state, {
+      id: 'room-ste-multi',
+      title: 'Multi-Output Policy',
+      body: 'Email consent rule for active accounts.\nExport data rule for active accounts.',
+      ste_spec: steSpec,
+      reason: 'Two outputs inside one room.',
+      human_approved: true
+    });
+    state.rooms['room-ste-multi'].ste_spec = steSpec;
+    const steSplit = Engine.split_room(state, 'room-ste-multi');
+    assert.strictEqual(steSplit.ok, true);
+    assert.strictEqual(steSplit.split_strategy, 'ste_symbol_cluster');
+    assert.strictEqual(steSplit.ste_split_check.ok, true, JSON.stringify(steSplit.ste_split_check));
+    for (const ch of steSplit.children) {
+      const rm = state.rooms[ch.id];
+      assert.ok(rm.ste_spec.includes('INPUT is_active : Bool'), `Missing shared INPUT in ${ch.id}`);
+      assert.ok(rm.ste_spec.includes('INPUT has_consent : Bool'), `Missing shared INPUT in ${ch.id}`);
+    }
+
+    const bigLines = [];
+    for (let i = 0; i < 40; i++) {
+      bigLines.push(`Line ${i}: ${'alpha logistics schedule dispatch container '.repeat(8)}`);
+    }
+    Engine.create_fractal_room(state, {
+      id: 'room-rec-big',
+      title: 'Huge Room',
+      body: bigLines.join('\n'),
+      reason: 'Stress recursive INV_4 split.',
+      human_approved: true
+    });
+    assert.ok(state.rooms['room-rec-big'].token_est > Engine.ROOM_SPLIT_TOKEN_THRESHOLD);
+    const recRes = Engine.split_room(state, 'room-rec-big', null, { recursive: true, max_depth: 4 });
+    assert.strictEqual(recRes.ok, true);
+    assert.ok(recRes.recursive_splits.length >= 1, 'Expected recursive child splits');
+    const leaves = Object.values(state.rooms).filter(r => r.id.startsWith('room-rec-big-sub-') && !String(r.body || '').startsWith('[Collapsed after INV_4 split'));
+    assert.ok(leaves.length >= 3, `Expected >=3 leaf rooms, got ${leaves.length}`);
+    for (const lf of leaves) {
+      assert.ok(Number(lf.token_est || 0) <= Engine.ROOM_SPLIT_TOKEN_THRESHOLD, `Leaf ${lf.id} exceeded 1200 tokens (${lf.token_est})`);
+    }
+    return `ste_symbol_cluster ok + recursive split -> ${leaves.length} leaves <= 1200 tok`;
+  });
+
+  await s.runCheck('HTTP /api/console/related & 49th MCP tool penny_get_related_rooms', async () => {
+    const testPort = await getFreePort();
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'penny-qa-rel-'));
+    const stateFile = path.join(tmpDir, 'exocortex_console.json');
+    const initState = Engine.createInitialConsoleState();
+    Engine.create_fractal_room(initState, {
+      id: 'room-http-rel-1',
+      title: 'Invoice Tax Check',
+      logic_contract: { if_inputs: ['invoice_total'], do_action: 'Compute tax', then_outputs: ['tax_amount'] },
+      reason: 'Tax rule.',
+      human_approved: true
+    });
+    Engine.create_fractal_room(initState, {
+      id: 'room-http-rel-2',
+      title: 'Invoice Total Payout',
+      logic_contract: { if_inputs: ['tax_amount', 'invoice_total'], do_action: 'Pay invoice', then_outputs: ['payout_sent'] },
+      reason: 'Payout rule.',
+      human_approved: true
+    });
+    fs.writeFileSync(stateFile, JSON.stringify(initState, null, 2), 'utf8');
+
+    const srvProc = spawn(process.execPath, [path.join(PROJECT_DIR, 'server.js')], {
+      env: Object.assign({}, process.env, {
+        PORT: String(testPort),
+        PENNY_DATA_DIR: tmpDir,
+        PENNY_STATE_FILE: stateFile,
+        PENNY_AUTH_DISABLED: '1',
+        PENNY_DISABLE_CLOUD_WORKER: '1',
+        PENNY_DISABLE_TUNNEL: '1'
+      }),
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const baseUrl = `http://127.0.0.1:${testPort}`;
+    try {
+      await waitForServerReady(baseUrl);
+      const httpRes = await httpRequestJson(`${baseUrl}/api/console/related?room_id=room-http-rel-1`, 'GET');
+      assert.strictEqual(httpRes.status, 200);
+      assert.strictEqual(httpRes.json.ok, true);
+      assert.strictEqual(httpRes.json.ranked[0].room_id, 'room-http-rel-2');
+
+      const reqs = [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'penny_get_related_rooms', arguments: { room_id: 'room-http-rel-1' } } })
+      ].join('\n') + '\n';
+      const mcpRes = spawnSync(process.execPath, [path.join(PROJECT_DIR, 'penny-mcp', 'server.js')], {
+        input: reqs,
+        encoding: 'utf8',
+        timeout: 10000,
+        windowsHide: true,
+        env: Object.assign({}, process.env, { PENNY_DATA_DIR: tmpDir, PENNY_STATE_FILE: stateFile })
+      });
+      assert.strictEqual(mcpRes.status, 0, mcpRes.stderr);
+      const lines = String(mcpRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
+      const toolOut = JSON.parse(lines.find(m => m.id === 2).result.content[0].text);
+      assert.strictEqual(toolOut.ok, true);
+      assert.strictEqual(toolOut.ranked[0].room_id, 'room-http-rel-2');
+      return 'HTTP /api/console/related + MCP penny_get_related_rooms ok';
+    } finally {
+      try { srvProc.kill(); } catch (_) {}
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+    }
+  });
+
+  return s.finish();
+}
+
 async function runAllTests() {
   const started = Date.now();
   const errorCodesSet = new Set();
@@ -4619,7 +4810,8 @@ async function runAllTests() {
     p2p_testnet_and_graph_bolt: await runP2pTestnetAndGraphBoltSuite(errorCodesSet, warnings),
     swappable_storage_and_llm: await runSwappableStorageAndLlmSuite(errorCodesSet, warnings),
     v37_write_path_provenance_and_chat_ledger: await runV37WritePathAndChatLedgerSuite(errorCodesSet, warnings),
-    node_topic_search: await runNodeTopicSearchSuite(errorCodesSet, warnings)
+    node_topic_search: await runNodeTopicSearchSuite(errorCodesSet, warnings),
+    semantic_similarity_and_mincut_split: await runSemanticSimilarityAndMincutSplitSuite(errorCodesSet, warnings)
   };
 
   let passed = 0;

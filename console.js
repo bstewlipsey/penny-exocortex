@@ -56,6 +56,7 @@
     { cmd: '/diagnostics', icon: '📊', desc: 'Open 6-Metric Focus Compass, 2D scatter plot & filter table' },
     { cmd: '/history', icon: '🗂️', desc: 'Filter and pull saved & cleared chat history by room' },
     { cmd: '/search', icon: '🔎', desc: 'Search nodes & saved chat by topic (e.g. /search billing)' },
+    { cmd: '/related', icon: '🧲', desc: 'Rank all nodes by % contract & topic relatedness to this room' },
     { cmd: '/questions', icon: '❓', desc: 'See open questions or clashes to resolve' },
     { cmd: '/focus', icon: '👁️', desc: 'See what Penny is looking at right now' },
     { cmd: '/build', icon: '🚀', desc: 'Run verified code build pass' },
@@ -1935,6 +1936,7 @@
     if (low === '/diagnostics' || low === '/compass' || low === '/scatter') return 'diagnostics';
     if (low === '/history' || low === '/chat-history' || low === '/archive') return 'history';
     if (low === '/search' || low.startsWith('/search ')) return 'search';
+    if (low === '/related' || low === '/similar') return 'related';
     if (low === '/next') return 'next';
     if (low === '/clear' || low === '/fresh') return 'clear';
     if (low === '/build') return 'build';
@@ -2159,6 +2161,15 @@
           body: qText
             ? Engine.formatSearchResultsView(searchRes)
             : 'Type /search <topic> (for example: /search billing) or use the search box in the Topics drawer or Focus Compass table.'
+        });
+        if (localXrayCards.length > 8) localXrayCards.shift();
+        renderFeed({ scrollToBottom: true });
+      } else if (xrayKind === 'related') {
+        const relRes = Engine.compute_room_relatedness(consoleState, consoleState.active_room_id, { limit: 25 });
+        localXrayCards.push({
+          id: `xray-rel-${Date.now().toString(36)}`,
+          title: `Related Nodes — ${relRes.reference_title || consoleState.active_room_id}`,
+          body: Engine.formatRelatednessView(relRes)
         });
         if (localXrayCards.length > 8) localXrayCards.shift();
         renderFeed({ scrollToBottom: true });
