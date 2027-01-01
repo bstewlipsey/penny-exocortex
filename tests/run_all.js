@@ -1777,7 +1777,7 @@ async function runProjectIsolationAndNativeGraphSuite(errCodes, warnings) {
     const listResp = lines.find(m => m.id === 2);
     assert.ok(listResp && listResp.result && Array.isArray(listResp.result.tools));
     const names = new Set(listResp.result.tools.map(t => t.name));
-    assert.strictEqual(names.size, 49, `Expected 49 MCP tools, got ${names.size}`);
+    assert.strictEqual(names.size, 50, `Expected 50 MCP tools, got ${names.size}`);
     [
       'penny_get_diagnostics',
       'penny_update_node_columns',
@@ -3994,8 +3994,8 @@ async function runP2pTestnetAndGraphBoltSuite(errCodes, warnings) {
       const lines = String(mcpRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
       const toolsList = lines.find(m => m.id === 2).result.tools;
       const names = new Set(toolsList.map(t => t.name));
-      assert.strictEqual(toolsList.length, 49, `Expected 49 MCP tools, got ${toolsList.length}`);
-      ['penny_tokenize_room', 'penny_p2p_status', 'penny_p2p_submit_job', 'penny_p2p_publish_public', 'penny_p2p_query_graph', 'penny_pull_chat_history', 'penny_search_rooms', 'penny_get_related_rooms'].forEach(n => {
+      assert.strictEqual(toolsList.length, 50, `Expected 50 MCP tools, got ${toolsList.length}`);
+      ['penny_tokenize_room', 'penny_p2p_status', 'penny_p2p_submit_job', 'penny_p2p_publish_public', 'penny_p2p_query_graph', 'penny_pull_chat_history', 'penny_search_rooms', 'penny_get_related_rooms', 'penny_investigate'].forEach(n => {
         assert.ok(names.has(n), `Missing MCP tool ${n}`);
       });
       const stJson = JSON.parse(lines.find(m => m.id === 3).result.content[0].text);
@@ -4817,6 +4817,191 @@ async function runSemanticSimilarityAndMincutSplitSuite(errorCodesSet, warnings)
   return s.finish();
 }
 
+async function runInvestigatorDomainLensSuite(errorCodesSet, warnings) {
+  const s = makeSuiteRunner(errorCodesSet, warnings);
+
+  await s.runCheck('evalInvestigatorLens & Engine.investigate_rooms (built-in, custom_rules, read-only, cross-project bridges)', () => {
+    assert.strictEqual(Engine.evalInvestigatorLens({ anchorPresent: false, requirementPresent: false, lawContradicted: true }), 'contradictionAnomaly');
+    assert.strictEqual(Engine.evalInvestigatorLens({ anchorPresent: true, requirementPresent: true, lawContradicted: true }), 'contradictionAnomaly');
+    assert.strictEqual(Engine.evalInvestigatorLens({ anchorPresent: true, requirementPresent: false, lawContradicted: false }), 'missingElementGap');
+    assert.strictEqual(Engine.evalInvestigatorLens({ anchorPresent: true, requirementPresent: true, lawContradicted: false }), 'verifiedSupports');
+    assert.strictEqual(Engine.evalInvestigatorLens({ anchorPresent: false, requirementPresent: true, lawContradicted: false }), 'notApplicable');
+
+    const state = Engine.createInitialConsoleState();
+    Engine.create_project(state, { id: 'proj-inv-a', title: 'Investigator Alpha', core_goal: 'Test Investigator lens A.' });
+    Engine.create_project(state, { id: 'proj-inv-b', title: 'Investigator Beta', core_goal: 'Test cross-project bridge B.' });
+    Engine.create_fractal_room(state, {
+      id: 'room-inv-ok',
+      project_id: 'proj-inv-a',
+      title: 'Token Server Auth Boundary',
+      subject: 'HTTP MCP server authentication enforces fail-closed allowlist guard and zero-egress lock.',
+      reason: 'Hardened server boundary room.',
+      human_approved: true
+    });
+    Engine.create_fractal_room(state, {
+      id: 'room-inv-gap',
+      project_id: 'proj-inv-a',
+      title: 'Remote Worker HTTP Client',
+      subject: 'Remote worker sends HTTP token payloads to remote server endpoints.',
+      reason: 'Missing hardening requirement keywords.',
+      human_approved: true
+    });
+    Engine.create_fractal_room(state, {
+      id: 'room-inv-contra',
+      project_id: 'proj-inv-a',
+      title: 'Contested MCP Token Bridge',
+      subject: 'MCP server token bridge currently under contradiction review.',
+      reason: 'Active CONTRADICTS edge room.',
+      human_approved: true
+    });
+    Engine.create_fractal_room(state, {
+      id: 'room-inv-bridge-target',
+      project_id: 'proj-inv-b',
+      title: 'Cross-Project HTTP Auth Guard',
+      subject: 'HTTP MCP server authentication enforces fail-closed allowlist guard and zero-egress lock.',
+      reason: 'Mirrors hardening pattern in second project.',
+      human_approved: true
+    });
+    Engine.add_web_edge(state, {
+      source_id: 'room-inv-contra',
+      target_id: 'room-inv-ok',
+      type: 'CONTRADICTS',
+      reason: 'Synthetic active contradiction for lens check.'
+    });
+
+    const beforeKeys = Object.keys(state.rooms).sort().join('|');
+    const rep = Engine.investigate_rooms(state, {
+      lens: 'code-architecture',
+      project_id: 'proj-inv-a',
+      top: 10
+    });
+    const afterKeys = Object.keys(state.rooms).sort().join('|');
+    assert.strictEqual(rep.ok, true);
+    assert.strictEqual(beforeKeys, afterKeys, 'investigate_rooms must be strictly read-only with no __inv_probe_* residue');
+    assert.ok(!afterKeys.includes('__inv_probe_'), 'Probe room leaked into live state');
+
+    const ca2 = rep.rules.find(r => r.rule_id === 'CA-2');
+    assert.ok(ca2, 'Expected CA-2 rule report');
+    const byId = new Map(ca2.findings.map(f => [f.room_id, f]));
+    assert.strictEqual(byId.get('room-inv-gap').verdict, 'missingElementGap');
+    assert.strictEqual(byId.get('room-inv-contra').verdict, 'contradictionAnomaly');
+    assert.ok(byId.get('room-inv-ok').verdict === 'contradictionAnomaly' || byId.get('room-inv-ok').verdict === 'verifiedSupports');
+    assert.ok(rep.cross_project_bridges.some(b => b.to_project === 'proj-inv-b' && b.to_room_id === 'room-inv-bridge-target'), 'Expected cross-project BRIDGES_TO analogy candidate');
+
+    // Custom botany/chemistry lens verification
+    Engine.create_fractal_room(state, {
+      id: 'room-inv-plant-gap',
+      project_id: 'proj-inv-a',
+      title: 'Albino Fern Specimen',
+      subject: 'Plant leaf tissue sample grown in dark chamber.',
+      reason: 'Botany observation of pale specimen grown in darkness.',
+      human_approved: true
+    });
+    const customRep = Engine.investigate_rooms(state, {
+      project_id: 'proj-inv-a',
+      top: 10,
+      custom_rules: [{
+        id: 'BOT-1',
+        name: 'Plants Contain Chlorophyll',
+        anchor_terms: ['plant', 'leaf', 'chlorophyll', 'fern'],
+        requirement_terms: ['green', 'chlorophyll', 'photosynthesis']
+      }]
+    });
+    assert.strictEqual(customRep.ok, true);
+    assert.strictEqual(customRep.lens.is_custom, true);
+    const botHit = customRep.rules[0].findings.find(f => f.room_id === 'room-inv-plant-gap');
+    assert.ok(botHit, 'Expected BOT-1 finding for plant specimen');
+    assert.strictEqual(botHit.verdict, 'missingElementGap');
+
+    const badRep = Engine.investigate_rooms(state, { lens: 'does-not-exist' });
+    assert.strictEqual(badRep.ok, false);
+    return `CA-2 + BOT-1 + read-only + ${rep.cross_project_bridges.length} bridge(s) ok`;
+  });
+
+  await s.runCheck('HTTP /api/console/investigate (GET+POST) & 50th MCP tool penny_investigate', async () => {
+    const testPort = await getFreePort();
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'penny-qa-inv-'));
+    const stateFile = path.join(tmpDir, 'exocortex_console.json');
+    const st = Engine.createInitialConsoleState();
+    Engine.create_fractal_room(st, {
+      id: 'room-http-inv-gap',
+      title: 'Unsecured HTTP Server Worker',
+      subject: 'HTTP server worker handles remote token requests.',
+      reason: 'Intentionally lacks hardening terms.',
+      human_approved: true
+    });
+    Engine.create_fractal_room(st, {
+      id: 'room-http-inv-ok',
+      title: 'Verified HTTP Auth Guard',
+      subject: 'HTTP server enforces fail-closed allowlist guard and zero-egress lock.',
+      reason: 'Contains hardening terms.',
+      human_approved: true
+    });
+    fs.writeFileSync(stateFile, JSON.stringify(st, null, 2), 'utf8');
+    const srvProc = spawn(process.execPath, [path.join(PROJECT_DIR, 'server.js')], {
+      env: Object.assign({}, process.env, {
+        PORT: String(testPort),
+        PENNY_DATA_DIR: tmpDir,
+        PENNY_STATE_FILE: stateFile,
+        PENNY_AUTH_DISABLED: '1',
+        PENNY_DISABLE_CLOUD_WORKER: '1',
+        PENNY_DISABLE_TUNNEL: '1'
+      }),
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    const baseUrl = `http://127.0.0.1:${testPort}`;
+    try {
+      await waitForServerReady(baseUrl);
+      const getRes = await httpRequestJson(`${baseUrl}/api/console/investigate?lens=code-architecture&top=6`, 'GET');
+      assert.strictEqual(getRes.status, 200);
+      assert.strictEqual(getRes.json.ok, true);
+      const ca2Get = getRes.json.rules.find(r => r.rule_id === 'CA-2');
+      assert.strictEqual(ca2Get.findings.find(f => f.room_id === 'room-http-inv-gap').verdict, 'missingElementGap');
+      assert.strictEqual(ca2Get.findings.find(f => f.room_id === 'room-http-inv-ok').verdict, 'verifiedSupports');
+
+      const postRes = await httpRequestJson(`${baseUrl}/api/console/investigate`, 'POST', {
+        top: 6,
+        custom_rules: [{
+          id: 'POST-1',
+          name: 'Token Guard Rule',
+          anchor_terms: ['token', 'http'],
+          requirement_terms: ['fail-closed', 'allowlist']
+        }]
+      });
+      assert.strictEqual(postRes.status, 200);
+      assert.strictEqual(postRes.json.ok, true);
+      assert.strictEqual(postRes.json.lens.is_custom, true);
+      assert.strictEqual(postRes.json.rules[0].findings.find(f => f.room_id === 'room-http-inv-gap').verdict, 'missingElementGap');
+
+      const reqs = [
+        JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05' } }),
+        JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'penny_investigate', arguments: { lens: 'code-architecture', top: 6 } } })
+      ].join('\n') + '\n';
+      const mcpRes = spawnSync(process.execPath, [path.join(PROJECT_DIR, 'penny-mcp', 'server.js')], {
+        input: reqs,
+        encoding: 'utf8',
+        timeout: 10000,
+        windowsHide: true,
+        env: Object.assign({}, process.env, { PENNY_DATA_DIR: tmpDir, PENNY_STATE_FILE: stateFile })
+      });
+      assert.strictEqual(mcpRes.status, 0, mcpRes.stderr);
+      const lines = String(mcpRes.stdout || '').trim().split(/\r?\n/).filter(Boolean).map(l => JSON.parse(l));
+      const toolOut = JSON.parse(lines.find(m => m.id === 2).result.content[0].text);
+      assert.strictEqual(toolOut.ok, true);
+      const ca2Mcp = toolOut.rules.find(r => r.rule_id === 'CA-2');
+      assert.strictEqual(ca2Mcp.findings.find(f => f.room_id === 'room-http-inv-gap').verdict, 'missingElementGap');
+      assert.strictEqual(ca2Mcp.findings.find(f => f.room_id === 'room-http-inv-ok').verdict, 'verifiedSupports');
+      return 'HTTP GET+POST /api/console/investigate + MCP penny_investigate ok';
+    } finally {
+      try { srvProc.kill(); } catch (_) {}
+      try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+    }
+  });
+
+  return s.finish();
+}
+
 async function runAllTests() {
   const started = Date.now();
   const errorCodesSet = new Set();
@@ -4843,7 +5028,8 @@ async function runAllTests() {
     swappable_storage_and_llm: await runSwappableStorageAndLlmSuite(errorCodesSet, warnings),
     v37_write_path_provenance_and_chat_ledger: await runV37WritePathAndChatLedgerSuite(errorCodesSet, warnings),
     node_topic_search: await runNodeTopicSearchSuite(errorCodesSet, warnings),
-    semantic_similarity_and_mincut_split: await runSemanticSimilarityAndMincutSplitSuite(errorCodesSet, warnings)
+    semantic_similarity_and_mincut_split: await runSemanticSimilarityAndMincutSplitSuite(errorCodesSet, warnings),
+    investigator_domain_lens: await runInvestigatorDomainLensSuite(errorCodesSet, warnings)
   };
 
   let passed = 0;

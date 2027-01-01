@@ -12237,6 +12237,379 @@
     return lines.join('\n');
   }
 
+  // ==================== GENERAL-PURPOSE INVESTIGATOR & DOMAIN LENS ENGINE ====================
+
+  const INVESTIGATOR_DOMAIN_LENSES = {
+    'code-architecture': {
+      id: 'code-architecture',
+      title: 'Code Architecture & Efficiency Lens',
+      description: 'Checks single source of truth, boundary/auth hardening, and formal proof integrity.',
+      rules: [
+        {
+          id: 'CA-1',
+          name: 'Single Source of Truth',
+          anchorTerms: ['sync', 'parity', 'duplicate', 'cache', 'state', 'mirror', 'copy'],
+          requirementTerms: ['canonical', 'atomic', 'sha-256', 'sha256', 'unified', 'single', 'source of truth', 'dedup', 'retired', 'stale'],
+          anchorPrompt: 'State synchronization, parity, duplicate helpers, cache, mirrored files, and atomic persistence.'
+        },
+        {
+          id: 'CA-2',
+          name: 'Boundary & Auth Hardening',
+          anchorTerms: ['server', 'auth', 'token', 'remote', 'worker', 'sandbox', 'http', 'mcp', 'oauth', 'network'],
+          requirementTerms: ['guard', 'lock', 'fail-closed', 'zero-egress', 'allowlist', 'verified', 'restrict', 'boundary', 'block', 'reject'],
+          anchorPrompt: 'Backend server authentication, tokens, remote sync workers, HTTP endpoints, MCP bridge, and sandbox boundaries.'
+        },
+        {
+          id: 'CA-3',
+          name: 'Formal Proof Integrity',
+          anchorTerms: ['lean', 'proof', 'theorem', 'ste', 'verify', 'verification', 'compile', 'contract'],
+          requirementTerms: ['zero-sorry', 'no sorry', 'kernel', 'real lean', 'certificate', 'deterministic', 'back-translation', 'verified'],
+          anchorPrompt: 'Lean 4 verification, Formal STE compilation, theorems, contracts, and proof integrity.'
+        }
+      ]
+    },
+    'lab-report': {
+      id: 'lab-report',
+      title: 'Research & Lab Report Lens',
+      description: 'Checks reproducibility/baseline controls and anomaly/falsification tracking.',
+      rules: [
+        {
+          id: 'LR-1',
+          name: 'Reproducibility & Baseline Controls',
+          anchorTerms: ['audit', 'benchmark', 'test', 'scan', 'run', 'experiment', 'workflow', 'sprint'],
+          requirementTerms: ['count', 'metric', 'verified', 'baseline', 'local', 'reproducible', 'total', 'pass', 'rate', 'score'],
+          anchorPrompt: 'Audit runs, experiments, scans, benchmarks, test suites, and empirical evaluations.'
+        },
+        {
+          id: 'LR-2',
+          name: 'Anomaly & Falsification Tracking',
+          anchorTerms: ['rule', 'law', 'invariant', 'finding', 'hypothesis', 'claim', 'scope', 'bypass', 'guardrail'],
+          requirementTerms: ['caveat', 'mitigated', 'counterexample', 'evidence', 'line', 'contradict', 'false positive', 'false-positive', 'boundary', 'verified', 'root cause'],
+          anchorPrompt: 'Domain rules, invariants, hypotheses, findings, anomalies, and falsification evidence.'
+        }
+      ]
+    },
+    'security-4-slot': {
+      id: 'security-4-slot',
+      title: 'Security 4-Slot Periodic Table Lens',
+      description: 'Checks reachability+power auth gates and untrusted input boundary validation.',
+      rules: [
+        {
+          id: 'SEC-1',
+          name: 'External Reachability + Power Requires Code Auth Gate',
+          anchorTerms: ['trigger', 'issue_comment', 'pull_request_target', 'write', 'secret', 'dispatch', 'workflow_run', 'non-maintainer'],
+          requirementTerms: ['author_association', 'maintainer', 'allowlist', 'permission', 'environment', 'fail-closed', 'approval', 'owner', 'member', 'collaborator'],
+          anchorPrompt: 'External GitHub Actions triggers, write permissions, secrets, release dispatch, and non-maintainer reachability.'
+        },
+        {
+          id: 'SEC-2',
+          name: 'Untrusted Input Boundary Validation',
+          anchorTerms: ['untrusted', 'prompt', 'comment', 'body', 'artifact', 'label', 'input', 'discussion', 'tar', 'eval'],
+          requirementTerms: ['validate', 'allowlist', 'sanitize', 'regex', 'realpath', 'env', 'escape', 'strip', 'filter', 'hardcode'],
+          anchorPrompt: 'Untrusted user inputs, LLM prompts, comments, labels, artifacts, and sanitization boundaries.'
+        }
+      ]
+    }
+  };
+
+  function evalInvestigatorLens({ anchorPresent, requirementPresent, lawContradicted } = {}) {
+    if (lawContradicted) return 'contradictionAnomaly';
+    if (anchorPresent && !requirementPresent) return 'missingElementGap';
+    if (anchorPresent && requirementPresent) return 'verifiedSupports';
+    return 'notApplicable';
+  }
+
+  function list_investigator_lenses() {
+    return Object.values(INVESTIGATOR_DOMAIN_LENSES).map(lens => ({
+      id: lens.id,
+      title: lens.title,
+      description: lens.description,
+      rule_count: lens.rules.length,
+      rule_ids: lens.rules.map(r => r.id)
+    }));
+  }
+
+  function getInvestigatorRoomFullText(room) {
+    const ruleText = Array.isArray(room.rules)
+      ? room.rules.map(r => `${r.directive || ''} ${r.reason || ''}`).join(' ')
+      : '';
+    return [
+      room.title || '',
+      room.subject || '',
+      room.body || '',
+      room.reason || '',
+      ruleText
+    ].join('\n').toLowerCase();
+  }
+
+  function findInvestigatorMatchedTerms(text, terms) {
+    return (Array.isArray(terms) ? terms : []).filter(t => {
+      const needle = String(t || '').trim().toLowerCase();
+      if (!needle) return false;
+      if (needle.includes(' ') || needle.includes('-')) return text.includes(needle);
+      const re = new RegExp(`\\b${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+      return re.test(text);
+    }).map(t => String(t).trim().toLowerCase());
+  }
+
+  function collectContradictedRoomIds(state) {
+    const set = new Set();
+    for (const edge of (state.edges || [])) {
+      if (!edge || edge.type !== 'CONTRADICTS') continue;
+      if (edge.status === 'resolved' || edge.status === 'retired' || edge.status === 'declined') continue;
+      if (edge.source_id) set.add(edge.source_id);
+      if (edge.target_id) set.add(edge.target_id);
+    }
+    return set;
+  }
+
+  function normalizeCustomInvestigatorRules(rawRules) {
+    if (!Array.isArray(rawRules)) return [];
+    const normalized = [];
+    for (let i = 0; i < rawRules.length; i++) {
+      const r = rawRules[i];
+      if (!r || typeof r !== 'object') continue;
+      const anchorTerms = (Array.isArray(r.anchor_terms) ? r.anchor_terms : (Array.isArray(r.anchorTerms) ? r.anchorTerms : []))
+        .map(x => String(x || '').trim()).filter(Boolean);
+      const requirementTerms = (Array.isArray(r.requirement_terms) ? r.requirement_terms : (Array.isArray(r.requirementTerms) ? r.requirementTerms : []))
+        .map(x => String(x || '').trim()).filter(Boolean);
+      if (!anchorTerms.length) continue;
+      const id = String(r.id || `CUSTOM-${i + 1}`).trim() || `CUSTOM-${i + 1}`;
+      const name = String(r.name || r.title || id).trim() || id;
+      const anchorPrompt = String(
+        r.anchor_prompt || r.anchorPrompt || `${name}. Keywords: ${anchorTerms.join(' ')}`
+      ).trim();
+      normalized.push({ id, name, anchorTerms, requirementTerms, anchorPrompt });
+    }
+    return normalized;
+  }
+
+  function runInvestigatorRuleWalk(state, rule, projectId, topN, includeStale, contradictedIds) {
+    const probeId = `__inv_probe_${String(rule.id || 'rule').toLowerCase().replace(/[^a-z0-9_-]/g, '_')}`;
+    const probeRoom = {
+      id: probeId,
+      project_id: projectId === 'all' ? 'system' : projectId,
+      title: `Anchor Probe: ${rule.name}`,
+      subject: rule.anchorPrompt,
+      body: `${rule.anchorPrompt} Keywords: ${rule.anchorTerms.join(' ')}`,
+      reason: `Temporary in-memory salience anchor probe for Domain Lens rule ${rule.id}.`,
+      kind: 'topic',
+      state: 'BELIEVED',
+      rules: [],
+      child_room_ids: [],
+      message_seqs: [],
+      premises: [],
+      salience_base: 0.9,
+      token_est: 40
+    };
+    const probeState = Object.assign({}, state, {
+      rooms: Object.assign({}, state.rooms, { [probeId]: probeRoom })
+    });
+
+    const rel = compute_room_relatedness(probeState, probeId, {
+      project_id: projectId,
+      limit: topN,
+      include_methods: false,
+      include_stale: includeStale
+    });
+
+    if (!rel || !rel.ok) {
+      return {
+        rule_id: rule.id,
+        rule_name: rule.name,
+        total_compared: 0,
+        counts: { contradictionAnomaly: 0, missingElementGap: 0, verifiedSupports: 0, notApplicable: 0 },
+        error: rel ? rel.error : 'relatedness_failed',
+        findings: []
+      };
+    }
+
+    const findings = [];
+    for (const cand of (rel.ranked || [])) {
+      if (!cand || cand.room_id === probeId) continue;
+      const room = state.rooms[cand.room_id];
+      if (!room) continue;
+      const text = getInvestigatorRoomFullText(room);
+      const matchedAnchors = findInvestigatorMatchedTerms(text, rule.anchorTerms);
+      const matchedReqs = findInvestigatorMatchedTerms(text, rule.requirementTerms);
+      const lawContradicted = contradictedIds.has(room.id) || room.state === 'CONTESTED';
+      const anchorPresent = matchedAnchors.length > 0;
+      const requirementPresent = matchedReqs.length > 0;
+
+      const verdict = evalInvestigatorLens({ anchorPresent, requirementPresent, lawContradicted });
+      findings.push({
+        room_id: room.id,
+        title: room.title || room.id,
+        project_id: room.project_id || 'unknown',
+        relatedness_pct: cand.relatedness_pct,
+        verdict,
+        anchor_present: anchorPresent,
+        requirement_present: requirementPresent,
+        law_contradicted: lawContradicted,
+        matched_anchors: matchedAnchors,
+        matched_requirements: matchedReqs,
+        missing_requirement_hint: (anchorPresent && !requirementPresent && rule.requirementTerms.length)
+          ? `Expected one of: ${rule.requirementTerms.slice(0, 6).join(', ')}`
+          : ''
+      });
+    }
+
+    const counts = { contradictionAnomaly: 0, missingElementGap: 0, verifiedSupports: 0, notApplicable: 0 };
+    for (const f of findings) counts[f.verdict]++;
+
+    return {
+      rule_id: rule.id,
+      rule_name: rule.name,
+      total_compared: rel.total_compared,
+      counts,
+      findings
+    };
+  }
+
+  function findInvestigatorCrossProjectBridges(state, sourceProjectId, limit = 5, minPct = 20, includeStale = false) {
+    if (!sourceProjectId || sourceProjectId === 'all') return [];
+    const sourceRooms = Object.values(state.rooms || {}).filter(
+      r => r && r.project_id === sourceProjectId && (includeStale || r.state !== 'STALE') && r.kind !== 'method'
+    );
+    const bridges = [];
+    for (const src of sourceRooms) {
+      const rel = compute_room_relatedness(state, src.id, {
+        project_id: 'all',
+        limit: 12,
+        include_methods: false,
+        include_stale: includeStale
+      });
+      if (!rel || !rel.ok) continue;
+      for (const cand of (rel.ranked || [])) {
+        const targetRoom = state.rooms[cand.room_id];
+        if (!targetRoom || !targetRoom.project_id || targetRoom.project_id === sourceProjectId || targetRoom.project_id === 'system') continue;
+        if (Number(cand.relatedness_pct || 0) < minPct) continue;
+        bridges.push({
+          from_room_id: src.id,
+          from_title: src.title,
+          from_project: sourceProjectId,
+          to_room_id: targetRoom.id,
+          to_title: targetRoom.title,
+          to_project: targetRoom.project_id,
+          relatedness_pct: cand.relatedness_pct
+        });
+      }
+    }
+    bridges.sort((a, b) => b.relatedness_pct - a.relatedness_pct);
+    const seen = new Set();
+    const dedup = [];
+    for (const b of bridges) {
+      const key = [b.from_room_id, b.to_room_id].sort().join('<>');
+      if (seen.has(key)) continue;
+      seen.add(key);
+      dedup.push(b);
+      if (dedup.length >= limit) break;
+    }
+    return dedup;
+  }
+
+  function investigate_rooms(rawState, opts = {}) {
+    const o = (opts && typeof opts === 'object') ? opts : {};
+    const availableLenses = list_investigator_lenses();
+    if (o.list_lenses === true) {
+      return {
+        ok: true,
+        engine: 'penny_investigator_v1 (Lean 4.37.0 evalInvestigatorLens)',
+        available_lenses: availableLenses
+      };
+    }
+
+    const state = (rawState && rawState.rooms && !Array.isArray(rawState.rooms))
+      ? rawState
+      : ensureConsoleState(rawState);
+
+    const hasCustom = Array.isArray(o.custom_rules) && o.custom_rules.length > 0;
+    let lensMeta;
+    let activeRules;
+    if (hasCustom) {
+      activeRules = normalizeCustomInvestigatorRules(o.custom_rules);
+      if (!activeRules.length) {
+        return {
+          ok: false,
+          error: 'custom_rules must contain at least one rule object with non-empty anchor_terms.',
+          available_lenses: availableLenses
+        };
+      }
+      lensMeta = {
+        id: String(o.lens || 'custom').trim() || 'custom',
+        title: String(o.custom_lens_title || 'Custom Domain Lens').trim() || 'Custom Domain Lens',
+        description: String(o.custom_lens_description || 'Caller-supplied Domain Lens rules evaluated with Lean 4-verified evalInvestigatorLens.').trim(),
+        is_custom: true
+      };
+    } else {
+      const lensId = String(o.lens || 'code-architecture').trim() || 'code-architecture';
+      const found = INVESTIGATOR_DOMAIN_LENSES[lensId];
+      if (!found) {
+        return {
+          ok: false,
+          error: `Unknown lens "${lensId}". Available: ${Object.keys(INVESTIGATOR_DOMAIN_LENSES).join(', ')}`,
+          available_lenses: availableLenses
+        };
+      }
+      activeRules = found.rules;
+      lensMeta = {
+        id: found.id,
+        title: found.title,
+        description: found.description,
+        is_custom: false
+      };
+    }
+
+    const projectId = String(o.project_id || o.project || 'all').trim() || 'all';
+    const rawTop = o.top !== undefined ? o.top : (o.limit !== undefined ? o.limit : 6);
+    const topN = Math.max(1, Math.min(25, Number(rawTop) || 6));
+    const includeStale = Boolean(o.include_stale);
+    const includeBridges = o.include_bridges !== false;
+    const bridgeLimit = Math.max(1, Math.min(25, Number(o.bridge_limit) || 5));
+    const bridgeMinPct = (o.bridge_min_pct !== undefined && o.bridge_min_pct !== null && o.bridge_min_pct !== '')
+      ? Number(o.bridge_min_pct)
+      : 20;
+
+    const contradictedIds = collectContradictedRoomIds(state);
+    const ruleReports = activeRules.map(rule =>
+      runInvestigatorRuleWalk(state, rule, projectId, topN, includeStale, contradictedIds)
+    );
+    const crossBridges = includeBridges
+      ? findInvestigatorCrossProjectBridges(state, projectId, bridgeLimit, bridgeMinPct, includeStale)
+      : [];
+
+    const summary = {
+      total_rules: ruleReports.length,
+      total_findings: 0,
+      contradictionAnomaly: 0,
+      missingElementGap: 0,
+      verifiedSupports: 0,
+      notApplicable: 0
+    };
+    for (const rr of ruleReports) {
+      if (rr.counts) {
+        summary.contradictionAnomaly += rr.counts.contradictionAnomaly || 0;
+        summary.missingElementGap += rr.counts.missingElementGap || 0;
+        summary.verifiedSupports += rr.counts.verifiedSupports || 0;
+        summary.notApplicable += rr.counts.notApplicable || 0;
+      }
+      summary.total_findings += Array.isArray(rr.findings) ? rr.findings.length : 0;
+    }
+
+    return {
+      ok: true,
+      engine: 'penny_investigator_v1 (Lean 4.37.0 evalInvestigatorLens)',
+      generated_at: nowIso(),
+      lens: lensMeta,
+      project_id: projectId,
+      top: topN,
+      available_lenses: availableLenses,
+      summary,
+      rules: ruleReports,
+      cross_project_bridges: crossBridges
+    };
+  }
+
   return {
     ROOM_SPLIT_TOKEN_THRESHOLD,
     MAX_ZONE_TOKENS,
@@ -12364,6 +12737,10 @@
     computeContractRelatedness,
     compute_room_relatedness,
     cluster_contracts_by_relatedness,
-    formatRelatednessView
+    formatRelatednessView,
+    INVESTIGATOR_DOMAIN_LENSES,
+    evalInvestigatorLens,
+    list_investigator_lenses,
+    investigate_rooms
   };
 }));

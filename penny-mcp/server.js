@@ -1899,6 +1899,11 @@ function toolPennyGetRelatedRooms(args = {}) {
   return Engine.compute_room_relatedness(state, args && args.room_id, args || {});
 }
 
+function toolPennyInvestigate(args = {}) {
+  const { state } = readConsoleStateSafe();
+  return Engine.investigate_rooms(state, args || {});
+}
+
 const TOOLS = [
   {
     name: 'penny_health',
@@ -2695,6 +2700,39 @@ const TOOLS = [
       },
       additionalProperties: false
     }
+  },
+  {
+    name: 'penny_investigate',
+    description: 'Run the Lean 4-verified General-Purpose Investigator & Domain Lens walk (Anchor-first salience cluster via compute_room_relatedness + evalInvestigatorLens) to surface missingElementGap, contradictionAnomaly, verifiedSupports, and cross-project BRIDGES_TO analogies. Strictly read-only. Supports built-in lenses (code-architecture, lab-report, security-4-slot) or custom_rules.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        lens: { type: 'string', description: 'Built-in Domain Lens ID (code-architecture, lab-report, security-4-slot). Default: code-architecture.' },
+        project_id: { type: 'string', description: 'Optional project scope ID (or "all", default "all").' },
+        top: { type: 'integer', description: 'Max salience-ranked rooms inspected per rule (1-25, default 6).' },
+        include_stale: { type: 'boolean', description: 'Include STALE superseded rooms (default false).' },
+        include_bridges: { type: 'boolean', description: 'Compute cross-project BRIDGES_TO analogy candidates when project_id is scoped (default true).' },
+        bridge_limit: { type: 'integer', description: 'Max cross-project bridges returned (1-25, default 5).' },
+        list_lenses: { type: 'boolean', description: 'Return metadata for built-in Domain Lenses without running a walk.' },
+        custom_rules: {
+          type: 'array',
+          description: 'Optional custom Domain Lens rules to run instead of a built-in lens.',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              name: { type: 'string' },
+              anchor_terms: { type: 'array', items: { type: 'string' } },
+              requirement_terms: { type: 'array', items: { type: 'string' } },
+              anchor_prompt: { type: 'string' }
+            },
+            required: ['anchor_terms'],
+            additionalProperties: false
+          }
+        }
+      },
+      additionalProperties: false
+    }
   }
 ];
 
@@ -2787,6 +2825,7 @@ async function dispatchRpcRequest(req) {
       else if (name === 'penny_pull_chat_history') out = toolPennyPullChatHistory(args);
       else if (name === 'penny_search_rooms') out = toolPennySearchRooms(args);
       else if (name === 'penny_get_related_rooms') out = toolPennyGetRelatedRooms(args);
+      else if (name === 'penny_investigate') out = toolPennyInvestigate(args);
       else {
         return { response: { jsonrpc: '2.0', id: req.id, error: { code: -32602, message: `Unknown tool: ${name}` } } };
       }

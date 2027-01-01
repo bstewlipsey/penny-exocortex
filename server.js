@@ -1777,6 +1777,21 @@ const server = http.createServer(async (req, res) => {
       });
       sendJson(res, relRes.ok ? 200 : 404, relRes);
     }
+    else if (pathname === '/api/console/investigate') {
+      const cState = readConsoleStateSafe();
+      const q = parsedUrl.searchParams;
+      const topParam = q.get('top') !== null && q.get('top') !== '' ? q.get('top') : q.get('limit');
+      const invRes = ExocortexEngine.investigate_rooms(cState, {
+        lens: q.get('lens') || undefined,
+        project_id: q.get('project_id') || q.get('project') || undefined,
+        top: topParam !== null && topParam !== '' ? Number(topParam) : undefined,
+        include_stale: q.get('include_stale') === 'true',
+        include_bridges: q.get('include_bridges') === 'false' ? false : true,
+        bridge_limit: q.get('bridge_limit') !== null && q.get('bridge_limit') !== '' ? Number(q.get('bridge_limit')) : undefined,
+        list_lenses: q.get('list_lenses') === 'true'
+      });
+      sendJson(res, invRes && invRes.ok ? 200 : 400, invRes);
+    }
     else if (pathname === '/api/console/state') {
       const cState = readConsoleStateSafe();
       const sinceSeq = Number(parsedUrl.searchParams.get('since_seq') || 0);
@@ -2437,6 +2452,15 @@ const server = http.createServer(async (req, res) => {
       });
     } catch (err) {
       sendJson(res, 500, { ok: false, error: 'Ground room failed: ' + err.message });
+    }
+  } else if (req.method === 'POST' && pathname === '/api/console/investigate') {
+    try {
+      const payload = await readJsonBody(req);
+      const cState = readConsoleStateSafe();
+      const invRes = ExocortexEngine.investigate_rooms(cState, payload || {});
+      sendJson(res, invRes && invRes.ok ? 200 : 400, invRes);
+    } catch (err) {
+      sendJson(res, 500, { ok: false, error: 'Investigate failed: ' + err.message });
     }
   } else if (req.method === 'POST' && pathname === '/api/console/node-columns') {
     try {

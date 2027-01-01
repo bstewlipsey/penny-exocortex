@@ -42,7 +42,7 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
 | **LongMemEval (`n=16`)** | 43.8% (7/16) | **68.8% (11/16)** | **+25.0%** with **42.9% fewer tokens** (`1.75M -> 1.00M`) |
 | **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
 | **Infinite-Memory Scaling & Naive RAG Baseline (`N=5,000` rooms / `1.42M` tok)** | 128k drops 90.96% · 1M drops 29.41% · Naive RAG: 25% Top-1, 35% STALE leaks | **817 tokens** (`1,733.8x` smaller), **95% Top-1 / 100% Top-5**, **0% STALE leaks** | `0%` PROBATION Top-1 override, `100.12ms` scan ([full details](benchmarks/README.md)) |
-| **Automated QA Suite (`npm test`)** | — | **98 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 polarity guard, search & min-cut split |
+| **Automated QA Suite (`npm test`)** | — | **100 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 polarity guard, search, min-cut split & Investigator Domain Lens |
 
 *(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*
 
@@ -81,8 +81,8 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
   - **Deterministic Contract Relatedness (`0–100%`) & Smart Min-Cut `INV_4` Splitting:** Pure-JS similarity math (symbol Jaccard, `THEN -> IF` causal pipe coupling, TF-IDF cosine, optional dense embedding cosine) ranks every Room relative to any node (`/related`, `GET /api/console/related`, `penny_get_related_rooms`). `split_room()` clusters multi-output STE specs cleanly (preserving shared `INPUT`s), otherwise cleaves at the lowest-relatedness **semantic min-cut seam**, auto-wires sibling `BRIDGES_TO` edges, and supports `recursive: true` splits until every leaf fits under 1,200 tokens.
   - **Graph-Bolt Vaultless Tokenizer**: Pure-JS SHA-256 & HMAC-SHA256 format-preserving tokens (`ENTITY_ALPHA_*`, `VAL_USD_*`, `EMAIL_TOK_*`, etc.) with case-insensitive cross-field referential integrity, STE/Lean keyword protection, fail-closed leak self-check (`ERR_TOKENIZER_LEAK_DETECTED`), and optional Microsoft Presidio HTTP sidecar (`PENNY_PRESIDIO_URL`).
   - **Project Categorization & Sync Tombstones:** `classifyProjectCategory` groups projects cleanly into `Active Projects`, `Reference`, `Archive`, and `Benchmarks` `<optgroup>` sections in `/console` and the visual app, while `deleted_project_ids` tombstones prevent LWW sync from resurrecting archived/deleted projects.
-- **[`scripts/penny_investigator.js`](scripts/penny_investigator.js)** — **General-Purpose Investigator & Domain Lens Prototype**
-  - Implements the Lean 4-verified `evalInvestigatorLens` classifier (`contradictionAnomaly`, `missingElementGap`, `verifiedSupports`, `notApplicable`) and Anchor-first Salience-Cluster Walk via `compute_room_relatedness()` across three built-in lenses (`code-architecture`, `lab-report`, `security-4-slot`). Strictly read-only; try it on the bundled self-model with:
+- **[`scripts/penny_investigator.js`](scripts/penny_investigator.js)** — **General-Purpose Investigator & Domain Lens Prototype (CLI + 50th MCP tool `penny_investigate`)**
+  - Thin CLI wrapper over `Engine.investigate_rooms()`, implementing the Lean 4-verified `evalInvestigatorLens` classifier (`contradictionAnomaly`, `missingElementGap`, `verifiedSupports`, `notApplicable`) and Anchor-first Salience-Cluster Walk via `compute_room_relatedness()` across three built-in lenses (`code-architecture`, `lab-report`, `security-4-slot`) or caller-supplied `custom_rules`. Strictly read-only; try it on the bundled self-model with:
     `node scripts/penny_investigator.js --input examples/json/penny_self_model.json --lens code-architecture`
 - **[`storage_adapter.js`](storage_adapter.js)** — **Swappable Tokenized-at-Rest Storage**
   - Backends: `local_json`, built-in `sqlite` (`node:sqlite`, zero npm deps), `firebase_rtdb`, and custom `sql_http`.
@@ -92,14 +92,14 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
   - Optional **Graph-Bolt outbound scrubbing** replaces private names, currencies, emails, phones, and custom terms *before* prompts leave your PC and unlocks tokens locally on the returned reply.
 - **[`lean_runner.js`](lean_runner.js)**, **[`penny_gates.js`](penny_gates.js)**, & **[`lean-verifier/`](lean-verifier/)**
   - Real Lean 4 compiler runner with local binary discovery, SHA-256 cache, and optional containerized HTTP verifier (`Dockerfile` + `server.js`).
-- **[`penny-mcp/server.js`](penny-mcp/server.js)** — **49 MCP Tools** over stdio JSON-RPC (or HTTP+OAuth via `mcp_http_oauth.js`), including `penny_pull_chat_history`, `penny_search_rooms`, and `penny_get_related_rooms`.
+- **[`penny-mcp/server.js`](penny-mcp/server.js)** — **50 MCP Tools** over stdio JSON-RPC (or HTTP+OAuth via `mcp_http_oauth.js`), including `penny_pull_chat_history`, `penny_search_rooms`, `penny_get_related_rooms`, and `penny_investigate`.
 - **[`server.js`](server.js)** & **[`console.html`](console.html)** — Local HTTP server, Focus Compass 2D UI, and settings drawer for switching both the **LLM Brain** and **Storage Provider** (with optional Firebase self-hosting via `.firebaserc.example` and `database.rules.example.json`).
 
 ---
 
 ## Quickstart
 
-### 1. Run the Automated QA Suite (98 checks)
+### 1. Run the Automated QA Suite (100 checks)
 ```bash
 git clone https://github.com/bstewlipsey/penny-exocortex.git
 cd penny-exocortex
@@ -137,6 +137,7 @@ node penny-mcp/server.js
 | `POST /api/ste/compile-verify` | Compile Formal STE into Lean 4 and verify with local Lean kernel. |
 | `GET /api/console/diagnostics` | Compute 6+9 Emotion Comparator metrics, quadrants, Emotion Lenses, `Origin` pointer & `Sal%` probation status. |
 | `GET /api/console/related` | Deterministic `0–100%` contract/topic relatedness ranking from any Room (symbol Jaccard, `THEN -> IF` pipe, TF-IDF cosine, optional embedding cosine). |
+| `GET / POST /api/console/investigate` | Read-only General-Purpose Investigator & Domain Lens walk (`code-architecture`, `lab-report`, `security-4-slot`, or `custom_rules` via POST) returning Lean 4-verified verdicts and cross-project `BRIDGES_TO` hints. |
 | `GET /api/console/search` | Universal weighted topic search across nodes & saved/cleared chat (`INV_2` lightweight snippets, `INV_3` hides `STALE` by default). |
 | `GET /api/console/chat-history` | Pull saved and cleared chat history filtered by `room_id`, `only_cleared`, `around_seq`, `role`, or `search` (`INV_2` preserved). |
 | `POST /api/console/ground-room` | Run write-path grounding check or record human approval to lift the `0.45` probation salience cap (`0.72+`). |
