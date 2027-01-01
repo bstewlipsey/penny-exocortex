@@ -25,6 +25,25 @@ All benchmark rooms are quarantined inside a separate Penny project (`proj-bench
 
 `SWE-bench Lite` grades real GitHub repositories inside Linux containers, so it requires **Docker** (it cannot run inside standard Google Colab or on a PC without Docker Desktop + WSL2). Once Docker is installed on a fast machine/VM, you can run Inspect AI's built-in `inspect_evals/swe_bench` task against the exact same Penny MCP setup (`mcp_server_http` or `mcp_server_stdio`).
 
+## Local Deterministic V3.7 Upgrade Benchmarks (No API Key Needed)
+
+Run the reproducible local A/B benchmark suite (includes real Lean 4.37.0 verification of split STE children):
+
+```bash
+node scripts/benchmark_v37_upgrades.js
+```
+
+Raw per-case results are saved to [`v37_upgrade_benchmarks.json`](v37_upgrade_benchmarks.json).
+
+| Benchmark | Control (Legacy) | Treatment (V3.7) | Delta / Notes |
+| --- | --- | --- | --- |
+| **Write-Path Grounding & Probation (`n=20`)** | `0%` drift capped (`0/7` ranking containment) | **`100%`** drift capped (`7/7` ranking containment) | `100%` faithful pass rate, `0.53ms` avg. *Honest caveat:* `0/3` negation flips caught by keyword overlap alone — `Origin` receipt + human approval / optional checker model still required. |
+| **Smart Min-Cut `split_room()` vs 50/50 (`n=20`)** | `85.94%` purity · `2/20 (10%)` exact seam · `22` bleed lines | **`96.43%` purity · `17/20 (85%)` exact seam · `5` bleed lines** | **`+10.49%` purity, `+75%` exact seam, `-77.3%` bleed lines**, `20/20` sibling `BRIDGES_TO` edges, **`8/8`** multi-output STE children proved in real Lean 4 (`1,418.25ms` avg), **`16/16`** recursive leaves `<= 1,200` tokens. |
+| **Universal Search + Cleared Chat Recall (`n=20`)** | `10,143` tokens (full dump) | **`604` tokens** (`100%` top-1, `0%` stale leak) | **`-94.05%` tokens (`16.81x` smaller)**, `1.5ms` avg (0 LLM tokens). |
+| **Contract Relatedness (`n=15`) & Verbatim Vault (`20` rooms)** | — | **`100%` top-1 causal** (`+28 pts` margin) · **`0` plaintext leaks** | `20/20` exact AES-256-GCM round-trip (`105.89ms` enc / `92.32ms` dec). |
+
+---
+
 ## Tip: Visual Trace Viewer
 
 After running cells in Colab, you can also inspect every single prompt, tool call, Lean 4 proof, and score visually by running:
