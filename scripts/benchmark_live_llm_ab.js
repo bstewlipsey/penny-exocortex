@@ -17,7 +17,10 @@ const { performance } = require('perf_hooks');
 const PROJECT_DIR = path.resolve(__dirname, '..');
 const Engine = require(path.join(PROJECT_DIR, 'exocortex_engine.js'));
 const LlmProvider = require(path.join(PROJECT_DIR, 'llm_provider.js'));
+const PcWorker = require(path.join(PROJECT_DIR, 'pc_worker.js'));
+const pennyIo = require(path.join(PROJECT_DIR, 'penny_io.js'));
 const SESSIONS_PATH = path.join(PROJECT_DIR, 'exocortex_sessions.json');
+const WORKER_AUTH_PATH = path.join(PROJECT_DIR, '.pc_worker_auth.json');
 const OUT_PATH = path.join(PROJECT_DIR, 'benchmarks', 'live_llm_ab_n100.json');
 
 const DEFAULT_MODELS = [
@@ -51,8 +54,42 @@ function parseArgs(argv) {
   return opts;
 }
 
+async function resolveGeminiKeyFromFirebaseRtdb() {
+  try {
+    const authCfg = PcWorker.loadWorkerAuth(WORKER_AUTH_PATH);
+    if (!authCfg || !authCfg.dbUrl || !authCfg.apiKey || !authCfg.refreshToken) return '';
+    let token = '';
+    if (authCfg.idToken && Date.now() < (Number(authCfg.expiresAt || 0) - 120000)) {
+      token = authCfg.idToken;
+    } else {
+      const body = `grant_type=refresh_token&refresh_token=${encodeURIComponent(authCfg.refreshToken)}`;
+      const tResp = await pennyIo.httpRequestRaw(
+        `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(authCfg.apiKey)}`,
+        { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body, timeoutMs: 12000 }
+      );
+      if (tResp && tResp.ok && tResp.json && tResp.json.id_token) {
+        token = String(tResp.json.id_token).trim();
+      }
+    }
+    if (!token) return '';
+    const paths = ['/exocortex_v36/settings.json'];
+    if (authCfg.uid) paths.push(`/users/${encodeURIComponent(authCfg.uid)}/settings.json`);
+    for (const p of paths) {
+      const resp = await pennyIo.httpRequestRaw(`${authCfg.dbUrl}${p}?auth=${encodeURIComponent(token)}`, {
+        method: 'GET',
+        timeoutMs: 12000
+      });
+      if (resp && resp.ok && resp.json && typeof resp.json === 'object' && resp.json.gemini_api_key) {
+        const key = String(resp.json.gemini_api_key).trim();
+        if (key) return key;
+      }
+    }
+  } catch (_) {}
+  return '';
+}
+
 // Resolve Gemini API key in memory ONLY — never print, return in logs, or serialize.
-function resolveGeminiKey() {
+async function resolveGeminiKey() {
   const envKey = String(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
   if (envKey) return { apiKey: envKey, source: 'env' };
   try {
@@ -72,6 +109,8 @@ function resolveGeminiKey() {
       }
     }
   } catch (_) {}
+  const fbKey = await resolveGeminiKeyFromFirebaseRtdb();
+  if (fbKey) return { apiKey: fbKey, source: 'firebase_rtdb_settings' };
   return { apiKey: '', source: 'none' };
 }
 
@@ -609,10 +648,10 @@ async function runModelBenchmark(apiKey, model, memBench, logicItems, concurrenc
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const keyInfo = resolveGeminiKey();
+  const keyInfo = await resolveGeminiKey();
   if (!keyInfo.apiKey) {
     console.log('STATUS: NO_LOCAL_API_KEY');
-    console.log('No Gemini API key found in GEMINI_API_KEY/GOOGLE_API_KEY or exocortex_sessions.json.');
+    console.log('No Gemini API key found in GEMINI_API_KEY/GOOGLE_API_KEY, exocortex_sessions.json, or Firebase RTDB settings.');
     process.exit(2);
   }
   console.log(`KEY_SOURCE: ${keyInfo.source} (key redacted)`);
