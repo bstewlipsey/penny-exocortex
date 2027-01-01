@@ -5,7 +5,7 @@ Run **standardized outside benchmarks** comparing **Gemini alone (Control)** vs.
 2. **LogicBench** — Yes/No logical entailment across propositional, first-order, and non-monotonic logic
 3. **LongMemEval** — Multi-session memory recall & belief updates (`knowledge-update`, `multi-session`)
 
-All benchmark rooms are quarantined inside a separate Penny project (`proj-benchmark-sandbox`) so your real projects (`Auto Pitcher`, `proj-exocortex-codebase`) are never touched.
+All benchmark rooms are quarantined inside a separate Penny project (`proj-benchmark-sandbox`) so your real projects are never touched.
 
 ## Quick Setup (2 minutes)
 
@@ -56,6 +56,10 @@ node scripts/benchmark_logic_and_investigator.js
 
 Raw scorecards are saved to [`infinite_scaling_benchmark.json`](infinite_scaling_benchmark.json), [`penny_vs_baselines_benchmark.json`](penny_vs_baselines_benchmark.json), and [`logic_and_investigator_benchmark.json`](logic_and_investigator_benchmark.json).
 
+![Infinite-Memory Scaling Curve to N=25,000 Rooms](charts/infinite_scaling_25k.svg)
+
+![Published Industry Benchmarks vs Custom Local Baselines](charts/benchmarks_overview_ab.svg)
+
 ### 30-Case Logic, Real Lean 4.37.0 & Investigator (`logic_and_investigator_benchmark.json`)
 - **Formal STE & Real Lean 4.37.0 (`12/12`, `100%`):** 6 valid multi-rule contracts proved in real Lean 4 (`1,358.5 ms` avg, `exit_code: 0`, zero `sorry`) + 6 contradictions/invariant violations rejected with exact codes.
 - **Locked Lean Column & Spec-Weakening Guard (`6/6`, `100%`):** 3 `chat_ai` tampering writes blocked (`ERR_LOCKED_LEAN_COLUMN`) + 3 blind back-translation checks (`ERR_SPEC_WEAKENED` on vacuous/unrelated proofs, faithful accepted).
@@ -86,6 +90,14 @@ node scripts/benchmark_live_llm_ab.js --n 100 --concurrency 6
 ```
 
 Raw per-model scorecard is saved to [`live_llm_ab_n100.json`](live_llm_ab_n100.json) (`50` Memory & Knowledge Updates + `50` Formal Logic & Contradiction per model, 303-room corpus).
+
+![Live 4-Model Gemini A/B Benchmark](charts/live_4model_n100_tokens.svg)
+
+To regenerate all 3 SVG charts and the offline interactive dashboard ([`penny_benchmarks_dashboard.html`](penny_benchmarks_dashboard.html)) directly from the raw JSON scorecards:
+
+```bash
+node scripts/generate_benchmark_charts.js
+```
 
 | Model | Memory (n=50) | Logic (n=50) | Total (n=100) | Control Prompt Tok | +Penny Prompt Tok | Token Savings | Memory Avg Latency |
 | --- | --- | --- | --- | --- | --- | --- | --- |

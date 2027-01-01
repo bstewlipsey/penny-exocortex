@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 410" width="960" height="410" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
+<rect width="960" height="410" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+<text x="28" y="36" fill="#f8fafc" font-size="18" font-weight="700">Infinite-Memory Scaling Curve (N = 25 → 25,000 Rooms, Log Token Scale)</text>
+<text x="28" y="56" fill="#94a3b8" font-size="12">At N = 25,000 rooms (7,115,698 raw tok ≈ 14,231 pages): Penny serves 834 tok (8,531.5× smaller)</text>
+<rect x="692" y="18" width="240" height="44" rx="8" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
+<text x="812" y="36" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">100% Top-1 · 100% Top-5</text>
+<text x="812" y="52" text-anchor="middle" fill="#a7f3d0" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">0% STALE across all 9 scales</text>
+<rect x="82" y="82" width="846" height="256" rx="6" fill="#111827" stroke="#334155" stroke-width="1"/>
+<line x1="82" y1="315.2" x2="928" y2="315.2" stroke="#1e293b" stroke-width="1"/>
+<text x="72" y="319.2" text-anchor="end" fill="#94a3b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1k</text>
+<line x1="82" y1="258.1" x2="928" y2="258.1" stroke="#1e293b" stroke-width="1"/>
+<text x="72" y="262.1" text-anchor="end" fill="#94a3b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">10k</text>
+<line x1="82" y1="200.9" x2="928" y2="200.9" stroke="#1e293b" stroke-width="1"/>
+<text x="72" y="204.9" text-anchor="end" fill="#94a3b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">100k</text>
+<line x1="82" y1="143.7" x2="928" y2="143.7" stroke="#1e293b" stroke-width="1"/>
+<text x="72" y="147.7" text-anchor="end" fill="#94a3b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1M</text>
+<line x1="82" y1="86.5" x2="928" y2="86.5" stroke="#1e293b" stroke-width="1"/>
+<text x="72" y="90.5" text-anchor="end" fill="#94a3b8" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">10M</text>
+<line x1="82" y1="194.8" x2="928" y2="194.8" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="6,5" opacity="0.85"/>
+<text x="92" y="188.8" fill="#fbbf24" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">128k GPT-4o limit (drops 98.2% @ 25k)</text>
+<line x1="82" y1="183.7" x2="928" y2="183.7" stroke="#fb923c" stroke-width="1.2" stroke-dasharray="6,5" opacity="0.85"/>
+<text x="92" y="195.7" fill="#fb923c" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">200k Claude limit (drops 97.2% @ 25k)</text>
+<line x1="82" y1="143.7" x2="928" y2="143.7" stroke="#60a5fa" stroke-width="1.2" stroke-dasharray="6,5" opacity="0.85"/>
+<text x="92" y="137.7" fill="#60a5fa" font-size="10.5" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1M Gemini limit (drops 86.0% @ 25k)</text>
+<polyline fill="none" stroke="#f87171" stroke-width="3" points="82.0,264.6 187.8,235.1 293.5,210.6 399.3,192.8 505.0,175.3 610.8,152.4 716.5,135.1 822.3,117.8 928.0,95.0"/>
+<polyline fill="none" stroke="#34d399" stroke-width="3" points="82.0,331.4 187.8,320.8 293.5,319.9 399.3,319.8 505.0,319.8 610.8,319.8 716.5,319.8 822.3,319.8 928.0,319.8"/>
+<circle cx="82.0" cy="264.6" r="4" fill="#f87171"/>
+<circle cx="82.0" cy="331.4" r="4" fill="#34d399"/>
+<text x="82.0" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">25</text>
+<circle cx="187.8" cy="235.1" r="4" fill="#f87171"/>
+<circle cx="187.8" cy="320.8" r="4" fill="#34d399"/>
+<text x="187.8" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">100</text>
+<circle cx="293.5" cy="210.6" r="4" fill="#f87171"/>
+<circle cx="293.5" cy="319.9" r="4" fill="#34d399"/>
+<text x="293.5" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">250</text>
+<circle cx="399.3" cy="192.8" r="4" fill="#f87171"/>
+<circle cx="399.3" cy="319.8" r="4" fill="#34d399"/>
+<text x="399.3" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">500</text>
+<circle cx="505.0" cy="175.3" r="4" fill="#f87171"/>
+<circle cx="505.0" cy="319.8" r="4" fill="#34d399"/>
+<text x="505.0" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1k</text>
+<circle cx="610.8" cy="152.4" r="4" fill="#f87171"/>
+<circle cx="610.8" cy="319.8" r="4" fill="#34d399"/>
+<text x="610.8" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2.5k</text>
+<circle cx="716.5" cy="135.1" r="4" fill="#f87171"/>
+<circle cx="716.5" cy="319.8" r="4" fill="#34d399"/>
+<text x="716.5" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">5k</text>
+<circle cx="822.3" cy="117.8" r="4" fill="#f87171"/>
+<circle cx="822.3" cy="319.8" r="4" fill="#34d399"/>
+<text x="822.3" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">10k</text>
+<circle cx="928.0" cy="95.0" r="4" fill="#f87171"/>
+<circle cx="928.0" cy="319.8" r="4" fill="#34d399"/>
+<text x="928.0" y="358" text-anchor="middle" fill="#f8fafc" font-size="11" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">25k</text>
+<text x="920.0" y="85.0" text-anchor="end" fill="#f87171" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Raw: 7.12M tok</text>
+<text x="920.0" y="309.8" text-anchor="end" fill="#34d399" font-size="11" font-weight="700" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Penny V3.7: 834 tok</text>
+<text x="505" y="378" text-anchor="middle" fill="#94a3b8" font-size="12">Total Rooms in Memory Graph (N)</text>
+<text x="28" y="394" fill="#94a3b8" font-size="11">Source: benchmarks/infinite_scaling_benchmark.json · Warm query @ 25k: 199.7ms · Cold index: 1908.24ms · 0 LLM tokens for retrieval</text>
+</svg>

@@ -32,21 +32,38 @@ Real-world profiling showed that Lean 4 compiles contract theorems on a normal l
 
 ---
 
-## Verified Benchmark Scorecard (v7)
+## Verified Benchmark Scorecard
 
-Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipynb`) using `google/gemini-3.5-flash-lite` comparing **Control (LLM alone)** vs. **Treatment (LLM + live Penny MCP)**:
+Benchmarks below are split honestly into **Published Industry Benchmarks** (established outside suites run via Google Colab + Inspect AI) and **Custom Stress Tests** (reproducible local & live-API suites inside `benchmarks/`).
+
+### Published Industry Benchmarks (Colab + Inspect AI, `gemini-3.5-flash-lite`)
 
 | Benchmark | Control | + Penny MCP | Delta |
 | --- | --- | --- | --- |
 | **LogicBench (`n=50`)** | 88.0% (44/50) | **96.0% (48/50)** | **+8.0%**, 0 regressions (default reasoning `9/10 -> 10/10`) |
 | **LongMemEval (`n=16`)** | 43.8% (7/16) | **68.8% (11/16)** | **+25.0%** with **42.9% fewer tokens** (`1.75M -> 1.00M`) |
 | **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
+
+### Custom Local & Live-API Stress Tests
+
+| Benchmark | Control | + Penny V3.7 | Delta |
+| --- | --- | --- | --- |
+| **Live 4-Model Gemini A/B (`n=100` each, `800` API calls)** | `99%–100%` (`498k–512k` prompt tok) | **`100%` on all 4 models** (`25k–28k` prompt tok) | **`-94.4% to -95.1%` real billed tokens (`17.8x–20.4x`)**, `-14% to -26%` Memory latency ([full table](benchmarks/README.md)) |
 | **Infinite-Memory Scaling & Naive RAG Baseline (`N=25,000` rooms / `7.12M` tok)** | 128k drops 98.2% · 200k drops 97.19% · 1M drops 85.95% · Naive RAG: 30% Top-1, 35% STALE leaks | **834 tokens** (`8,531.5x` smaller), **100% Top-1 / 100% Top-5**, **0% STALE leaks** | `0%` PROBATION Top-1 override, `199.7ms` warm / `1,908.2ms` cold ([full details](benchmarks/README.md)) |
 | **30-Case Logic, Real Lean 4.37.0 & Investigator (`n=30`)** | — | **30/30 (100%)** | STE+Lean 4 `12/12` (`1.36s` avg), Lock+Spec Guard `6/6`, Investigator Lenses `12/12` (`18.1ms`) |
-| **Live 4-Model Gemini A/B (`n=100` each, `800` API calls)** | `99%–100%` (`498k–512k` prompt tok) | **`100%` on all 4 models** (`25k–28k` prompt tok) | **`-94.4% to -95.1%` real billed tokens (`17.8x–20.4x`)**, `-14% to -26%` Memory latency ([full table](benchmarks/README.md)) |
 | **Automated QA Suite (`npm test`)** | — | **100 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 polarity guard, search, min-cut split & Investigator Domain Lens |
 
-*(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*
+*(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`. Open [`benchmarks/penny_benchmarks_dashboard.html`](benchmarks/penny_benchmarks_dashboard.html) locally for an offline interactive view.)*
+
+### Benchmark Graphs
+
+![Live 4-Model Gemini A/B Benchmark](benchmarks/charts/live_4model_n100_tokens.svg)
+
+![Infinite-Memory Scaling Curve to N=25,000 Rooms](benchmarks/charts/infinite_scaling_25k.svg)
+
+![Published Industry Benchmarks vs Custom Local Baselines](benchmarks/charts/benchmarks_overview_ab.svg)
+
+> **Defensive Security Methodology:** See [`docs/SECURITY_AUDIT_METHODOLOGY.md`](docs/SECURITY_AUDIT_METHODOLOGY.md) for Penny's generic read-only static CI/CD & 4-slot security auditing workflow.
 
 ---
 
