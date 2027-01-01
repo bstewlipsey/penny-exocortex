@@ -68,6 +68,10 @@ function httpRequestRaw(urlStr, opts = {}) {
       reject(err);
       return;
     }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      reject(new Error(`ERR_INVALID_PROTOCOL: Unsupported protocol "${parsed.protocol}" (only http: and https: allowed)`));
+      return;
+    }
     const mod = parsed.protocol === 'https:' ? https : http;
     const method = String(opts.method || 'GET').toUpperCase();
     const timeoutMs = Number(opts.timeoutMs) || 15000;
