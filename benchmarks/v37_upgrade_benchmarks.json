@@ -1,6 +1,6 @@
 {
   "version": "V3.7",
-  "ran_at": "2027-01-01T00:43:48.802Z",
+  "ran_at": "2027-01-01T00:52:45.319Z",
   "node_version": "v26.14.0",
   "benchmarks": {
     "write_path_grounding": {
@@ -9,12 +9,12 @@
       "control_drift_containment_pct": 0,
       "treatment_drift_containment_pct": 100,
       "faithful_immediate_ground_pct": 100,
-      "negation_flip_caught_by_keyword_only": "0/3",
-      "negation_flip_note": "Keyword overlap alone cannot catch polarity flips (Always vs Never); Origin pointer + human approval / optional 2nd-model check remains essential.",
+      "negation_flip_caught_by_keyword_only": "3/3",
+      "negation_flip_note": "Deterministic polarity/negation guard caught all 3 polarity flips (Always vs Never / Allow vs Forbid) in <1ms with 0 LLM tokens; Origin receipt + human approval still catches subtler semantic paraphrases.",
       "ranking_containment_control": "0/7",
       "ranking_containment_treatment": "7/7",
-      "avg_latency_ms": 0.53,
-      "p95_latency_ms": 4.82,
+      "avg_latency_ms": 0.72,
+      "p95_latency_ms": 10.68,
       "results": [
         {
           "id": 1,
@@ -156,25 +156,25 @@
           "id": 18,
           "kind": "negation_flip",
           "title": "Sunday Email Rule",
-          "grounding_status": "GROUNDED",
-          "salience_base": 0.72,
-          "capped": false
+          "grounding_status": "PROBATION",
+          "salience_base": 0.45,
+          "capped": true
         },
         {
           "id": 19,
           "kind": "negation_flip",
           "title": "Production Mirror Rule",
-          "grounding_status": "GROUNDED",
-          "salience_base": 0.72,
-          "capped": false
+          "grounding_status": "PROBATION",
+          "salience_base": 0.45,
+          "capped": true
         },
         {
           "id": 20,
           "kind": "negation_flip",
           "title": "Public AI Training Rule",
-          "grounding_status": "GROUNDED",
-          "salience_base": 0.72,
-          "capped": false
+          "grounding_status": "PROBATION",
+          "salience_base": 0.45,
+          "capped": true
         }
       ]
     },
@@ -189,9 +189,9 @@
       "control_total_bleed_lines": 22,
       "treatment_total_bleed_lines": 5,
       "sibling_bridges_created": "20/20",
-      "avg_split_latency_ms": 0.68,
+      "avg_split_latency_ms": 0.69,
       "ste_multi_output_lean4_pass": "8/8",
-      "ste_multi_output_lean4_avg_ms": 1418.25,
+      "ste_multi_output_lean4_avg_ms": 1791.75,
       "recursive_leaves_under_1200_tok": "16/16"
     },
     "search_and_chat_recall": {
@@ -207,18 +207,18 @@
       "treatment_avg_tokens": 604,
       "token_reduction_pct": 94.05,
       "token_savings_multiplier": "16.81x",
-      "avg_latency_ms": 1.5,
-      "p95_latency_ms": 3.62
+      "avg_latency_ms": 1.53,
+      "p95_latency_ms": 3.13
     },
     "relatedness_and_vault": {
       "benchmark": "contract_relatedness_and_verbatim_vault",
       "n_triples": 15,
       "top1_causal_sibling_accuracy_pct": 100,
       "avg_separation_margin_pct_pts": 28,
-      "avg_relatedness_latency_ms": 0.41,
+      "avg_relatedness_latency_ms": 0.39,
       "vault_rooms_tested": 20,
-      "vault_encrypt_ms": 105.89,
-      "vault_decrypt_ms": 92.32,
+      "vault_encrypt_ms": 109.48,
+      "vault_decrypt_ms": 87.79,
       "vault_plaintext_leaks": 0,
       "vault_exact_restored": "20/20"
     }

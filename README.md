@@ -41,7 +41,7 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
 | **LogicBench (`n=50`)** | 88.0% (44/50) | **96.0% (48/50)** | **+8.0%**, 0 regressions (default reasoning `9/10 -> 10/10`) |
 | **LongMemEval (`n=16`)** | 43.8% (7/16) | **68.8% (11/16)** | **+25.0%** with **42.9% fewer tokens** (`1.75M -> 1.00M`) |
 | **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
-| **Automated QA Suite (`npm test`)** | — | **97 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 provenance, search & min-cut split |
+| **Automated QA Suite (`npm test`)** | — | **98 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 polarity guard, search & min-cut split |
 
 *(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*
 
@@ -94,7 +94,7 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
 
 ## Quickstart
 
-### 1. Run the Automated QA Suite (97 checks)
+### 1. Run the Automated QA Suite (98 checks)
 ```bash
 git clone https://github.com/bstewlipsey/penny-exocortex.git
 cd penny-exocortex

@@ -122,7 +122,9 @@ function benchWritePathGrounding() {
     treatment_drift_containment_pct: r2((driftCapped / 7) * 100),
     faithful_immediate_ground_pct: r2((faithfulGrounded / 10) * 100),
     negation_flip_caught_by_keyword_only: `${negFlipCaughtByKeyword}/3`,
-    negation_flip_note: 'Keyword overlap alone cannot catch polarity flips (Always vs Never); Origin pointer + human approval / optional 2nd-model check remains essential.',
+    negation_flip_note: negFlipCaughtByKeyword === 3
+      ? 'Deterministic polarity/negation guard caught all 3 polarity flips (Always vs Never / Allow vs Forbid) in <1ms with 0 LLM tokens; Origin receipt + human approval still catches subtler semantic paraphrases.'
+      : 'Keyword overlap alone cannot catch polarity flips (Always vs Never); Origin pointer + human approval / optional 2nd-model check remains essential.',
     ranking_containment_control: `${rankingWinsControl}/7`,
     ranking_containment_treatment: `${rankingWinsTreatment}/7`,
     avg_latency_ms: r2(mean(latMs)),

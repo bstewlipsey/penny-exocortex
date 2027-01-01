@@ -66,34 +66,56 @@
       .filter(t => t.length >= 3 && !GROUNDING_STOPWORDS.has(t));
   }
 
+  const NEGATIVE_POLARITY_RE = /\b(?:never|forbid|forbidden|prohibit|prohibited|ban|banned|disallow|disallowed|block|blocked|deny|denied|must\s+not|cannot|can't|do\s+not|don't|should\s+not|shouldn't|not\s+allowed|no\s+longer)\b/i;
+  const POSITIVE_POLARITY_RE = /\b(?:always|allow|allowed|permit|permitted|enable|enabled|must\s+always|grant|granted|authorize|authorized)\b/i;
+
   function evaluateWritePathGrounding(room) {
     const r = (room && typeof room === 'object') ? room : {};
     if (r.state === 'VERIFIED_COLLAPSED' || r.grounding_status === 'VERIFIED_GROUNDED') {
-      return { grounded: true, status: 'VERIFIED_GROUNDED', overlap_pct: 100 };
+      return { grounded: true, status: 'VERIFIED_GROUNDED', overlap_pct: 100, polarity_mismatch: false, polarity_detail: null };
     }
     if (r.grounding_status === 'GROUNDED') {
-      return { grounded: true, status: 'GROUNDED', overlap_pct: 100 };
+      return { grounded: true, status: 'GROUNDED', overlap_pct: 100, polarity_mismatch: false, polarity_detail: null };
     }
     const verbatim = String(r.origin_user_verbatim || '').trim();
     if (!verbatim) {
-      return { grounded: false, status: 'PROBATION', overlap_pct: 0 };
+      return { grounded: false, status: 'PROBATION', overlap_pct: 0, polarity_mismatch: false, polarity_detail: null };
     }
     const srcTerms = Array.from(new Set(tokenizeGroundingTerms(verbatim)));
     if (!srcTerms.length) {
-      return { grounded: false, status: 'PROBATION', overlap_pct: 0 };
+      return { grounded: false, status: 'PROBATION', overlap_pct: 0, polarity_mismatch: false, polarity_detail: null };
     }
-    const targetCorpus = [r.title, r.subject, r.body, r.ste_spec, r.reason].filter(Boolean).join(' ');
+    const claimCorpus = [r.title, r.subject, r.body, r.ste_spec].filter(Boolean).join(' ');
+    const targetCorpus = [claimCorpus, r.reason].filter(Boolean).join(' ');
     const targetSet = new Set(tokenizeGroundingTerms(targetCorpus));
     let matched = 0;
     for (const term of srcTerms) {
       if (targetSet.has(term)) matched++;
     }
     const overlapPct = Math.round((matched / srcTerms.length) * 100);
-    const grounded = overlapPct >= 35;
+
+    // Deterministic polarity/negation guard (catches Always vs Never / Allow vs Forbid flips)
+    const srcNeg = NEGATIVE_POLARITY_RE.test(verbatim);
+    const srcPos = POSITIVE_POLARITY_RE.test(verbatim);
+    const dstNeg = NEGATIVE_POLARITY_RE.test(claimCorpus);
+    const dstPos = POSITIVE_POLARITY_RE.test(claimCorpus);
+    let polarityMismatch = false;
+    let polarityDetail = null;
+    if ((srcNeg && !srcPos) && !dstNeg) {
+      polarityMismatch = true;
+      polarityDetail = dstPos ? 'verbatim=negative vs draft=positive' : 'verbatim=negative vs draft=dropped_negation';
+    } else if ((srcPos && !srcNeg) && (dstNeg && !dstPos)) {
+      polarityMismatch = true;
+      polarityDetail = 'verbatim=positive vs draft=negative';
+    }
+
+    const grounded = !polarityMismatch && overlapPct >= 35;
     return {
       grounded,
       status: grounded ? 'GROUNDED' : 'PROBATION',
-      overlap_pct: overlapPct
+      overlap_pct: overlapPct,
+      polarity_mismatch: polarityMismatch,
+      polarity_detail: polarityDetail
     };
   }
 

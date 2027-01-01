@@ -4392,6 +4392,38 @@ async function runV37WritePathAndChatLedgerSuite(errorCodesSet, warnings) {
     return 'verbatim receipts tokenized & restored losslessly';
   });
 
+  await s.runCheck('Polarity/negation guard catches Always-vs-Never flip and allows matching negative draft', () => {
+    const flip = Engine.evaluateWritePathGrounding({
+      title: 'Sunday Email Rule',
+      subject: 'Always email clients on Sundays.',
+      origin_user_verbatim: 'Never email clients on Sundays.'
+    });
+    assert.strictEqual(flip.grounded, false);
+    assert.strictEqual(flip.status, 'PROBATION');
+    assert.strictEqual(flip.polarity_mismatch, true);
+
+    const state = Engine.createInitialConsoleState();
+    Engine.create_fractal_room(state, {
+      id: 'room-v37-flip',
+      title: 'Sunday Email Rule',
+      subject: 'Always email clients on Sundays.',
+      reason: 'Inverted AI summary.',
+      origin_user_verbatim: 'Never email clients on Sundays.'
+    });
+    assert.strictEqual(state.rooms['room-v37-flip'].grounding_status, 'PROBATION');
+    assert.strictEqual(state.rooms['room-v37-flip'].salience_base, Engine.PROBATION_SALIENCE_CAP);
+
+    const good = Engine.evaluateWritePathGrounding({
+      title: 'Sunday Email Rule',
+      subject: 'Never email clients on Sundays.',
+      origin_user_verbatim: 'Never email clients on Sundays.'
+    });
+    assert.strictEqual(good.grounded, true);
+    assert.strictEqual(good.status, 'GROUNDED');
+    assert.strictEqual(good.polarity_mismatch, false);
+    return `flip=${flip.polarity_detail} (sal 0.45), matching negative=GROUNDED`;
+  });
+
   await s.runCheck('HTTP /api/console/chat-history, /api/console/ground-room & MCP penny_pull_chat_history', async () => {
     const testPort = await getFreePort();
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'penny-qa-v37-'));
