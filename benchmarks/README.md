@@ -44,6 +44,32 @@ Raw per-case results are saved to [`v37_upgrade_benchmarks.json`](v37_upgrade_be
 
 ---
 
+## Infinite-Memory Scaling & 3-Way Baseline Comparison (`N = 25..5,000` rooms)
+
+Run both strictly in-memory scaling benchmarks (no API key needed; never mutates `exocortex_console.json`):
+
+```bash
+node scripts/benchmark_infinite_scaling.js
+node scripts/benchmark_vs_baselines.js
+```
+
+Raw per-scale JSON scorecards are saved to [`infinite_scaling_benchmark.json`](infinite_scaling_benchmark.json) and [`penny_vs_baselines_benchmark.json`](penny_vs_baselines_benchmark.json).
+
+At **`N = 5,000` rooms** (`2,022` chat messages, **`1,416,538` raw tokens** ≈ `2,833` book pages):
+
+| System / Baseline | Tokens / Query | Context / Recall | STALE Leak Rate | PROBATION Override Rate | Latency / Size |
+| --- | --- | --- | --- | --- | --- |
+| **Raw 128k LLM Context** | `128,000` (truncated) | Drops **90.96%** of notes | — | — | — |
+| **Raw 1M LLM Context** | `1,000,000` (truncated) | Drops **29.41%** of notes | — | — | — |
+| **Standard Naive TF-IDF RAG (top-5)** | Top-5 full snippets | **`25%`** Top-1 recall | **`35%`** leaked | **`25%`** Top-1 override | — |
+| **Penny V3.7 (`search_rooms` + `pull_room_chat_history`)** | **`817` tokens** (`1,733.8x` smaller) | **`95%` Top-1 / `100%` Top-5** | **`0%`** leaked | **`0%`** Top-1 (`30%` Top-5) | `100.12 ms` query · `8.71 MB` JSON |
+
+**Honest Limitations:**
+- At `N = 1,000+` rooms, Top-1 dipped from `100% -> 95%` (while Top-5 stayed **`100%`**) because substring matching ranked `#884` slightly ahead of `CAL-REEFER-88`.
+- Query latency is **`~100 ms`** at `5,000` rooms due to a linear in-memory JS scan over JSON rooms; migrating search indexing to SQLite FTS5 / an inverted index is planned for `50k+` rooms.
+
+---
+
 ## Tip: Visual Trace Viewer
 
 After running cells in Colab, you can also inspect every single prompt, tool call, Lean 4 proof, and score visually by running:

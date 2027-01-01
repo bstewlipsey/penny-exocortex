@@ -406,6 +406,7 @@
       version: '4.0',
       active_project_id: 'all',
       projects: {},
+      deleted_project_ids: [],
       active_room_id: 'room-general',
       messages: [],
       rooms: {
@@ -1298,6 +1299,9 @@
       version: '4.0',
       active_project_id: String(rawState.active_project_id || 'all').trim() || 'all',
       projects: {},
+      deleted_project_ids: Array.isArray(rawState.deleted_project_ids)
+        ? Array.from(new Set(rawState.deleted_project_ids.map(x => String(x || '').trim()).filter(Boolean)))
+        : [],
       active_room_id: String(rawState.active_room_id || 'room-general'),
       messages: Array.isArray(rawState.messages) ? rawState.messages.slice() : [],
       rooms: {},
@@ -1355,6 +1359,8 @@
       state.projects[pid] = {
         id: pid,
         title: String(pVal.title || pid).trim() || pid,
+        category: classifyProjectCategory(Object.assign({}, pVal, { id: pid })),
+        archived: Boolean(pVal.archived),
         root_room_id: String(pVal.root_room_id || '').trim(),
         description: String(pVal.description || '').trim(),
         core_goal: String(pVal.core_goal || pVal.description || pVal.title || pid).trim(),
@@ -1505,6 +1511,27 @@
     };
   }
 
+  const PROJECT_CATEGORY_ORDER = { active: 0, reference: 1, archive: 2, benchmark: 3 };
+  const VALID_PROJECT_CATEGORIES = new Set(Object.keys(PROJECT_CATEGORY_ORDER));
+
+  function classifyProjectCategory(proj) {
+    if (!proj || typeof proj !== 'object') return 'active';
+    const explicit = String(proj.category || '').trim().toLowerCase();
+    if (VALID_PROJECT_CATEGORIES.has(explicit)) return explicit;
+    const id = String(proj.id || '');
+    const title = String(proj.title || '');
+    if (id === 'proj-benchmark-sandbox' || /^proj-ef-/i.test(id) || /benchmark/i.test(title)) {
+      return 'benchmark';
+    }
+    if (/legacy|archive/i.test(id) || /legacy|archive/i.test(title) || Boolean(proj.archived)) {
+      return 'archive';
+    }
+    if (/showcase|demo|template/i.test(id) || /showcase/i.test(title)) {
+      return 'reference';
+    }
+    return 'active';
+  }
+
   function list_projects(rawState) {
     const state = (rawState && rawState.rooms && !Array.isArray(rawState.rooms))
       ? rawState
@@ -1514,9 +1541,12 @@
     const items = Object.values(projects).map(proj => {
       const pull = computeCompletionPull(state, { project_id: proj.id });
       const scope = getProjectScope(state, proj.id);
+      const category = classifyProjectCategory(proj);
       return {
         id: proj.id,
         title: proj.title,
+        category,
+        archived: Boolean(proj.archived),
         root_room_id: proj.root_room_id,
         description: proj.description || '',
         room_count: scope.room_ids.size,
@@ -1526,6 +1556,12 @@
         is_active: activePid === proj.id,
         updated_at: proj.updated_at
       };
+    });
+    items.sort((a, b) => {
+      const ra = Object.prototype.hasOwnProperty.call(PROJECT_CATEGORY_ORDER, a.category) ? PROJECT_CATEGORY_ORDER[a.category] : 99;
+      const rb = Object.prototype.hasOwnProperty.call(PROJECT_CATEGORY_ORDER, b.category) ? PROJECT_CATEGORY_ORDER[b.category] : 99;
+      if (ra !== rb) return ra - rb;
+      return String(a.title || a.id).localeCompare(String(b.title || b.id));
     });
     return {
       ok: true,
@@ -1570,9 +1606,14 @@
       rootRoomId = created.room.id;
     }
 
+    if (Array.isArray(state.deleted_project_ids)) {
+      state.deleted_project_ids = state.deleted_project_ids.filter(id => id !== pid);
+    }
     state.projects[pid] = {
       id: pid,
       title,
+      category: classifyProjectCategory({ id: pid, title, category: opts && opts.category }),
+      archived: false,
       root_room_id: rootRoomId,
       description: String((opts && opts.description) || reason).trim(),
       core_goal: String((opts && opts.core_goal) || (opts && opts.description) || reason || title).trim(),
@@ -9126,17 +9167,32 @@
       .sort((a, b) => (Date.parse(a.ts || 0) || 0) - (Date.parse(b.ts || 0) || 0))
       .slice(-MAX_STATE_TRACE_ENTRIES);
 
+    const deletedProjectIds = Array.from(new Set([
+      ...(Array.isArray(local.deleted_project_ids) ? local.deleted_project_ids : []),
+      ...(Array.isArray(remote.deleted_project_ids) ? remote.deleted_project_ids : [])
+    ].map(x => String(x || '').trim()).filter(Boolean)));
+    const deletedProjSet = new Set(deletedProjectIds);
+
     const mergedProjects = {};
     const allProjIds = new Set([
       ...Object.keys((local && local.projects) || {}),
       ...Object.keys((remote && remote.projects) || {})
     ]);
     for (const pid of allProjIds) {
+      if (deletedProjSet.has(pid)) continue;
       const pl = local.projects && local.projects[pid];
       const pr = remote.projects && remote.projects[pid];
-      if (!pl) mergedProjects[pid] = cloneJson(pr);
-      else if (!pr) mergedProjects[pid] = cloneJson(pl);
-      else {
+      if (!pl) {
+        const cloneP = cloneJson(pr);
+        cloneP.category = classifyProjectCategory(Object.assign({}, cloneP, { id: pid }));
+        cloneP.archived = Boolean(cloneP.archived);
+        mergedProjects[pid] = cloneP;
+      } else if (!pr) {
+        const cloneP = cloneJson(pl);
+        cloneP.category = classifyProjectCategory(Object.assign({}, cloneP, { id: pid }));
+        cloneP.archived = Boolean(cloneP.archived);
+        mergedProjects[pid] = cloneP;
+      } else {
         const tpl = Date.parse(pl.updated_at || 0) || 0;
         const tpr = Date.parse(pr.updated_at || 0) || 0;
         const winnerProj = cloneJson(tpr >= tpl ? pr : pl);
@@ -9144,15 +9200,51 @@
         if (!winnerProj.output_blueprint && loserProj.output_blueprint) {
           winnerProj.output_blueprint = cloneJson(loserProj.output_blueprint);
         }
+        winnerProj.category = classifyProjectCategory(Object.assign({}, winnerProj, { id: pid }));
+        winnerProj.archived = Boolean(winnerProj.archived);
         mergedProjects[pid] = winnerProj;
       }
     }
 
+    const deletedRoomSet = new Set();
+    if (deletedProjSet.size > 0) {
+      for (const [rid, r] of Object.entries(roomsMap)) {
+        const lPid = local.rooms && local.rooms[rid] && local.rooms[rid].project_id;
+        const rPid = remote.rooms && remote.rooms[rid] && remote.rooms[rid].project_id;
+        if ((r && deletedProjSet.has(r.project_id)) || deletedProjSet.has(lPid) || deletedProjSet.has(rPid)) {
+          deletedRoomSet.add(rid);
+        }
+      }
+      for (const rid of deletedRoomSet) {
+        delete roomsMap[rid];
+      }
+      for (const r of Object.values(roomsMap)) {
+        if (r && Array.isArray(r.child_room_ids) && r.child_room_ids.length) {
+          r.child_room_ids = r.child_room_ids.filter(cid => !deletedRoomSet.has(cid));
+        }
+      }
+    }
+
+    const filteredEdges = deletedRoomSet.size > 0
+      ? edges.filter(e => e && !deletedRoomSet.has(e.source_id) && !deletedRoomSet.has(e.target_id))
+      : edges;
+    const filteredProposals = deletedRoomSet.size > 0
+      ? proposals.filter(p => p && !deletedRoomSet.has(p.room_id) && !deletedRoomSet.has(p.parent_room_id))
+      : proposals;
+
     const tLocal = Date.parse(local.updated_at || 0) || 0;
     const tRemote = Date.parse(remote.updated_at || 0) || 0;
     const maxTs = Math.max(tLocal, tRemote);
-    const activeRoom = (tRemote >= tLocal ? remote.active_room_id : local.active_room_id) || 'room-general';
-    const activeProject = (tRemote >= tLocal ? remote.active_project_id : local.active_project_id) || 'all';
+    let activeRoom = (tRemote >= tLocal ? remote.active_room_id : local.active_room_id) || 'room-general';
+    if (deletedRoomSet.has(activeRoom) || !roomsMap[activeRoom]) {
+      const altRoom = (tRemote >= tLocal ? local.active_room_id : remote.active_room_id) || 'room-general';
+      activeRoom = (!deletedRoomSet.has(altRoom) && roomsMap[altRoom]) ? altRoom : 'room-general';
+    }
+    let activeProject = (tRemote >= tLocal ? remote.active_project_id : local.active_project_id) || 'all';
+    if (deletedProjSet.has(activeProject) || (activeProject !== 'all' && !mergedProjects[activeProject])) {
+      const altProj = (tRemote >= tLocal ? local.active_project_id : remote.active_project_id) || 'all';
+      activeProject = (!deletedProjSet.has(altProj) && (altProj === 'all' || mergedProjects[altProj])) ? altProj : 'all';
+    }
     const contextFloor = Math.min(
       msgs.length,
       Math.max(remapFloor(local.context_floor_seq, localOldToNew), remapFloor(remote.context_floor_seq, remoteOldToNew))
@@ -9162,11 +9254,12 @@
       version: '4.0',
       active_project_id: activeProject,
       projects: mergedProjects,
+      deleted_project_ids: deletedProjectIds,
       active_room_id: activeRoom,
       messages: msgs,
       rooms: roomsMap,
-      edges,
-      proposals,
+      edges: filteredEdges,
+      proposals: filteredProposals,
       pinned_seqs: pinned,
       context_floor_seq: contextFloor,
       trace_log: mergedTraces,

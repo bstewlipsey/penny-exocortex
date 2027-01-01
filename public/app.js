@@ -1252,8 +1252,24 @@ function populateProjectSwitcherDropdown() {
     }
     const sel = typeof document !== 'undefined' ? document.getElementById('project_switcher') : null;
     if (sel) {
+      const groups = [
+        { key: 'active', label: '📁 Active Projects', items: [] },
+        { key: 'reference', label: '📚 Reference', items: [] },
+        { key: 'archive', label: '🗄️ Archive', items: [] },
+        { key: 'benchmark', label: '🧪 Benchmarks', items: [] }
+      ];
+      const groupMap = new Map(groups.map(g => [g.key, g]));
+      for (const p of (listed.projects || [])) {
+        const cat = String(p.category || 'active').toLowerCase();
+        const target = groupMap.get(cat) || groupMap.get('active');
+        target.items.push(p);
+      }
       const optionsHtml = [
-        ...listed.projects.map(p => `<option value="${escapeHtml(p.id)}">📁 ${escapeHtml(p.title)} (${p.verified_count}/${p.total_topics})</option>`),
+        ...groups.filter(g => g.items.length).map(g =>
+          `<optgroup label="${escapeHtml(g.label)}">` +
+          g.items.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${p.verified_count}/${p.total_topics})</option>`).join('') +
+          `</optgroup>`
+        ),
         `<option value="all">🌐 All Isolated Projects</option>`,
         `<option value="__NEW_PROJECT__">➕ + New Project...</option>`
       ].join('');

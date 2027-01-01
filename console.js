@@ -2479,10 +2479,26 @@
     if (!sel || typeof Engine.list_projects !== 'function') return;
     const info = Engine.list_projects(consoleState);
     const activePid = info.active_project_id || 'all';
-    const opts = [`<option value="all"${activePid === 'all' ? ' selected' : ''}>All Projects</option>`];
+    const groups = [
+      { key: 'active', label: 'Active Projects', items: [] },
+      { key: 'reference', label: 'Reference', items: [] },
+      { key: 'archive', label: 'Archive', items: [] },
+      { key: 'benchmark', label: 'Benchmarks', items: [] }
+    ];
+    const groupMap = new Map(groups.map(g => [g.key, g]));
     for (const p of (info.projects || [])) {
-      const selAttr = p.id === activePid ? ' selected' : '';
-      opts.push(`<option value="${escapeHtml(p.id)}"${selAttr}>${escapeHtml(p.title)}</option>`);
+      const cat = String(p.category || 'active').toLowerCase();
+      const target = groupMap.get(cat) || groupMap.get('active');
+      target.items.push(p);
+    }
+    const opts = [`<option value="all"${activePid === 'all' ? ' selected' : ''}>All Projects</option>`];
+    for (const g of groups) {
+      if (!g.items.length) continue;
+      const inner = g.items.map(p => {
+        const selAttr = p.id === activePid ? ' selected' : '';
+        return `<option value="${escapeHtml(p.id)}"${selAttr}>${escapeHtml(p.title)}</option>`;
+      }).join('');
+      opts.push(`<optgroup label="${escapeHtml(g.label)}">${inner}</optgroup>`);
     }
     const nextHtml = opts.join('');
     if (sel.innerHTML !== nextHtml) sel.innerHTML = nextHtml;

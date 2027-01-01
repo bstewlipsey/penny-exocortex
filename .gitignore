@@ -17,6 +17,7 @@ exocortex_p2p_testnet.json
 *.sqlite-*
 exocortex_state.sqlite
 builds/
+audits/
 benchmarks/.venv/
 benchmarks/logs/
 benchmarks/.cache/
