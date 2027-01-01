@@ -142,8 +142,13 @@
   async function refreshFirebaseIdToken() {
     if (fbRefreshPromise) return fbRefreshPromise;
     const auth = getFirebaseAuthState();
-    const apiKey = getFirebaseWebApiKey();
-    if (!auth || !auth.refreshToken || !apiKey) return null;
+    let apiKey = getFirebaseWebApiKey();
+    if (!auth || !auth.refreshToken) return null;
+    if (!apiKey) {
+      await bootstrapFirebaseHostingConfig();
+      apiKey = getFirebaseWebApiKey();
+    }
+    if (!apiKey) return null;
     fbRefreshPromise = (async () => {
       try {
         const body = `grant_type=refresh_token&refresh_token=${encodeURIComponent(auth.refreshToken)}`;
@@ -208,13 +213,16 @@
       const res = await firebaseRtdbFetch(`${getRtdbNamespace()}/settings.json`);
       if (!res || !res.ok) return null;
       const data = await res.json();
-      if (data && typeof data === 'object' && data.gemini_api_key) {
-        const cloudKey = String(data.gemini_api_key).trim();
-        const curKey = String(localStorage.getItem('exocortex_gemini_key') || '').trim();
-        if (cloudKey && (!curKey || curKey === DEFAULT_GEMINI_KEY)) {
-          localStorage.setItem('exocortex_gemini_key', cloudKey);
-          renderDrawer();
-        }
+      const curKey = String(localStorage.getItem('exocortex_gemini_key') || '').trim();
+      const cloudKey = (data && typeof data === 'object' && data.gemini_api_key)
+        ? String(data.gemini_api_key).trim()
+        : '';
+      if (cloudKey && (!curKey || curKey === DEFAULT_GEMINI_KEY)) {
+        localStorage.setItem('exocortex_gemini_key', cloudKey);
+        renderDrawer();
+      } else if (!cloudKey && curKey && curKey !== DEFAULT_GEMINI_KEY) {
+        // Backfill already-saved phone/browser key up to owner-locked Firebase settings
+        await pushCloudSettingsToFirebase({ gemini_api_key: curKey });
       }
       return data;
     } catch (_) {
@@ -222,8 +230,8 @@
     }
   }
 
-  async function pushCloudSettingsToFirebase(patch = {}) {
-    if (!getFirebaseAuthState()) return false;
+  async function pushCloudSettingsToFirebaseDetailed(patch = {}) {
+    if (!getFirebaseAuthState()) return { ok: false, reason: 'not signed in' };
     try {
       const payload = Object.assign({}, patch, { updated_at: new Date().toISOString() });
       const res = await firebaseRtdbFetch(`${getRtdbNamespace()}/settings.json`, {
@@ -231,10 +239,17 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      return Boolean(res && res.ok);
-    } catch (_) {
-      return false;
+      if (!res) return { ok: false, reason: 'auth token expired' };
+      if (!res.ok) return { ok: false, status: res.status, reason: `HTTP ${res.status}` };
+      return { ok: true, status: res.status };
+    } catch (err) {
+      return { ok: false, reason: (err && err.message) ? err.message : 'network error' };
     }
+  }
+
+  async function pushCloudSettingsToFirebase(patch = {}) {
+    const r = await pushCloudSettingsToFirebaseDetailed(patch);
+    return Boolean(r && r.ok);
   }
 
   function saveLocalConsoleState() {
@@ -1023,10 +1038,18 @@
     const base_url = String(document.getElementById('drawer_llm_url')?.value || '').trim();
     const api_key = String(document.getElementById('drawer_gemini_key')?.value || '').trim();
     const tokenize_before_llm = Boolean(document.getElementById('drawer_llm_tokenize')?.checked);
+    const keyStatus = document.getElementById('drawer_key_status');
     localStorage.setItem(LLM_CONFIG_STORAGE_KEY, JSON.stringify({ provider, model, base_url, tokenize_before_llm }));
+    let cloudSyncResult = null;
     if (provider === 'gemini' && api_key) {
       localStorage.setItem('exocortex_gemini_key', api_key);
-      await pushCloudSettingsToFirebase({ gemini_api_key: api_key });
+      if (getFirebaseAuthState()) {
+        if (keyStatus) {
+          keyStatus.textContent = 'Syncing key to Firebase Cloud...';
+          keyStatus.className = 'drawer-status';
+        }
+        cloudSyncResult = await pushCloudSettingsToFirebaseDetailed({ gemini_api_key: api_key });
+      }
     }
     if (serverOnline && !isHostedOnFirebase()) {
       await serverFetch('/api/llm/config', {
@@ -1036,7 +1059,19 @@
       }).catch(() => {});
     }
     window.dismissConsoleError();
+    if (cloudSyncResult && !cloudSyncResult.ok) {
+      renderDrawer();
+      if (keyStatus) {
+        keyStatus.textContent = `Saved on phone only — Cloud sync failed (${cloudSyncResult.reason || 'error'}). Try Sign Out & Sign In.`;
+        keyStatus.className = 'drawer-status warn';
+      }
+      return;
+    }
     renderDrawer();
+    if (cloudSyncResult && cloudSyncResult.ok && keyStatus) {
+      keyStatus.textContent = 'Connected (Synced to Firebase Cloud)';
+      keyStatus.className = 'drawer-status ok';
+    }
     window.toggleDrawer(false);
   };
 
