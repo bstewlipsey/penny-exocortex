@@ -77,6 +77,29 @@ Raw scorecards are saved to [`infinite_scaling_benchmark.json`](infinite_scaling
 
 ---
 
+## Live 4-Model Multi-Tier Gemini A/B Benchmark (`n = 100` per model, `800` API calls)
+
+Run the pure-Node live A/B benchmark against any comma-separated Gemini model list (`GEMINI_API_KEY` env var or saved local/Firebase settings, strictly in-memory — never logged or persisted):
+
+```bash
+node scripts/benchmark_live_llm_ab.js --n 100 --concurrency 6
+```
+
+Raw per-model scorecard is saved to [`live_llm_ab_n100.json`](live_llm_ab_n100.json) (`50` Memory & Knowledge Updates + `50` Formal Logic & Contradiction per model, 303-room corpus).
+
+| Model | Memory (n=50) | Logic (n=50) | Total (n=100) | Control Prompt Tok | +Penny Prompt Tok | Token Savings | Memory Avg Latency |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **`gemini-3.5-flash-lite`** | `98% -> 100%` | `100% -> 100%` | `99% -> 100%` (`+1 pt`) | `511,907` | **`25,058`** | **`-95.1%` (`20.4x`)** | `556.9 -> 454.6 ms` (`-18.4%`) |
+| **`gemini-3.6-flash`** | `98% -> 100%` | `100% -> 100%` | `99% -> 100%` (`+1 pt`) | `511,907` | **`25,058`** | **`-95.1%` (`20.4x`)** | `1,835.4 -> 1,383.7 ms` (`-24.6%`) |
+| **`gemini-3.8-flash`** | `100% -> 100%` | `100% -> 100%` | `100% -> 100%` (`+0 pt`) | `511,907` | **`25,058`** | **`-95.1%` (`20.4x`)** | `2,719.6 -> 2,017.1 ms` (`-25.8%`) |
+| **`gemini-4-hydrogen`** | `100% -> 100%` | `100% -> 100%` | `100% -> 100%` (`+0 pt`) | `498,340` | **`27,929`** | **`-94.4%` (`17.8x`)** | `1,709.6 -> 1,472.3 ms` (`-13.9%`) |
+
+**Honest Interpretation:**
+- On this clean ~10k-token transcript, all 4 modern Gemini models already score `98–100%` without Penny. The headline win here is **`-94.4% to -95.1%` real billed API prompt tokens (`17.8x–20.4x` cheaper)** and **`13.9%–25.8%` faster Memory responses**, while lifting both smaller Flash models from `98% -> 100%` on Memory.
+- Contrast with messier multi-session updates in Colab Inspect AI **LongMemEval (`n=16`, `gemini-3.5-flash-lite`)**, where accuracy jumped **`43.8% -> 68.8%` (`+25 pts`)**, and **`N = 25,000` rooms (`7.12M` raw tokens)**, where raw 128k/200k/1M windows physically drop `98.2% / 97.2% / 86.0%` of notes.
+
+---
+
 ## Tip: Visual Trace Viewer
 
 After running cells in Colab, you can also inspect every single prompt, tool call, Lean 4 proof, and score visually by running:

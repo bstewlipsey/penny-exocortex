@@ -43,6 +43,7 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
 | **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
 | **Infinite-Memory Scaling & Naive RAG Baseline (`N=25,000` rooms / `7.12M` tok)** | 128k drops 98.2% · 200k drops 97.19% · 1M drops 85.95% · Naive RAG: 30% Top-1, 35% STALE leaks | **834 tokens** (`8,531.5x` smaller), **100% Top-1 / 100% Top-5**, **0% STALE leaks** | `0%` PROBATION Top-1 override, `199.7ms` warm / `1,908.2ms` cold ([full details](benchmarks/README.md)) |
 | **30-Case Logic, Real Lean 4.37.0 & Investigator (`n=30`)** | — | **30/30 (100%)** | STE+Lean 4 `12/12` (`1.36s` avg), Lock+Spec Guard `6/6`, Investigator Lenses `12/12` (`18.1ms`) |
+| **Live 4-Model Gemini A/B (`n=100` each, `800` API calls)** | `99%–100%` (`498k–512k` prompt tok) | **`100%` on all 4 models** (`25k–28k` prompt tok) | **`-94.4% to -95.1%` real billed tokens (`17.8x–20.4x`)**, `-14% to -26%` Memory latency ([full table](benchmarks/README.md)) |
 | **Automated QA Suite (`npm test`)** | — | **100 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 polarity guard, search, min-cut split & Investigator Domain Lens |
 
 *(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*

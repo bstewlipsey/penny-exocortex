@@ -31,58 +31,69 @@
 
     <div class="chat-body">
       <main id="feed_column" class="feed-column">
-        <section id="console_diagnostics_panel" class="diagnostics-panel" aria-label="6-Metric Emotion Comparator and Focus Filter" hidden>
+        <section id="console_diagnostics_panel" class="diagnostics-panel" aria-label="Focus Diagnostics and Filter Guide" hidden>
           <div class="diag-header">
             <div class="diag-title-group">
-              <strong>6-Metric Emotion Comparator &amp; Focus Compass</strong>
+              <strong>Focus Diagnostics &amp; Filter Guide</strong>
               <span id="diag_summary_kpis" class="diag-kpis"></span>
             </div>
-            <button type="button" class="banner-btn secondary" onclick="toggleDiagnosticsPanel(false)" aria-label="Close Focus Compass">✕</button>
+            <button type="button" class="banner-btn secondary diag-close-btn" onclick="toggleDiagnosticsPanel(false)" aria-label="Close Focus Diagnostics">✕</button>
           </div>
 
-          <div class="diag-lens-bar" role="group" aria-label="Emotion lens presets">
-            <button type="button" class="diag-lens-pill" data-lens="penny_ready" aria-pressed="false" onclick="toggleDiagnosticsLens('penny_ready')">🎯 Penny Ready <span class="diag-lens-count">0</span></button>
-            <button type="button" class="diag-lens-pill" data-lens="needs_human" aria-pressed="false" onclick="toggleDiagnosticsLens('needs_human')">👀 Needs Human <span class="diag-lens-count">0</span></button>
-            <button type="button" class="diag-lens-pill" data-lens="silently_outdated" aria-pressed="false" onclick="toggleDiagnosticsLens('silently_outdated')">⏰ Silently Outdated <span class="diag-lens-count">0</span></button>
-            <button type="button" class="diag-lens-pill" data-lens="spinning_wheels" aria-pressed="false" onclick="toggleDiagnosticsLens('spinning_wheels')">🌀 Spinning Wheels <span class="diag-lens-count">0</span></button>
-            <button type="button" class="diag-lens-pill" data-lens="unproven_core" aria-pressed="false" onclick="toggleDiagnosticsLens('unproven_core')">💣 Unproven Core <span class="diag-lens-count">0</span></button>
+          <div id="diag_explainer_bar" class="diag-explainer" role="status" aria-live="polite">
+            <span id="diag_explainer_text">Showing all active rooms. Tap a quick filter below to narrow down what needs your attention.</span>
+            <button type="button" id="diag_reset_btn" class="diag-reset-btn" onclick="resetDiagnosticsFilters()" hidden>Reset Filters</button>
           </div>
 
-          <div class="diag-controls" role="group" aria-label="Deterministic focus filters">
-            <div class="diag-filter-pills">
-              <button type="button" class="diag-pill" data-owner="ALL" aria-pressed="true" onclick="setDiagnosticsFilter('owner', 'ALL')">All</button>
-              <button type="button" class="diag-pill" data-owner="PENNY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'PENNY')">Penny Turn</button>
-              <button type="button" class="diag-pill" data-owner="HUMAN" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'HUMAN')">Human Turn</button>
-              <button type="button" class="diag-pill" data-owner="ZONE" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'ZONE')">Raw Zone</button>
-              <button type="button" class="diag-pill" data-owner="COLLAPSE_READY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'COLLAPSE_READY')">Solid</button>
-              <button type="button" id="diag_entropy_toggle" class="diag-pill" aria-pressed="false" onclick="toggleHighEntropyFilter()">High Entropy ≥ 45%</button>
+          <div class="diag-lens-bar" role="group" aria-label="Quick focus lenses (swipe horizontally on mobile)">
+            <button type="button" class="diag-lens-pill" data-lens="penny_ready" aria-pressed="false" onclick="toggleDiagnosticsLens('penny_ready')" title="Your goals are clear — Penny can verify or finish these without bothering you">🎯 Penny Ready <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="needs_human" aria-pressed="false" onclick="toggleDiagnosticsLens('needs_human')" title="Blocked on your decision, approval, or plain-English goal">👀 Needs Human <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="silently_outdated" aria-pressed="false" onclick="toggleDiagnosticsLens('silently_outdated')" title="An upstream dependency changed after this room was built">⏰ Outdated <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="spinning_wheels" aria-pressed="false" onclick="toggleDiagnosticsLens('spinning_wheels')" title="Edited repeatedly without converging to a verified rule">🌀 Spinning Wheels <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="unproven_core" aria-pressed="false" onclick="toggleDiagnosticsLens('unproven_core')" title="High-impact rooms that still lack a Lean 4 proof">💣 Unproven Core <span class="diag-lens-count">0</span></button>
+          </div>
+
+          <details id="diag_filters_details" class="diag-disclosure">
+            <summary class="diag-disclosure-summary">⚙️ More Filters, Search &amp; Sort <span id="diag_active_filter_badge" class="diag-filter-badge" hidden></span></summary>
+            <div class="diag-controls" role="group" aria-label="Deterministic focus filters">
+              <div class="diag-filter-pills">
+                <button type="button" class="diag-pill" data-owner="ALL" aria-pressed="true" onclick="setDiagnosticsFilter('owner', 'ALL')">All</button>
+                <button type="button" class="diag-pill" data-owner="PENNY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'PENNY')">Penny Turn</button>
+                <button type="button" class="diag-pill" data-owner="HUMAN" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'HUMAN')">Human Turn</button>
+                <button type="button" class="diag-pill" data-owner="ZONE" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'ZONE')">Raw Zone</button>
+                <button type="button" class="diag-pill" data-owner="COLLAPSE_READY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'COLLAPSE_READY')">Solid</button>
+                <button type="button" id="diag_entropy_toggle" class="diag-pill" aria-pressed="false" onclick="toggleHighEntropyFilter()">Messy (Entropy ≥ 45%)</button>
+              </div>
+              <input type="search" id="diag_search_input" class="diag-search-input" placeholder="Search rooms or topics..." aria-label="Search nodes by topic" oninput="setDiagnosticsFilter('search', this.value)">
+              <label class="diag-sort-label">
+                <span>Sort:</span>
+                <select id="diag_sort_select" onchange="setDiagnosticsFilter('sort_by', this.value)">
+                  <option value="focus_priority">Focus Priority</option>
+                  <option value="entropy_desc">Most Messy (Entropy)</option>
+                  <option value="rigor_asc">Lowest Proof Rigor (Y)</option>
+                  <option value="alignment_asc">Lowest Goal Fit (X)</option>
+                  <option value="belief_asc">Lowest Belief %</option>
+                  <option value="blast_desc">Highest Blast Radius %</option>
+                  <option value="freshness_asc">Least Fresh Upstream</option>
+                  <option value="human_asc">Needs Your Sign-Off</option>
+                  <option value="churn_desc">Highest Churn %</option>
+                  <option value="convergence_asc">Lowest Convergence %</option>
+                  <option value="modified_desc">Recently Modified</option>
+                </select>
+              </label>
             </div>
-            <input type="search" id="diag_search_input" class="diag-search-input" placeholder="Search nodes / topics..." aria-label="Search nodes by topic" oninput="setDiagnosticsFilter('search', this.value)" style="font-size:0.78rem;padding:4px 8px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:6px;min-width:170px;">
-            <label class="diag-sort-label">
-              <span>Sort:</span>
-              <select id="diag_sort_select" onchange="setDiagnosticsFilter('sort_by', this.value)">
-                <option value="focus_priority">Focus Priority</option>
-                <option value="entropy_desc">Highest Entropy</option>
-                <option value="rigor_asc">Lowest Rigor (Y)</option>
-                <option value="alignment_asc">Lowest Alignment (X)</option>
-                <option value="belief_asc">Lowest Belief %</option>
-                <option value="blast_desc">Highest Blast Radius %</option>
-                <option value="freshness_asc">Least Fresh Upstream</option>
-                <option value="human_asc">Lowest Human Sign-Off</option>
-                <option value="churn_desc">Highest Churn %</option>
-                <option value="convergence_asc">Lowest Convergence %</option>
-                <option value="modified_desc">Recently Modified</option>
-              </select>
-            </label>
-          </div>
+          </details>
 
           <div class="diag-layout">
-            <div id="diag_scatter_svg_wrap" class="diag-scatter-wrap"></div>
+            <details id="diag_map_details" class="diag-disclosure diag-map-disclosure">
+              <summary class="diag-disclosure-summary">🗺️ 2D Focus Map (Goal Fit vs. Proof)</summary>
+              <div id="diag_scatter_svg_wrap" class="diag-scatter-wrap"></div>
+            </details>
 
             <div class="diag-table-wrap" role="region" aria-labelledby="diag_table_caption" tabindex="0">
               <p id="diag_sort_status" role="status" class="visually-hidden"></p>
               <table id="penny_diag_table" class="diag-table">
-                <caption id="diag_table_caption">Node Integrity &amp; 6-Metric Emotion Comparator</caption>
+                <caption id="diag_table_caption">Rooms &amp; Focus Health (tap a room name to open it)</caption>
                 <thead>
                   <tr>
                     <th scope="col" data-type="text"><button type="button" commandfor="penny_diag_table" command="--sort" aria-description="Sortable">Room</button></th>

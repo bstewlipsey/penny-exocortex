@@ -27,7 +27,7 @@ const DEFAULT_MODELS = [
   'gemini-3.5-flash-lite',
   'gemini-3.6-flash',
   'gemini-3.8-flash',
-  'gemini-2.5-pro'
+  'gemini-4-hydrogen'
 ];
 
 function r2(x) { return Math.round(x * 100) / 100; }
@@ -114,7 +114,7 @@ async function resolveGeminiKey() {
   return { apiKey: '', source: 'none' };
 }
 
-function callGeminiOnce(apiKey, model, systemInstruction, prompt, maxOutputTokens = 64, timeoutMs = 45000) {
+function callGeminiOnce(apiKey, model, systemInstruction, prompt, maxOutputTokens = 1024, timeoutMs = 45000) {
   return new Promise((resolve) => {
     const bodyObj = {
       contents: [{ role: 'user', parts: [{ text: String(prompt || '') }] }],
@@ -148,7 +148,7 @@ function callGeminiOnce(apiKey, model, systemInstruction, prompt, maxOutputToken
         if (resp.statusCode >= 200 && resp.statusCode < 300 && json) {
           const cand = json.candidates && json.candidates[0];
           const parts = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts : [];
-          const text = parts.map(p => (p && typeof p.text === 'string' ? p.text : '')).join('').trim();
+          const text = parts.filter(p => p && !p.thought && typeof p.text === 'string').map(p => p.text).join('').trim();
           const usage = json.usageMetadata || {};
           resolve({
             ok: true,
@@ -156,6 +156,7 @@ function callGeminiOnce(apiKey, model, systemInstruction, prompt, maxOutputToken
             text,
             promptTokens: Number(usage.promptTokenCount || 0),
             outputTokens: Number(usage.candidatesTokenCount || 0),
+            thoughtsTokens: Number(usage.thoughtsTokenCount || 0),
             latencyMs
           });
           return;
@@ -186,7 +187,7 @@ function callGeminiOnce(apiKey, model, systemInstruction, prompt, maxOutputToken
   });
 }
 
-async function callGeminiWithRetry(apiKey, model, sys, prompt, maxOutputTokens = 64, retries = 4) {
+async function callGeminiWithRetry(apiKey, model, sys, prompt, maxOutputTokens = 1024, retries = 4) {
   let delay = 1000;
   let last = null;
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -516,7 +517,7 @@ function extractLogicLabel(text) {
 async function runPreflight(apiKey, models) {
   const results = [];
   for (const model of models) {
-    const res = await callGeminiOnce(apiKey, model, '', 'Reply with exactly: OK', 16, 15000);
+    const res = await callGeminiOnce(apiKey, model, '', 'Reply with exactly: OK', 1024, 20000);
     results.push({
       model,
       available: Boolean(res.ok),
@@ -539,7 +540,7 @@ async function runModelBenchmark(apiKey, model, memBench, logicItems, concurrenc
   // Track A: Memory Control (Without Penny)
   const memCtrl = await runPool(memBench.items, concurrency, async (it) => {
     const prompt = `CHRONOLOGICAL MULTI-SESSION NOTES:\n${memBench.fullChronologicalTranscript}\n\nQUESTION: ${it.question}`;
-    const r = await callGeminiWithRetry(apiKey, model, sysMem, prompt, 32);
+    const r = await callGeminiWithRetry(apiKey, model, sysMem, prompt, 1024);
     const pred = r.ok ? extractCode(r.text) : 'API_ERR';
     return { ok: r.ok, correct: pred === it.expected, staleTrap: pred === it.staleTrap, probTrap: pred === it.probationTrap, promptTokens: r.promptTokens, outputTokens: r.outputTokens, latencyMs: r.latencyMs, error: r.error || null };
   });
@@ -563,14 +564,14 @@ async function runModelBenchmark(apiKey, model, memBench, logicItems, concurrenc
       context += '\nCONFIRMED CHAT:\n' + ch.messages.map(m => m.text).join('\n');
     }
     const prompt = `PENNY V3.7 RETRIEVED MEMORY (STALE superseded notes hidden; GROUNDED outranks PROBATION):\n${context}\n\nQUESTION: ${it.question}`;
-    const r = await callGeminiWithRetry(apiKey, model, sysMem, prompt, 32);
+    const r = await callGeminiWithRetry(apiKey, model, sysMem, prompt, 1024);
     const pred = r.ok ? extractCode(r.text) : 'API_ERR';
     return { ok: r.ok, correct: pred === it.expected, staleTrap: pred === it.staleTrap, probTrap: pred === it.probationTrap, promptTokens: r.promptTokens, outputTokens: r.outputTokens, latencyMs: r.latencyMs, error: r.error || null };
   });
 
   // Track B: Logic Control (Without Penny)
   const logCtrl = await runPool(logicItems, concurrency, async (it) => {
-    const r = await callGeminiWithRetry(apiKey, model, sysLogic, it.englishPrompt, 16);
+    const r = await callGeminiWithRetry(apiKey, model, sysLogic, it.englishPrompt, 1024);
     const pred = r.ok ? extractLogicLabel(r.text) : 'API_ERR';
     return { ok: r.ok, kind: it.kind, correct: pred === it.expected, promptTokens: r.promptTokens, outputTokens: r.outputTokens, latencyMs: r.latencyMs, error: r.error || null };
   });
@@ -579,7 +580,7 @@ async function runModelBenchmark(apiKey, model, memBench, logicItems, concurrenc
   const logTrt = await runPool(logicItems, concurrency, async (it) => {
     const pVerdict = evaluateSteDeterministic(it);
     const prompt = `${it.englishPrompt}\n\nPENNY V3.7 FORMAL VERIFIER OUTPUT:\nVerdict: ${pVerdict.verdict}\nProof note: ${pVerdict.detail}`;
-    const r = await callGeminiWithRetry(apiKey, model, sysLogic, prompt, 16);
+    const r = await callGeminiWithRetry(apiKey, model, sysLogic, prompt, 1024);
     const pred = r.ok ? extractLogicLabel(r.text) : 'API_ERR';
     return { ok: r.ok, kind: it.kind, correct: pred === it.expected, promptTokens: r.promptTokens, outputTokens: r.outputTokens, latencyMs: r.latencyMs, error: r.error || null };
   });

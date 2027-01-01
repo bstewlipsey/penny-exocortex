@@ -2832,7 +2832,57 @@
     const kpisEl = document.getElementById('diag_summary_kpis');
     if (kpisEl && rep && rep.summary) {
       const s = rep.summary;
-      kpisEl.textContent = `Solid ${s.quadrants.TOP_RIGHT} · Penny ${s.quadrants.BOTTOM_RIGHT} · Human ${s.quadrants.TOP_LEFT} · Zone ${s.quadrants.BOTTOM_LEFT} · HighEnt ${s.high_entropy_count}`;
+      kpisEl.textContent = `Solid ${s.quadrants.TOP_RIGHT} · Penny ${s.quadrants.BOTTOM_RIGHT} · Human ${s.quadrants.TOP_LEFT} · Zone ${s.quadrants.BOTTOM_LEFT} · Messy ${s.high_entropy_count}`;
+    }
+
+    const DIAG_LENS_INFO = {
+      penny_ready: '🎯 Penny Ready: Your goals are clear — Penny can verify or finish these without bothering you.',
+      needs_human: '👀 Needs Human: Blocked on your decision, approval, or plain-English goal.',
+      silently_outdated: '⏰ Outdated: An upstream room changed after this room was built.',
+      spinning_wheels: '🌀 Spinning Wheels: Edited repeatedly without settling into a verified rule.',
+      unproven_core: '💣 Unproven Core: High-impact rooms that still need a Lean 4 proof.'
+    };
+    const DIAG_OWNER_INFO = {
+      PENNY: 'Penny Turn: Clear specs waiting on Penny to verify.',
+      HUMAN: 'Human Turn: Needs your choice or approval.',
+      ZONE: 'Raw Zone: Rough notes not yet structured into rules.',
+      COLLAPSE_READY: 'Solid: Aligned and verified — ready to rely on.'
+    };
+    const visibleCount = Array.isArray(rep.items) ? rep.items.length : 0;
+    const hasFilter = (
+      diagFilters.lens !== 'ALL' ||
+      diagFilters.owner !== 'ALL' ||
+      diagFilters.min_entropy !== null ||
+      Boolean(String(diagFilters.search || '').trim())
+    );
+    const activeFilterCount = (
+      (diagFilters.owner !== 'ALL' ? 1 : 0) +
+      (diagFilters.min_entropy !== null ? 1 : 0) +
+      (String(diagFilters.search || '').trim() ? 1 : 0)
+    );
+    const explainerTextEl = document.getElementById('diag_explainer_text');
+    if (explainerTextEl) {
+      let msg = `Showing ${visibleCount} room${visibleCount === 1 ? '' : 's'}. `;
+      if (diagFilters.lens !== 'ALL' && DIAG_LENS_INFO[diagFilters.lens]) {
+        msg += DIAG_LENS_INFO[diagFilters.lens];
+      } else if (diagFilters.owner !== 'ALL' && DIAG_OWNER_INFO[diagFilters.owner]) {
+        msg += DIAG_OWNER_INFO[diagFilters.owner];
+      } else if (diagFilters.min_entropy !== null) {
+        msg += 'Messy filter ON: showing rooms with Entropy ≥ 45%.';
+      } else {
+        msg += 'Swipe the quick pills below to filter what needs you, what Penny can handle, or what is outdated. Tap any room name to open it.';
+      }
+      if (String(diagFilters.search || '').trim()) {
+        msg += ` (Search: "${String(diagFilters.search).trim()}")`;
+      }
+      explainerTextEl.textContent = msg;
+    }
+    const resetBtn = document.getElementById('diag_reset_btn');
+    if (resetBtn) resetBtn.hidden = !hasFilter;
+    const badgeEl = document.getElementById('diag_active_filter_badge');
+    if (badgeEl) {
+      badgeEl.textContent = `${activeFilterCount} active`;
+      badgeEl.hidden = activeFilterCount === 0;
     }
 
     const lensCounts = (rep && rep.summary && rep.summary.lens_counts) ? rep.summary.lens_counts : {};
@@ -2904,7 +2954,30 @@
     const nextOpen = typeof force === 'boolean' ? force : panel.hidden;
     panel.hidden = !nextOpen;
     if (btn) btn.setAttribute('aria-expanded', String(nextOpen));
-    if (nextOpen) renderDiagnosticsPanel();
+    if (nextOpen) {
+      const filterDetails = document.getElementById('diag_filters_details');
+      if (filterDetails && !filterDetails.dataset.initResponsive) {
+        filterDetails.open = window.innerWidth >= 768;
+        filterDetails.dataset.initResponsive = '1';
+      }
+      const mapDetails = document.getElementById('diag_map_details');
+      if (mapDetails && !mapDetails.dataset.initResponsive) {
+        mapDetails.open = window.innerWidth >= 900;
+        mapDetails.dataset.initResponsive = '1';
+      }
+      renderDiagnosticsPanel();
+    }
+  };
+
+  window.resetDiagnosticsFilters = function () {
+    diagFilters.owner = 'ALL';
+    diagFilters.lens = 'ALL';
+    diagFilters.min_entropy = null;
+    diagFilters.search = '';
+    diagFilters.sort_by = 'focus_priority';
+    const searchEl = document.getElementById('diag_search_input');
+    if (searchEl) searchEl.value = '';
+    renderDiagnosticsPanel();
   };
 
   window.setDrawerRoomSearch = function (value) {
