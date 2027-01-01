@@ -47,7 +47,7 @@
 
           <div class="diag-lens-bar" role="group" aria-label="Quick focus lenses (swipe horizontally on mobile)">
             <button type="button" class="diag-lens-pill" data-lens="penny_ready" aria-pressed="false" onclick="toggleDiagnosticsLens('penny_ready')" title="Your goals are clear — Penny can verify or finish these without bothering you">🎯 Penny Ready <span class="diag-lens-count">0</span></button>
-            <button type="button" class="diag-lens-pill" data-lens="needs_human" aria-pressed="false" onclick="toggleDiagnosticsLens('needs_human')" title="Blocked on your decision, approval, or plain-English goal">👀 Needs Human <span class="diag-lens-count">0</span></button>
+            <button type="button" class="diag-lens-pill" data-lens="needs_human" aria-pressed="false" onclick="toggleDiagnosticsLens('needs_human')" title="AI output needs to be compared against your intention or plain-English goal">🎯 Needs Intention <span class="diag-lens-count">0</span></button>
             <button type="button" class="diag-lens-pill" data-lens="silently_outdated" aria-pressed="false" onclick="toggleDiagnosticsLens('silently_outdated')" title="An upstream dependency changed after this room was built">⏰ Outdated <span class="diag-lens-count">0</span></button>
             <button type="button" class="diag-lens-pill" data-lens="spinning_wheels" aria-pressed="false" onclick="toggleDiagnosticsLens('spinning_wheels')" title="Edited repeatedly without converging to a verified rule">🌀 Spinning Wheels <span class="diag-lens-count">0</span></button>
             <button type="button" class="diag-lens-pill" data-lens="unproven_core" aria-pressed="false" onclick="toggleDiagnosticsLens('unproven_core')" title="High-impact rooms that still lack a Lean 4 proof">💣 Unproven Core <span class="diag-lens-count">0</span></button>
@@ -59,7 +59,7 @@
               <div class="diag-filter-pills">
                 <button type="button" class="diag-pill" data-owner="ALL" aria-pressed="true" onclick="setDiagnosticsFilter('owner', 'ALL')">All</button>
                 <button type="button" class="diag-pill" data-owner="PENNY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'PENNY')">Penny Turn</button>
-                <button type="button" class="diag-pill" data-owner="HUMAN" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'HUMAN')">Human Turn</button>
+                <button type="button" class="diag-pill" data-owner="HUMAN" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'HUMAN')">Needs Intention</button>
                 <button type="button" class="diag-pill" data-owner="ZONE" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'ZONE')">Raw Zone</button>
                 <button type="button" class="diag-pill" data-owner="COLLAPSE_READY" aria-pressed="false" onclick="setDiagnosticsFilter('owner', 'COLLAPSE_READY')">Solid</button>
                 <button type="button" id="diag_entropy_toggle" class="diag-pill" aria-pressed="false" onclick="toggleHighEntropyFilter()">Messy (Entropy ≥ 45%)</button>
@@ -75,7 +75,7 @@
                   <option value="belief_asc">Lowest Belief %</option>
                   <option value="blast_desc">Highest Blast Radius %</option>
                   <option value="freshness_asc">Least Fresh Upstream</option>
-                  <option value="human_asc">Needs Your Sign-Off</option>
+                  <option value="human_asc">Needs Intention Check</option>
                   <option value="churn_desc">Highest Churn %</option>
                   <option value="convergence_asc">Lowest Convergence %</option>
                   <option value="modified_desc">Recently Modified</option>

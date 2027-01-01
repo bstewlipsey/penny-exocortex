@@ -1490,7 +1490,7 @@ html, body {
   .diag-table tbody td:nth-child(10)::before { content: "Goal Fit"; }
   .diag-table tbody td:nth-child(12)::before { content: "Messiness"; }
   .diag-table tbody td:nth-child(15)::before { content: "Freshness"; }
-  .diag-table tbody td:nth-child(16)::before { content: "Your Approval"; }
+  .diag-table tbody td:nth-child(16)::before { content: "Intention Match"; }
   .diag-table tbody td:nth-child(17) { grid-column: 1 / -1; }
   .diag-table tbody td:nth-child(17)::before { content: "Updated"; }
 
@@ -1592,7 +1592,7 @@ html, body {
   .diag-table tbody td:nth-child(10)::before { content: "Goal Fit"; }
   .diag-table tbody td:nth-child(12)::before { content: "Messiness"; }
   .diag-table tbody td:nth-child(15)::before { content: "Freshness"; }
-  .diag-table tbody td:nth-child(16)::before { content: "Your Approval"; }
+  .diag-table tbody td:nth-child(16)::before { content: "Intention Match"; }
   .diag-table tbody td:nth-child(17) { grid-column: 1 / -1; }
   .diag-table tbody td:nth-child(17)::before { content: "Updated"; }
 

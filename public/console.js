@@ -2703,7 +2703,7 @@
   function getDiagOwnerShort(owner) {
     if (owner === 'COLLAPSE_READY') return 'Solid';
     if (owner === 'PENNY') return 'Penny';
-    if (owner === 'HUMAN') return 'Human';
+    if (owner === 'HUMAN') return 'Intention';
     return 'Zone';
   }
 
@@ -2801,15 +2801,15 @@
         `<title>${escapeHtml(tip)}</title></circle></g>`;
     }).join('');
 
-    wrap.innerHTML = `<svg class="diag-scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="2D Node Diagnostics Scatter Plot: Human and Goal Alignment on X axis versus Structural and Proof Rigor on Y axis">` +
+    wrap.innerHTML = `<svg class="diag-scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="2D Node Diagnostics Scatter Plot: Intention and Goal Alignment on X axis versus Structural and Proof Rigor on Y axis">` +
       `<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="rgba(15,23,42,0.7)" stroke="#334155" stroke-width="1"/>` +
       `<line x1="${x70}" y1="${padT}" x2="${x70}" y2="${padT + plotH}" stroke="#475569" stroke-dasharray="3 3" stroke-width="1"/>` +
       `<line x1="${padL}" y1="${y70}" x2="${padL + plotW}" y2="${y70}" stroke="#475569" stroke-dasharray="3 3" stroke-width="1"/>` +
-      `<text x="${padL + 4}" y="${padT + 11}" class="diag-quad-lbl">Human (TL)</text>` +
+      `<text x="${padL + 4}" y="${padT + 11}" class="diag-quad-lbl">Intention (TL)</text>` +
       `<text x="${padL + plotW - 4}" y="${padT + 11}" text-anchor="end" class="diag-quad-lbl">Solid (TR)</text>` +
       `<text x="${padL + 4}" y="${padT + plotH - 5}" class="diag-quad-lbl">Zone (BL)</text>` +
       `<text x="${padL + plotW - 4}" y="${padT + plotH - 5}" text-anchor="end" class="diag-quad-lbl">Penny (BR)</text>` +
-      `<text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" class="diag-axis-lbl">Human &amp; Goal Alignment (X%)</text>` +
+      `<text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" class="diag-axis-lbl">Intention &amp; Goal Alignment (X%)</text>` +
       `<text x="11" y="${padT + plotH / 2}" text-anchor="middle" transform="rotate(-90 11 ${padT + plotH / 2})" class="diag-axis-lbl">Proof &amp; I/O Rigor (Y%)</text>` +
       dots +
       `</svg>`;
@@ -2832,19 +2832,19 @@
     const kpisEl = document.getElementById('diag_summary_kpis');
     if (kpisEl && rep && rep.summary) {
       const s = rep.summary;
-      kpisEl.textContent = `Solid ${s.quadrants.TOP_RIGHT} · Penny ${s.quadrants.BOTTOM_RIGHT} · Human ${s.quadrants.TOP_LEFT} · Zone ${s.quadrants.BOTTOM_LEFT} · Messy ${s.high_entropy_count}`;
+      kpisEl.textContent = `Solid ${s.quadrants.TOP_RIGHT} · Penny ${s.quadrants.BOTTOM_RIGHT} · Intention ${s.quadrants.TOP_LEFT} · Zone ${s.quadrants.BOTTOM_LEFT} · Messy ${s.high_entropy_count}`;
     }
 
     const DIAG_LENS_INFO = {
       penny_ready: '🎯 Penny Ready: Your goals are clear — Penny can verify or finish these without bothering you.',
-      needs_human: '👀 Needs Human: Blocked on your decision, approval, or plain-English goal.',
+      needs_human: '🎯 Needs Intention: Needs your stated intention or goal compared against what the AI produced.',
       silently_outdated: '⏰ Outdated: An upstream room changed after this room was built.',
       spinning_wheels: '🌀 Spinning Wheels: Edited repeatedly without settling into a verified rule.',
       unproven_core: '💣 Unproven Core: High-impact rooms that still need a Lean 4 proof.'
     };
     const DIAG_OWNER_INFO = {
       PENNY: 'Penny Turn: Clear specs waiting on Penny to verify.',
-      HUMAN: 'Human Turn: Needs your choice or approval.',
+      HUMAN: 'Needs Intention: Compare your intention against the AI output here.',
       ZONE: 'Raw Zone: Rough notes not yet structured into rules.',
       COLLAPSE_READY: 'Solid: Aligned and verified — ready to rely on.'
     };
@@ -2870,7 +2870,7 @@
       } else if (diagFilters.min_entropy !== null) {
         msg += 'Messy filter ON: showing rooms with Entropy ≥ 45%.';
       } else {
-        msg += 'Swipe the quick pills below to filter what needs you, what Penny can handle, or what is outdated. Tap any room name to open it.';
+        msg += 'Swipe the quick pills below to filter what needs intention, what Penny can handle, or what is outdated. Tap any room name to open it.';
       }
       if (String(diagFilters.search || '').trim()) {
         msg += ` (Search: "${String(diagFilters.search).trim()}")`;
