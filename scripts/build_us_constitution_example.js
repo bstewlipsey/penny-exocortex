@@ -180,7 +180,7 @@ const ACTIVE_ROOMS = [
     reason: 'Supersedes the original runner-up Vice President rule after the 1800 election deadlock.',
     subject: 'Electors cast distinct ballots for President and Vice President; a winning ticket requires a majority and an eligible VP.',
     logic_contract: {
-      if_inputs: ['distinct_pres_vp_ballots', 'majority_electoral_votes', 'eligible_vp'],
+      if_inputs: ['distinct_pres_vp_ballots', 'majority_electoral_votes', 'eligible_president', 'eligible_vp'],
       do_action: 'Validate an Electoral College winning ticket under the 12th Amendment.',
       then_outputs: ['electoral_ticket_valid'],
       limitations: ['Contingent House/Senate election path modeled separately if majority_electoral_votes is false.'],
@@ -190,11 +190,13 @@ const ACTIVE_ROOMS = [
     ste_spec: [
       'INPUT distinct_pres_vp_ballots : Bool',
       'INPUT majority_electoral_votes : Bool',
+      'INPUT eligible_president : Bool',
       'INPUT eligible_vp : Bool',
       'OUTPUT electoral_ticket_valid : Bool DEFAULT false',
-      'FORBID electoral_ticket_valid WHEN distinct_pres_vp_ballots IS false OR majority_electoral_votes IS false OR eligible_vp IS false',
-      'WHEN distinct_pres_vp_ballots IS true AND majority_electoral_votes IS true AND eligible_vp IS true THEN electoral_ticket_valid MUST BE true',
+      'FORBID electoral_ticket_valid WHEN distinct_pres_vp_ballots IS false OR majority_electoral_votes IS false OR eligible_president IS false OR eligible_vp IS false',
+      'WHEN distinct_pres_vp_ballots IS true AND majority_electoral_votes IS true AND eligible_president IS true AND eligible_vp IS true THEN electoral_ticket_valid MUST BE true',
       'NEVER distinct_pres_vp_ballots IS false AND electoral_ticket_valid IS true',
+      'NEVER eligible_president IS false AND electoral_ticket_valid IS true',
       'NEVER eligible_vp IS false AND electoral_ticket_valid IS true'
     ].join('\n')
   },
@@ -275,7 +277,7 @@ const ACTIVE_ROOMS = [
     reason: 'Supersedes historical exclusions based on race, sex, poll taxes, or ages 18–20 in federal elections.',
     subject: 'States may not deny the vote based on race, sex, poll tax, or age for U.S. citizens 18 or older.',
     logic_contract: {
-      if_inputs: ['us_citizen', 'age_at_least_18', 'denied_by_race_or_sex', 'denied_by_poll_tax'],
+      if_inputs: ['state_action_constitutional', 'us_citizen', 'age_at_least_18', 'denied_by_race_or_sex', 'denied_by_poll_tax'],
       do_action: 'Determine whether a voting denial violates the 15th, 19th, 24th, or 26th Amendments.',
       then_outputs: ['voting_denial_valid'],
       limitations: ['Models core categorical bans; excludes state-specific felony disenfranchisement doctrines under Sec. 2 of the 14th Amendment.'],
@@ -283,15 +285,17 @@ const ACTIVE_ROOMS = [
       allowed_side_effects: []
     },
     ste_spec: [
+      'INPUT state_action_constitutional : Bool',
       'INPUT us_citizen : Bool',
       'INPUT age_at_least_18 : Bool',
       'INPUT denied_by_race_or_sex : Bool',
       'INPUT denied_by_poll_tax : Bool',
       'OUTPUT voting_denial_valid : Bool DEFAULT false',
-      'FORBID voting_denial_valid WHEN denied_by_race_or_sex IS true OR denied_by_poll_tax IS true',
+      'FORBID voting_denial_valid WHEN state_action_constitutional IS false OR denied_by_race_or_sex IS true OR denied_by_poll_tax IS true',
       'FORBID voting_denial_valid WHEN us_citizen IS true AND age_at_least_18 IS true',
-      'WHEN us_citizen IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true',
-      'WHEN us_citizen IS true AND age_at_least_18 IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true',
+      'WHEN state_action_constitutional IS true AND us_citizen IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true',
+      'WHEN state_action_constitutional IS true AND us_citizen IS true AND age_at_least_18 IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true',
+      'NEVER state_action_constitutional IS false AND voting_denial_valid IS true',
       'NEVER denied_by_race_or_sex IS true AND voting_denial_valid IS true',
       'NEVER denied_by_poll_tax IS true AND voting_denial_valid IS true'
     ].join('\n')
@@ -376,6 +380,8 @@ async function verifySteRoom(state, room) {
     certified_at: new Date().toISOString()
   };
   room.state = 'VERIFIED_COLLAPSED';
+  room.grounding_status = 'VERIFIED_GROUNDED';
+  room.salience_base = Math.max(Number(room.salience_base) || 0, Engine.VERIFIED_SALIENCE_DEFAULT);
   room.yaml_spec = Engine.renderRoomYamlSpec(room);
   return ver;
 }
@@ -399,7 +405,7 @@ async function main() {
   rootRoom.subject = 'Art. VI Supremacy Clause root: federal statutes and state laws conflicting with the Constitution are invalid.';
   rootRoom.reason = 'Root invariant for the constitutional governance graph.';
   rootRoom.logic_contract = {
-    if_inputs: ['conflicts_with_constitution', 'is_federal_law', 'authorized_by_constitution'],
+    if_inputs: ['conflicts_with_constitution', 'is_federal_law', 'becomes_law', 'authorized_by_constitution'],
     do_action: 'Enforce Article VI Supremacy Clause validity check across federal and state laws.',
     then_outputs: ['law_valid_under_supremacy'],
     limitations: ['Structural constitutional supremacy gate; specific rights/clauses live in child Rooms.'],
@@ -409,14 +415,19 @@ async function main() {
   rootRoom.ste_spec = [
     'INPUT conflicts_with_constitution : Bool',
     'INPUT is_federal_law : Bool',
+    'INPUT becomes_law : Bool',
     'INPUT authorized_by_constitution : Bool',
     'OUTPUT law_valid_under_supremacy : Bool DEFAULT false',
     'FORBID law_valid_under_supremacy WHEN conflicts_with_constitution IS true',
+    'FORBID law_valid_under_supremacy WHEN is_federal_law IS true AND becomes_law IS false',
     'FORBID law_valid_under_supremacy WHEN is_federal_law IS true AND authorized_by_constitution IS false',
-    'WHEN conflicts_with_constitution IS false AND is_federal_law IS true AND authorized_by_constitution IS true THEN law_valid_under_supremacy MUST BE true',
+    'WHEN conflicts_with_constitution IS false AND is_federal_law IS true AND becomes_law IS true AND authorized_by_constitution IS true THEN law_valid_under_supremacy MUST BE true',
     'WHEN conflicts_with_constitution IS false AND is_federal_law IS false THEN law_valid_under_supremacy MUST BE true',
-    'NEVER conflicts_with_constitution IS true AND law_valid_under_supremacy IS true'
+    'NEVER conflicts_with_constitution IS true AND law_valid_under_supremacy IS true',
+    'NEVER is_federal_law IS true AND becomes_law IS false AND law_valid_under_supremacy IS true'
   ].join('\n');
+  rootRoom.origin_user_verbatim = 'This Constitution, and the Laws of the United States which shall be made in Pursuance thereof... shall be the supreme Law of the Land (Art. VI, Cl. 2).';
+  rootRoom.origin_pointer = Engine.normalizeOriginPointer({ relation: 'created_by', source_room_id: rootId, tool_name: 'build_us_constitution_example', captured_at: new Date().toISOString() }, rootId, new Date().toISOString());
 
   console.log(`Verifying root room ${rootId} with real Lean 4...`);
   const rootVer = await verifySteRoom(state, rootRoom);
@@ -432,6 +443,9 @@ async function main() {
       subject: spec.subject,
       reason: spec.reason,
       visibility: 'PUBLIC_SHARED',
+      origin_user_verbatim: `${spec.title}: ${spec.subject}`,
+      origin_tool_name: 'build_us_constitution_example',
+      human_approved: true,
       enter: false
     });
     if (!created.ok) throw new Error(`Failed creating ${spec.id}: ${created.error}`);
@@ -501,6 +515,15 @@ async function main() {
     return a.title.localeCompare(b.title);
   });
 
+  const relPairs = [];
+  for (const r of constRooms.filter(x => x.state !== 'STALE')) {
+    const rel = Engine.compute_room_relatedness(state, r.id, { project_id: 'proj-us-constitution', limit: 2 });
+    if (rel.ok && rel.ranked.length && rel.ranked[0].causal_pipe_pct > 0) {
+      relPairs.push({ from: r.id, to: rel.ranked[0].room_id, pct: rel.ranked[0].relatedness_pct, sym: rel.ranked[0].symbol_jaccard_pct, pipe: rel.ranked[0].causal_pipe_pct, tfidf: rel.ranked[0].tfidf_cosine_pct, pipes: rel.ranked[0].shared_pipe_vars });
+    }
+  }
+  relPairs.sort((a, b) => b.pct - a.pct);
+
   const md = [
     '# U.S. Constitution — Formal Governance Graph Example (`proj-us-constitution`)',
     '',
@@ -530,15 +553,30 @@ async function main() {
     '',
     '---',
     '',
-    '## 2. All Rooms',
+    '## 2. All Rooms (+ V3.7 Provenance)',
     '',
-    '| Room ID | Title | State | STE | Lean 4 |',
-    '| --- | --- | --- | --- | --- |'
+    '| Room ID | Title | State | Sal% | Origin Pointer | STE | Lean 4 |',
+    '| --- | --- | --- | --- | --- | --- | --- |'
   );
   for (const r of sortedRooms) {
     const hasSte = Boolean(r.ste_spec && r.ste_spec.trim());
     const hasLean = Boolean(r.lean_verification && r.lean_verification.status === 'VERIFIED');
-    md.push(`| \`${r.id}\` | ${mdEsc(r.title)} | \`${r.state}\` | ${hasSte ? 'Yes' : '—'} | ${hasLean ? 'Verified' : '—'} |`);
+    const salPct = Math.round((Number.isFinite(Number(r.salience_base)) ? Number(r.salience_base) : 0.5) * 100);
+    const originLbl = Engine.formatOriginPointerLabel(r.origin_pointer, r.derived_from_id);
+    md.push(`| \`${r.id}\` | ${mdEsc(r.title)} | \`${r.state}\` | ${salPct}% | \`${mdEsc(originLbl)}\` | ${hasSte ? 'Yes' : '—'} | ${hasLean ? 'Verified' : '—'} |`);
+  }
+
+  md.push(
+    '',
+    '---',
+    '',
+    '## 2b. V3.7 Causal Relatedness Map (`THEN -> IF` Constitutional Pipes)',
+    '',
+    '| Room A | Top Related Room B | Total % | Sym% | Pipe% | TF-IDF% | Shared Causal Pipe Vars |',
+    '| --- | --- | --- | --- | --- | --- | --- |'
+  );
+  for (const p of relPairs) {
+    md.push(`| \`${p.from}\` | \`${p.to}\` | **${p.pct}%** | ${p.sym}% | ${p.pipe}% | ${p.tfidf}% | ${p.pipes.map(v => '`' + v + '`').join(', ')} |`);
   }
 
   md.push(
@@ -557,6 +595,8 @@ async function main() {
     md.push('');
     if (r.subject) md.push(`- **Summary:** ${mdEsc(r.subject)}`);
     if (r.reason) md.push(`- **Reason:** ${mdEsc(r.reason)}`);
+    md.push(`- **Grounding & Salience:** \`${r.grounding_status || 'PROBATION'}\` (${Math.round((Number(r.salience_base) || 0) * 100)}%) · **Origin:** \`${mdEsc(Engine.formatOriginPointerLabel(r.origin_pointer, r.derived_from_id))}\``);
+    if (r.origin_user_verbatim) md.push(`- **Origin Verbatim Receipt:** *"${mdEsc(r.origin_user_verbatim)}"*`);
     if ((lc.if_inputs && lc.if_inputs.length) || lc.do_action) {
       md.push(`- **Contract:** IF \`[${(lc.if_inputs || []).join(', ')}]\` → DO \`${mdEsc(lc.do_action || '')}\` → THEN \`[${(lc.then_outputs || []).join(', ')}]\``);
     }

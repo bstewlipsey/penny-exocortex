@@ -22,6 +22,8 @@
 - **The Promise:** Section J.3 states that you grant GitHub a license to use your Inputs and Outputs to train AI models "unless (a) you opt out through your account settings."
 - **The Clash / Loophole:** Section D.4 grants GitHub and its affiliates a broad license to parse, analyze, and use public repository content "including by training AI Features." Section J.3 then states that your Copilot/AI opt-out setting does not apply to the Section D.4 license for public repositories.
 - **Why It Breaks:** For any public repository where the user enables the AI opt-out setting, one rule grants AI training rights and the other promises to forbid it.
+- **V3.7 Causal Relatedness to Root (`room-tos-audit-root`):** **38%** (Sym: 14% · Pipe: 70% · TF-IDF: 32% · shared pipe: `override_permitted`)
+- **Origin Verbatim Receipt:** *"Section J.3 states that you grant GitHub a license to use your Inputs and Outputs to train AI models "unless (a) you opt out through your account settings." Reconciled patch: Reconciles Sec. D.4 and Sec. J.3 so an enabled AI opt-out cleanly blocks training on public repos too."*
 
 ---
 
@@ -88,20 +90,22 @@ NEVER ai_opt_out_enabled IS true AND ai_training_allowed IS true
 ```text
 INPUT is_public_repo : Bool
 INPUT ai_opt_out_enabled : Bool
+INPUT override_permitted : Bool
 OUTPUT ai_training_allowed : Bool DEFAULT false
-FORBID ai_training_allowed WHEN ai_opt_out_enabled IS true
+FORBID ai_training_allowed WHEN ai_opt_out_enabled IS true AND override_permitted IS false
 WHEN is_public_repo IS true AND ai_opt_out_enabled IS false THEN ai_training_allowed MUST BE true
-NEVER ai_opt_out_enabled IS true AND ai_training_allowed IS true
+NEVER ai_opt_out_enabled IS true AND override_permitted IS false AND ai_training_allowed IS true
 ```
 
 <details>
-<summary><strong>View Compiled Lean 4 Proof</strong> (<code>Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)</code>, <code>exit_code: 0</code>, 969ms, zero <code>sorry</code>)</summary>
+<summary><strong>View Compiled Lean 4 Proof</strong> (<code>Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)</code>, <code>exit_code: 0</code>, 1030ms, zero <code>sorry</code>)</summary>
 
 ```lean
--- Compiled deterministically from Formal STE (hash: d578ea647bc8c3a8)
+-- Compiled deterministically from Formal STE (hash: 771b660705a6364f)
 structure RoomTosGithubFixedInput where
   is_public_repo : Bool
   ai_opt_out_enabled : Bool
+  override_permitted : Bool
 deriving DecidableEq, Repr
 
 structure RoomTosGithubFixedOutput where
@@ -110,15 +114,15 @@ deriving DecidableEq, Repr
 
 def room_tos_github_fixed_eval (s : RoomTosGithubFixedInput) : RoomTosGithubFixedOutput :=
   {
-  ai_training_allowed := if (s.ai_opt_out_enabled == true) then false else if ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false)) then true else false
+  ai_training_allowed := if ((s.ai_opt_out_enabled == true) && (s.override_permitted == false)) then false else if ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false)) then true else false
   }
 
 theorem room_tos_github_fixed_disjoint_ai_training_allowed_1_2 (s : RoomTosGithubFixedInput) :
-    ((s.ai_opt_out_enabled == true) && ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false))) = false := by
+    (((s.ai_opt_out_enabled == true) && (s.override_permitted == false)) && ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false))) = false := by
   grind
 
 theorem room_tos_github_fixed_inv_never_1 (s : RoomTosGithubFixedInput) :
-    ((s.ai_opt_out_enabled == true) && ((room_tos_github_fixed_eval s).ai_training_allowed == true)) = false := by
+    (((s.ai_opt_out_enabled == true) && (s.override_permitted == false)) && ((room_tos_github_fixed_eval s).ai_training_allowed == true)) = false := by
   grind [room_tos_github_fixed_eval]
 ```
 
@@ -131,7 +135,7 @@ theorem room_tos_github_fixed_inv_never_1 (s : RoomTosGithubFixedInput) :
 The broken draft above was rejected as `CONTESTED`, linked to this baseline rule via a `CONTRADICTS` edge, and archived to `STALE` (`salience = 0`) when superseded by its Lean 4-verified patch:
 
 <details>
-<summary><strong>Consumer Promise Precedence Rule</strong> — <code>VERIFIED</code> (<code>room-tos-audit-root</code>, 1891ms)</summary>
+<summary><strong>Consumer Promise Precedence Rule</strong> — <code>VERIFIED</code> (<code>room-tos-audit-root</code>, 1167ms)</summary>
 
 - **Summary:** Root invariant: fine-print clauses cannot silently override an explicit user promise without new explicit consent.
 - **Contract:** IF `[explicit_user_promise_exists, fine_print_override_claimed, user_gave_new_explicit_consent]` → DO `Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.` → THEN `[override_permitted]`

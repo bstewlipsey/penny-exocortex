@@ -12,7 +12,7 @@ Instead of dumping bloated chat transcripts into a context window and hoping the
 
 Examples are split cleanly into **`examples/md/`** (GitHub-browsable Markdown reports) and **`examples/json/`** (raw Exocortex V4 JSON graphs):
 
-1. **[`examples/md/PENNY_SELF_MODEL.md`](examples/md/PENNY_SELF_MODEL.md)** ([JSON](examples/json/penny_self_model.json)) — Penny modeling its own codebase (**26 Rooms**: 21 `VERIFIED_COLLAPSED` with Formal STE specs + Lean 4 proofs, 5 `STALE` retired/superseded rooms, **31 typed Web edges**).
+1. **[`examples/md/PENNY_SELF_MODEL.md`](examples/md/PENNY_SELF_MODEL.md)** ([JSON](examples/json/penny_self_model.json)) — Penny modeling its own codebase through **V3.7** (**30 Rooms**: 25 `VERIFIED_COLLAPSED` including Modules 12–15 for Graph-Bolt, Swappable LLM/Storage, Provenance/Polarity Guard, Search & Min-Cut Split with `THEN -> IF` causal pipes + Lean 4 proofs, plus 5 `STALE`).
 2. **[`examples/md/US_CONSTITUTION_MODEL.md`](examples/md/US_CONSTITUTION_MODEL.md)** ([JSON](examples/json/us_constitution_model.json)) — Core U.S. Constitutional rules & amendments (**18 Rooms**: 12 `VERIFIED_COLLAPSED` Lean 4 proofs + 6 `STALE` repealed/amended clauses showing `SUPERSEDES` revision history in action).
 3. **Terms of Service Audits** (live contradictions/loopholes caught with exact counterexamples via `ERR_STE_CONTRADICTION` / `ERR_STE_INVARIANT_VIOLATION`, plus Lean 4-verified patches):
    - **GitHub ToS:** [`examples/md/GITHUB_TOS_AUDIT.md`](examples/md/GITHUB_TOS_AUDIT.md) ([JSON](examples/json/github_tos_audit.json))

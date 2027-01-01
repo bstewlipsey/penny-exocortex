@@ -1,7 +1,7 @@
 {
   "version": "4.0",
-  "exported_at": "2026-12-31T17:34:17.142Z",
-  "note": "Sanitized standalone export of Penny (Exocortex V3.6) modeling its own codebase (proj-exocortex-codebase). Personal projects, messages, and credentials are excluded.",
+  "exported_at": "2027-01-01T01:02:41.304Z",
+  "note": "Sanitized, read-only export of Penny (Exocortex V3.7) modeling its own architecture including Modules 12-15 (Graph-Bolt storage, swappable LLMs, write-path provenance + polarity guard, universal search & min-cut split) with real Lean 4 proofs and V3.7 verbatim provenance.",
   "active_project_id": "proj-exocortex-codebase",
   "active_room_id": "room-exo-codebase-root",
   "projects": {
@@ -10,10 +10,10 @@
       "title": "Exocortex Codebase",
       "root_room_id": "room-exo-codebase-root",
       "description": "Live architecture & reality map for building Penny with Penny.",
-      "core_goal": "Enforce deterministic formal verification, Lean 4 proof conformance, Locked Lean Column integrity, non-monotonic abduction tracking, 6+9 Emotion Focus diagnostics, atomic storage and auth security, and unified Console/Visual/MCP parity across Exocortex Penny.",
+      "core_goal": "Enforce deterministic formal verification, Lean 4 proof conformance, Locked Lean Column integrity, Graph-Bolt tokenized-at-rest storage, swappable LLMs, V3.7 write-path provenance + polarity guard, universal topic search, and smart min-cut INV_4 splitting across Exocortex Penny.",
       "output_blueprint": null,
       "created_at": "2026-12-16T00:00:52.300Z",
-      "updated_at": "2026-12-30T04:57:20.848Z"
+      "updated_at": "2027-01-01T01:02:41.304Z"
     }
   },
   "rooms": {
@@ -24,7 +24,7 @@
       "room_role": "auto",
       "forbidden_patterns": [],
       "title": "Exocortex Codebase — Live Architecture & Reality Map",
-      "subject": "Ground-truth map of Penny / Exocortex: unified Visual App (/) and /console over V4.0 Fractal Engine, Lean 4.37.0 verifier, deterministic Code Design Synthesis, 30 MCP tools, Clean Slate thinking-wi...",
+      "subject": "Root map of Penny (Exocortex V3.7): invariants, Lean 4 gate, Graph-Bolt storage, swappable LLMs, write-path provenance, polarity guard, search, and min-cut splits.",
       "body": "Exocortex Codebase Reality Map (Four Pillars Self-Model):\n• Zone (Foreground): /console web UI (console.html + console.js with Clean Slate controls), Terminal TUI (penny_cli.js), and Visual App right chat (#win_ai_chat) capped by MAX_ZONE_TOKENS = 3600.\n• Rooms (Background): Unified exocortex_console.json (V4.0 Fractal Rooms with strict project_id KB isolation across proj-exocortex-codebase, proj-autopitcher, proj-showcase, proj-legacy-v36). Legacy 16.16 MB exocortex_nodes.json is retained only as a read-only backup.\n• Web (Bridges): server.js HTTP/SSE (:3000, dogfood :3001), pc_worker.js Firebase RTDB Cloud Mailbox (/exocortex_v36/* + per-user /users/$uid isolation), and penny-mcp/server.js (30 stdio JSON-RPC tools + live /api/console/notify push).\n• Emotion (Salience/Urgency): Foundation-First Completion Pull (computeRoomUrgency 0–10 with blast-radius discernment & clash deduplication) + What's Next / Missing Details operational completeness detector (analyzeOperationalCompleteness).\n• Code Synthesis & Build: synthesizeRoomCodeDesign, designProjectCode, and project-scoped assembleProjectBuild compile verified rooms into JS/TS/Python artifacts.\n\nWorkspace Directory Map:\n• Exocortex Project/ — Core engine, Node server, Visual App + Console UIs, CLI, MCP, Lean verifier, 13-suite (48-check) QA harness, and seed scripts.\n• external-sample-project/ — Portable Node.js + TypeScript + SQLite WAL freight dispatch app (10/10 automated tests).\n• external-sibling-app/ — Separate backend workspace tracked in external tracker.\n• target_penny/ — Dogfood wrapper running server.js on :3001 (PENNY_TARGET_MODE=1, PENNY_DATA_DIR=target_penny).\n• .agents/plugins/penny-qa/ — Agent plugin wiring penny-qa-mcp and penny-testing skill.\n• Workspace Root — Start_Penny.bat, penny.cmd, legacy external-sample-project index.ts, Code.backup.gs, implementation_plan.md, .clinerules, .claspignore, and sandbox_compare_a/b.\n\nExplore with: /tree, /yaml, /lean-code, /urgent, /next, /missing, /project, /resolve-clash, /trace\n[#61 User] V3.6/ s/last_sync: 2026-12-30 20:04 EST/last_sync: 2026-12-30 20:50 EST/ s/Live on :3000 and https:\\/\\/<YOUR_FIREBASE_PROJECT_ID>.web.app. Ready to resume external-sample-project (proj-autopitcher) inside its isolated project workspace or test friend login on the live site./Phase 1 & 2 shipped locally (p2p_testnet.js, p2p_worker.js, pure-JS Graph-Bolt tokenizer + optional Presidio sidecar, BYO-AI zero-compute Shared Verified Graph, 46 MCP tools, QA 80\\/80 PASS w\\/ Lean 4.37.0). Next: extract standalone public Exocortex repo + README and prepare r\\/LocalLLaMA launch post./\n[#62 User] V3.6/ s/last_sync: 2026-12-30 20:04 EST/last_sync: 2026-12-30 20:50 EST/ s/Live on :3000 and https:\\/\\/<YOUR_FIREBASE_PROJECT_ID>.web.app. Ready to resume external-sample-project (proj-autopitcher) inside its isolated project workspace or test friend login on the live site./Phase 1 & 2 shipped locally (p2p_testnet.js, p2p_worker.js, pure-JS Graph-Bolt tokenizer + optional Presidio sidecar, BYO-AI zero-compute Shared Verified Graph, 46 MCP tools, QA 80\\/80 PASS w\\/ Lean 4.37.0). Next: extract standalone public Exocortex repo + README and prepare r\\/LocalLLaMA launch post./\n[#63 Penny] [Offline Gatekeeper · Exocortex Codebase — Live Architecture & Reality Map] Saved. (3584 Zone tok / 60 faded).",
       "node_goal": "Enforce formal verification, Lean 4 conformance, Locked Lean integrity, Emotion Focus diagnostics, atomic storage, auth security, and Console/Visual/MCP parity across Exocortex Penny.",
       "intention": "Allow deploy when public parity ok and secrets clean; keep handshake valid when body loaded is false and unbound ifs count is 0.",
@@ -100,6 +100,16 @@
       ],
       "parent_room_id": "room-general",
       "derived_from_id": "room-general",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-general",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Ground-truth map of Penny / Exocortex: unified Visual App (/) and /console over V4.0 Fractal Engine, Lean 4.37.0 verifier, deterministic Code Design Synthesis, 30 MCP tools, Clean Slate thinking-wi... — Use Exocortex itself as a living, reason-backed note-taking map of how the Exocortex codebase actually works.",
+      "origin_ai_response": "",
       "reason": "Use Exocortex itself as a living, reason-backed note-taking map of how the Exocortex codebase actually works.",
       "surprisal_note": "Visual App (/), /console, penny_cli.js, and 36 MCP tools share exocortex_engine.js + exocortex_console.json; unified async cached lean_runner.js now serves server.js & penny-mcp/server.js. Phase 1 (AI connection, cloud worker, Lean verifier, security/engine hardening) complete (70/70 QA PASS). Next: Phase 2 (Console/CLI), Phase 3 (Visual App).",
       "rules": [
@@ -148,7 +158,11 @@
         "room-exo-clash-sync-security",
         "room-exo-stale-legacy",
         "room-exo-emotion-compass",
-        "room-exo-locked-lean-abduction-gates"
+        "room-exo-locked-lean-abduction-gates",
+        "room-exo-graph-bolt-storage",
+        "room-exo-swappable-llm",
+        "room-exo-v37-provenance-ledger",
+        "room-exo-v37-search-mincut"
       ],
       "state": "VERIFIED_COLLAPSED",
       "visibility": "PRIVATE_TOKENIZED",
@@ -157,13 +171,15 @@
         46,
         61,
         62,
-        63
+        63,
+        1
       ],
       "premises": [
         "Sec 16 IMPLEMENTED & VERIFIED (2026-12-23): Boundary Contract Handshake & Limitation Pushback (negotiateBoundaryContract) checks L1 if_inputs/then_outputs/limitations on approved edges with body_loaded=false (INV_2 preserved), pushes unmet[] into source logic_contract.unbound_ifs (urgency 8 UNBOUND_CONTRACT_INPUT), auto-clears when covered by another approved edge, and exposes negotiate_contract API + penny_add_edge expected_inputs. (Reason: Eliminate silent cross-module contract mismatches under Zero Blind Loading (INV_2) without loading target room body. Verified by regression test in tests/run_all.js (51/51 pass).)"
       ],
       "salience_base": 0.95,
-      "token_est": 811,
+      "grounding_status": "VERIFIED_GROUNDED",
+      "token_est": 831,
       "lean_verification": {
         "backend": "lean4",
         "engine": "local_lean4",
@@ -217,9 +233,9 @@
         "verified_conformance": null,
         "updated_at": "2026-12-25T10:22:50.105Z"
       },
-      "updated_at": "2026-12-31T01:51:09.689Z",
+      "updated_at": "2027-01-01T01:02:47.808Z",
       "last_entered_at": "2026-12-31T01:51:08.594Z",
-      "yaml_spec": "id: room-exo-codebase-root\ntitle: \"Exocortex Codebase — Live Architecture & Reality Map\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Use Exocortex itself as a living, reason-backed note-taking map of how the Exocortex codebase actually works.\"\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-exocortex-codebase\nnode_goal: \"Enforce formal verification, Lean 4 conformance, Locked Lean integrity, Emotion Focus diagnostics, atomic storage, auth security, and Console/Visual/MCP parity across Exocortex Penny.\"\nintention: \"Allow deploy when public parity ok and secrets clean; keep handshake valid when body loaded is false and unbound ifs count is 0.\"\nbelief: \"Penny root invariants guarantee public parity, clean secrets, zero blind body loading, and zero unbound ifs.\"\nmodified_at: \"2026-12-30T04:57:29.624Z\"\nmodified_by: human\nrules:\n  - directive: \"Root-to-Public Deploy Parity: Mirror all 7 frontend files from Exocortex Project/ into public/ with matching SHA-256 hashes before Firebase Hosting deploy.\"\n    reason: \"server.js serves from root __dirname while Firebase Hosting serves public/; drift causes local vs cloud mismatch.\"\n  - directive: \"Zero Secret Values in Notes or Traces: Reference only constant names and line numbers when documenting credential fallbacks; never copy literal key values.\"\n    reason: Enforces privacy lock and prevents flight_recorder_and_privacy leaks.\n  - directive: \"Sec 16 IMPLEMENTED & VERIFIED (2026-12-23): Boundary Contract Handshake & Limitation Pushback (negotiateBoundaryContract) checks L1 if_inputs/then_outputs/limitations on approved edges with body_loaded=false (INV_2 preserved), pushes unmet[] into source logic_contract.unbound_ifs (urgency 8 UNBOUND_CONTRACT_INPUT), auto-clears when covered by another approved edge, and exposes negotiate_contract API + penny_add_edge expected_inputs.\"\n    reason: \"Eliminate silent cross-module contract mismatches under Zero Blind Loading (INV_2) without loading target room body. Verified by regression test in tests/run_all.js (51/51 pass).\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 14\nformal_accuracy: CERTIFIED_100\noutput_filename: evalExoRootGates.js"
+      "yaml_spec": "id: room-exo-codebase-root\ntitle: \"Exocortex Codebase — Live Architecture & Reality Map\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Use Exocortex itself as a living, reason-backed note-taking map of how the Exocortex codebase actually works.\"\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-general · build_penny_self_model_example\"\nnode_goal: \"Enforce formal verification, Lean 4 conformance, Locked Lean integrity, Emotion Focus diagnostics, atomic storage, auth security, and Console/Visual/MCP parity across Exocortex Penny.\"\nintention: \"Allow deploy when public parity ok and secrets clean; keep handshake valid when body loaded is false and unbound ifs count is 0.\"\nbelief: \"Penny root invariants guarantee public parity, clean secrets, zero blind body loading, and zero unbound ifs.\"\nmodified_at: \"2026-12-30T04:57:29.624Z\"\nmodified_by: human\nrules:\n  - directive: \"Root-to-Public Deploy Parity: Mirror all 7 frontend files from Exocortex Project/ into public/ with matching SHA-256 hashes before Firebase Hosting deploy.\"\n    reason: \"server.js serves from root __dirname while Firebase Hosting serves public/; drift causes local vs cloud mismatch.\"\n  - directive: \"Zero Secret Values in Notes or Traces: Reference only constant names and line numbers when documenting credential fallbacks; never copy literal key values.\"\n    reason: Enforces privacy lock and prevents flight_recorder_and_privacy leaks.\n  - directive: \"Sec 16 IMPLEMENTED & VERIFIED (2026-12-23): Boundary Contract Handshake & Limitation Pushback (negotiateBoundaryContract) checks L1 if_inputs/then_outputs/limitations on approved edges with body_loaded=false (INV_2 preserved), pushes unmet[] into source logic_contract.unbound_ifs (urgency 8 UNBOUND_CONTRACT_INPUT), auto-clears when covered by another approved edge, and exposes negotiate_contract API + penny_add_edge expected_inputs.\"\n    reason: \"Eliminate silent cross-module contract mismatches under Zero Blind Loading (INV_2) without loading target room body. Verified by regression test in tests/run_all.js (51/51 pass).\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 14\nformal_accuracy: CERTIFIED_100\noutput_filename: evalExoRootGates.js"
     },
     "room-exo-engine-invariants": {
       "id": "room-exo-engine-invariants",
@@ -276,6 +292,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "5,668-line UMD engine (69 exports: 5 constants/objects + 64 functions) implementing Console State v4.0, INV_1-INV_4, Visibility Gradient, 3,600-token Zone budget, Clean Slate context clearing, Proj... — Document the core state machine, token-budgeting gradient, invariants, and urgency math powering Penny.",
+      "origin_ai_response": "",
       "reason": "Document the core state machine, token-budgeting gradient, invariants, and urgency math powering Penny.",
       "surprisal_note": "SYNCED 2026-12-26: exocortex_engine.js (+ public/exocortex_engine.js mirror) now includes rule-ste-rb-6 (Smart Entailment Routing) and rule-ste-rb-7 (Lossless Raw-Text + STALE Overlay Memory) in both room-method-ste-rulebook and assembleZonePromptPayload systemInstruction. Benchmarked on Colab Inspect AI (n=15): LogicBench 80.0% -> 93.3% (-88.8% tokens), LongMemEval 26.7% -> 60.0% vs 46.7% baseline. Verified 71/71 QA PASS.",
       "rules": [
@@ -317,6 +343,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0.96,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 578,
       "lean_verification": {
         "backend": "lean4",
@@ -368,7 +395,7 @@
         "updated_at": "2026-12-25T10:22:51.481Z"
       },
       "updated_at": "2026-12-30T04:57:29.802Z",
-      "yaml_spec": "id: room-exo-engine-invariants\ntitle: \"1. Core Engine & Invariants (exocortex_engine.js)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Document the core state machine, token-budgeting gradient, invariants, and urgency math powering Penny.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce deterministic formal verification invariants and Emotion Focus state transitions in Exocortex Penny.\nintention: \"Allow engine transition ok when has valid reason, active zone count at most 1, zero blind load, stale suppressed, and zone tokens at most 3600.\"\nbelief: \"Every engine state transition preserves INV_1 through INV_4, zero blind loading, STALE suppression, and the 3600-token zone cap.\"\nmodified_at: \"2026-12-30T04:57:29.802Z\"\nmodified_by: human\nrules:\n  - directive: \"Enforce single_active_zone (INV_1), zero_blind_load (INV_2), stale_suppressed (INV_3), and reason_provenance across all engine state transitions.\"\n    reason: \"Prevents multi-room context pollution, blind body loading, stale regression, and ungrounded rules.\"\n  - directive: \"No Rooms or Rules Without a Reason: Every room and rule must carry non-empty reason and a non-stale derived_from_id.\"\n    reason: \"audit_reason_provenance flags missing reasons as ERR_ORPHAN_PROVENANCE (9/10 urgency).\"\nlogic_contract:\n  if_inputs: [single_active_zone, zero_blind_load, stale_suppressed, reason_provenance]\n  do_action: commit exocortex engine state transition\n  then_outputs: [engine_invariants_hold]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 12\nformal_accuracy: CERTIFIED_100\noutput_filename: evalEngineInvariants.js"
+      "yaml_spec": "id: room-exo-engine-invariants\ntitle: \"1. Core Engine & Invariants (exocortex_engine.js)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Document the core state machine, token-budgeting gradient, invariants, and urgency math powering Penny.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-codebase-root · build_penny_self_model_example\"\nnode_goal: Enforce deterministic formal verification invariants and Emotion Focus state transitions in Exocortex Penny.\nintention: \"Allow engine transition ok when has valid reason, active zone count at most 1, zero blind load, stale suppressed, and zone tokens at most 3600.\"\nbelief: \"Every engine state transition preserves INV_1 through INV_4, zero blind loading, STALE suppression, and the 3600-token zone cap.\"\nmodified_at: \"2026-12-30T04:57:29.802Z\"\nmodified_by: human\nrules:\n  - directive: \"Enforce single_active_zone (INV_1), zero_blind_load (INV_2), stale_suppressed (INV_3), and reason_provenance across all engine state transitions.\"\n    reason: \"Prevents multi-room context pollution, blind body loading, stale regression, and ungrounded rules.\"\n  - directive: \"No Rooms or Rules Without a Reason: Every room and rule must carry non-empty reason and a non-stale derived_from_id.\"\n    reason: \"audit_reason_provenance flags missing reasons as ERR_ORPHAN_PROVENANCE (9/10 urgency).\"\nlogic_contract:\n  if_inputs: [single_active_zone, zero_blind_load, stale_suppressed, reason_provenance]\n  do_action: commit exocortex engine state transition\n  then_outputs: [engine_invariants_hold]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 12\nformal_accuracy: CERTIFIED_100\noutput_filename: evalEngineInvariants.js"
     },
     "room-exo-lean-conformance": {
       "id": "room-exo-lean-conformance",
@@ -423,6 +450,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-engine-invariants",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-engine-invariants",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Formal STE -> Lean 4.37.0 compiler, room-method-ste-rulebook, proof-failure feedback, STE back-translation, zero-egress JS conformance, and honest 100% accuracy certification. — Capture the exact multi-gate verification, conformance, and code-design chain that separates real Lean proofs from vacuous or drifting specs.",
+      "origin_ai_response": "",
       "reason": "Capture the exact multi-gate verification, conformance, and code-design chain that separates real Lean proofs from vacuous or drifting specs.",
       "surprisal_note": "SYNCED 2026-12-26: Smart Entailment Routing (rule-ste-rb-6) pairs penny_check_entailment for crisp propositional/deductive rule chains with direct reasoning on non-monotonic defaults/quantifiers, and Lossless Raw-Text + STALE Overlay Memory (rule-ste-rb-7) preserves verbatim room evidence while marking superseded rooms STALE via penny_mark_stale.",
       "rules": [
@@ -463,6 +500,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0.92,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 264,
       "lean_verification": {
         "backend": "lean4",
@@ -514,7 +552,7 @@
         "updated_at": "2026-12-25T10:22:53.064Z"
       },
       "updated_at": "2026-12-30T04:57:29.851Z",
-      "yaml_spec": "id: room-exo-lean-conformance\ntitle: \"2. Lean 4 Pipeline, STE Back-Translation & Build Pass\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Capture the exact multi-gate verification, conformance, and code-design chain that separates real Lean proofs from vacuous or drifting specs.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-engine-invariants\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce Lean 4 proof conformance and deterministic formal verification certification across Exocortex Penny.\nintention: \"Grant accuracy 100 certified for ImplStatus VERIFIED_BY_CONSTRUCTION or EXHAUSTIVELY_VERIFIED when tier0 ok, lean exit code 0, spec hash matches, and zero egress ok; forbid FAILED.\"\nbelief: \"No room may claim 100% formal accuracy without real Lean 4 exit code 0, matching spec hash, and zero-egress verification.\"\nmodified_at: \"2026-12-30T04:57:29.851Z\"\nmodified_by: human\nrules:\n  - directive: \"Atomic Spec & Lean Mutation: Route YAML/Lean updates through mutate_room_spec_and_lean so weak proofs or failed conformance roll back cleanly.\"\n    reason: Prevents spec weakening or unverified code artifacts from committing into state.\n  - directive: \"Zero-Egress Sandbox Execution: Validate output_artifact code via vm.runInContext with blocked network/fs/process APIs rather than unsandboxed Node child processes.\"\n    reason: Blocks silent exfiltration or host side effects during automated conformance checks.\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 13\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeanCertificationGate.js"
+      "yaml_spec": "id: room-exo-lean-conformance\ntitle: \"2. Lean 4 Pipeline, STE Back-Translation & Build Pass\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Capture the exact multi-gate verification, conformance, and code-design chain that separates real Lean proofs from vacuous or drifting specs.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-engine-invariants\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-engine-invariants · build_penny_self_model_example\"\nnode_goal: Enforce Lean 4 proof conformance and deterministic formal verification certification across Exocortex Penny.\nintention: \"Grant accuracy 100 certified for ImplStatus VERIFIED_BY_CONSTRUCTION or EXHAUSTIVELY_VERIFIED when tier0 ok, lean exit code 0, spec hash matches, and zero egress ok; forbid FAILED.\"\nbelief: \"No room may claim 100% formal accuracy without real Lean 4 exit code 0, matching spec hash, and zero-egress verification.\"\nmodified_at: \"2026-12-30T04:57:29.851Z\"\nmodified_by: human\nrules:\n  - directive: \"Atomic Spec & Lean Mutation: Route YAML/Lean updates through mutate_room_spec_and_lean so weak proofs or failed conformance roll back cleanly.\"\n    reason: Prevents spec weakening or unverified code artifacts from committing into state.\n  - directive: \"Zero-Egress Sandbox Execution: Validate output_artifact code via vm.runInContext with blocked network/fs/process APIs rather than unsandboxed Node child processes.\"\n    reason: Blocks silent exfiltration or host side effects during automated conformance checks.\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 13\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeanCertificationGate.js"
     },
     "room-exo-server-auth": {
       "id": "room-exo-server-auth",
@@ -576,6 +614,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "2,478-line zero-dep Node HTTP server hosting both UIs, 3-tier auth, Gemini 404-cascade proxy, SSE /api/events, zero-egress /api/run-test sandbox, and PID-scoped atomic JSON writes. — Document how HTTP routing, authentication, LLM proxying, and file persistence actually behave in server.js.",
+      "origin_ai_response": "",
       "reason": "Document how HTTP routing, authentication, LLM proxying, and file persistence actually behave in server.js.",
       "surprisal_note": "Phase 1 fixed: runZeroEgressSandbox hardened with null-prototype guest realm + codeGeneration disabled (blocks constructor.constructor escapes); POST /api/session gates sessions._global mutations to owner only; body size caps enforced via readJsonBody across /api/firebase-config, /sandbox-exec, /api/session, /api/run-test, /api/mobile-chat, /sync; GET /exocortex_nodes.json respects PENNY_DATA_DIR; pull_via_web added to READ_ONLY_ACTIONS; unpin_seq handles null/empty; computeServerStateHash includes console state; withConsoleLock serializes async console mutations; DELETE added to CORS. Remaining: per-user state isolation for allowlisted friends.",
       "rules": [
@@ -626,6 +674,7 @@
         "Lean 4 cold-start probe FIXED & VERIFIED (2026-12-23): Imported missing child_process.spawn in server.js (previously caught silently as ReferenceError and cached Lean as missing for 10 min) and awaited in-flight refreshLeanBinaryAsync() inside runRealLean4Verify(). (Reason: Eliminate false ERR_LEAN_RUNNER_UNAVAILABLE on cold start and restore pc_cloud_worker + yaml_vision_and_atomic_mutation real Lean 4.37.0 verification tests (51/51 pass).)"
       ],
       "salience_base": 0.9,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 323,
       "lean_verification": {
         "backend": "lean4",
@@ -677,7 +726,7 @@
         "updated_at": "2026-12-25T10:22:54.562Z"
       },
       "updated_at": "2026-12-30T04:57:29.755Z",
-      "yaml_spec": "id: room-exo-server-auth\ntitle: \"3. Node Backend Server, Auth & Static Serving (server.js)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Document how HTTP routing, authentication, LLM proxying, and file persistence actually behave in server.js.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\nnode_goal: \"Enforce auth security, atomic storage boundaries, and safe static serving across Exocortex Penny.\"\nintention: \"Allow server mutation when request authorized and targets live runtime is false; mark lean route ready when lean binary ready.\"\nbelief: \"Server mutations require authorization and never overwrite live runtime targets; Lean routes require a ready binary.\"\nmodified_at: \"2026-12-30T04:57:29.755Z\"\nmodified_by: human\nrules:\n  - directive: \"Loopback Restriction for LocalToken: Accept LocalToken auth only when isLoopbackRequest() confirms local socket + localhost Host and no proxy forwarding headers.\"\n    reason: Prevents remote callers over Cloudflare Tunnel from spoofing local CLI auth.\n  - directive: \"Dogfood Port Guard: Allow RW access to Penny_Self_Target (../target_penny) only on dogfood port 3001, never on primary port 3000.\"\n    reason: Stops Penny from accidentally mutating its own live runtime directory on port 3000.\n  - directive: \"Lean 4 cold-start probe FIXED & VERIFIED (2026-12-23): Imported missing child_process.spawn in server.js (previously caught silently as ReferenceError and cached Lean as missing for 10 min) and awaited in-flight refreshLeanBinaryAsync() inside runRealLean4Verify().\"\n    reason: \"Eliminate false ERR_LEAN_RUNNER_UNAVAILABLE on cold start and restore pc_cloud_worker + yaml_vision_and_atomic_mutation real Lean 4.37.0 verification tests (51/51 pass).\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100\noutput_filename: evalServerAuthGate.js"
+      "yaml_spec": "id: room-exo-server-auth\ntitle: \"3. Node Backend Server, Auth & Static Serving (server.js)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Document how HTTP routing, authentication, LLM proxying, and file persistence actually behave in server.js.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-codebase-root · build_penny_self_model_example\"\nnode_goal: \"Enforce auth security, atomic storage boundaries, and safe static serving across Exocortex Penny.\"\nintention: \"Allow server mutation when request authorized and targets live runtime is false; mark lean route ready when lean binary ready.\"\nbelief: \"Server mutations require authorization and never overwrite live runtime targets; Lean routes require a ready binary.\"\nmodified_at: \"2026-12-30T04:57:29.755Z\"\nmodified_by: human\nrules:\n  - directive: \"Loopback Restriction for LocalToken: Accept LocalToken auth only when isLoopbackRequest() confirms local socket + localhost Host and no proxy forwarding headers.\"\n    reason: Prevents remote callers over Cloudflare Tunnel from spoofing local CLI auth.\n  - directive: \"Dogfood Port Guard: Allow RW access to Penny_Self_Target (../target_penny) only on dogfood port 3001, never on primary port 3000.\"\n    reason: Stops Penny from accidentally mutating its own live runtime directory on port 3000.\n  - directive: \"Lean 4 cold-start probe FIXED & VERIFIED (2026-12-23): Imported missing child_process.spawn in server.js (previously caught silently as ReferenceError and cached Lean as missing for 10 min) and awaited in-flight refreshLeanBinaryAsync() inside runRealLean4Verify().\"\n    reason: \"Eliminate false ERR_LEAN_RUNNER_UNAVAILABLE on cold start and restore pc_cloud_worker + yaml_vision_and_atomic_mutation real Lean 4.37.0 verification tests (51/51 pass).\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100\noutput_filename: evalServerAuthGate.js"
     },
     "room-exo-console-cli": {
       "id": "room-exo-console-cli",
@@ -734,6 +783,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-server-auth",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-server-auth",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Dual client surfaces over exocortex_engine.js: browser /console (dual local/Firebase transport with per-user /users/$uid isolation, Clean Slate UI, 16 slash commands + 10 aliases) and ANSI TUI penn... — Record exact capabilities and feature asymmetries between the browser /console and terminal CLI.",
+      "origin_ai_response": "",
       "reason": "Record exact capabilities and feature asymmetries between the browser /console and terminal CLI.",
       "surprisal_note": "Proposal mislabeling, missing /urgent & /next, and broken /collapse are fixed. Remaining gaps: Web /console lacks /pin, /unpin, /look, /peek, /split, /collapse slash commands, slices proposals to pending.slice(-2) (L2202), lacks try/catch around serverFetch in handleSend (L1912), and cloud mailbox blocks remoteUrl fallback (L630); CLI /unpin without arg fails because Number(null)===0 (penny_cli.js:378 & server.js:2126), serverOnline sticks false after one error, /rooms ignores project scope, and CLI lacks Clean Slate, /yaml, /lean*, /trace, /build, .docx, and RTDB sync.",
       "rules": [
@@ -770,6 +829,7 @@
         "Sec 15 FIXED & VERIFIED (2026-12-23): Room structural urgency score, VERIFIED_COLLAPSED/CONTESTED state, and top_blocker order stay invariant on enter_room/click; formatCleanSlateBrief uses scoped computeCompletionPull parity. (Reason: Prevent room urgency badge/score and top blocker tie-ordering from shifting simply when clicking/entering a room (no mutation of updated_at or state clobber on navigation). Verified by regression test in tests/run_all.js (51/51 pass).)"
       ],
       "salience_base": 0.88,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 380,
       "lean_verification": {
         "backend": "lean4",
@@ -821,7 +881,7 @@
         "updated_at": "2026-12-25T10:22:55.883Z"
       },
       "updated_at": "2026-12-30T04:57:29.851Z",
-      "yaml_spec": "id: room-exo-console-cli\ntitle: \"4. Web Console UI & Terminal TUI/CLI (console.js, penny_cli.js)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Record exact capabilities and feature asymmetries between the browser /console and terminal CLI.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce unified Console and CLI parity with deterministic navigation invariants across Exocortex Penny.\nintention: \"Mutate pinned seqs on NavAction PIN_MESSAGE and block SCROLL_VIEWPORT; recalculate urgency shift on structural change and block ENTER_ROOM without structural change.\"\nbelief: Scrolling never mutates pinned sequences and entering a room without structural change never triggers urgency drift.\nmodified_at: \"2026-12-30T04:57:29.851Z\"\nmodified_by: human\nrules:\n  - directive: \"Preserve Viewport & Pinned Focus Separation: Keep scrolled viewport attention transient while explicit pins stay in pinned_seqs.\"\n    reason: Prevents automatic scroll recall from polluting long-lived pinned context.\n  - directive: \"Sec 15 FIXED & VERIFIED (2026-12-23): Room structural urgency score, VERIFIED_COLLAPSED/CONTESTED state, and top_blocker order stay invariant on enter_room/click; formatCleanSlateBrief uses scoped computeCompletionPull parity.\"\n    reason: \"Prevent room urgency badge/score and top blocker tie-ordering from shifting simply when clicking/entering a room (no mutation of updated_at or state clobber on navigation). Verified by regression test in tests/run_all.js (51/51 pass).\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100\noutput_filename: evalConsoleNavigationInvariants.js"
+      "yaml_spec": "id: room-exo-console-cli\ntitle: \"4. Web Console UI & Terminal TUI/CLI (console.js, penny_cli.js)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Record exact capabilities and feature asymmetries between the browser /console and terminal CLI.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-server-auth · build_penny_self_model_example\"\nnode_goal: Enforce unified Console and CLI parity with deterministic navigation invariants across Exocortex Penny.\nintention: \"Mutate pinned seqs on NavAction PIN_MESSAGE and block SCROLL_VIEWPORT; recalculate urgency shift on structural change and block ENTER_ROOM without structural change.\"\nbelief: Scrolling never mutates pinned sequences and entering a room without structural change never triggers urgency drift.\nmodified_at: \"2026-12-30T04:57:29.851Z\"\nmodified_by: human\nrules:\n  - directive: \"Preserve Viewport & Pinned Focus Separation: Keep scrolled viewport attention transient while explicit pins stay in pinned_seqs.\"\n    reason: Prevents automatic scroll recall from polluting long-lived pinned context.\n  - directive: \"Sec 15 FIXED & VERIFIED (2026-12-23): Room structural urgency score, VERIFIED_COLLAPSED/CONTESTED state, and top_blocker order stay invariant on enter_room/click; formatCleanSlateBrief uses scoped computeCompletionPull parity.\"\n    reason: \"Prevent room urgency badge/score and top blocker tie-ordering from shifting simply when clicking/entering a room (no mutation of updated_at or state clobber on navigation). Verified by regression test in tests/run_all.js (51/51 pass).\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100\noutput_filename: evalConsoleNavigationInvariants.js"
     },
     "room-exo-cloud-worker-mcp": {
       "id": "room-exo-cloud-worker-mcp",
@@ -878,6 +938,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-server-auth",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-server-auth",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "pc_worker.js bridges Firebase RTDB cloud jobs & 15s console LWW sync to local PC; penny-mcp/server.js exposes 30 stdio JSON-RPC tools with live /api/console/notify SSE/RTDB push. — Document how remote cloud actions and AI-agent MCP calls reach local state and Lean 4.",
+      "origin_ai_response": "",
       "reason": "Document how remote cloud actions and AI-agent MCP calls reach local state and Lean 4.",
       "surprisal_note": "SYNCED 2026-12-26: penny-mcp/server.js now serves 37 MCP tools including penny_check_entailment (single-shot Lean 4 \"by decide\" propositional entailment prover returning ~200B verdict). Default payloads for penny_get_ste_rulebook (-91.4%, ~1.4KB) and penny_compile_ste are compact (pass verbose=true for full output). Verified 71/71 QA PASS.",
       "rules": [
@@ -903,6 +973,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0.9,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 418,
       "lean_verification": {
         "backend": "lean4",
@@ -954,7 +1025,7 @@
         "updated_at": "2026-12-25T10:22:57.180Z"
       },
       "updated_at": "2026-12-30T04:57:29.851Z",
-      "yaml_spec": "id: room-exo-cloud-worker-mcp\ntitle: \"5. Cloud Mailbox Worker & Agent MCP Bridge (pc_worker.js, penny-mcp)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Document how remote cloud actions and AI-agent MCP calls reach local state and Lean 4.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce unified MCP parity and single-worker auth security across Exocortex Penny.\nintention: \"Allow standalone worker when embedded worker running is false and worker auth present; forbid standalone worker when embedded worker running.\"\nbelief: Only one Firebase worker runs at a time and standalone execution requires valid worker auth.\nmodified_at: \"2026-12-30T04:57:29.851Z\"\nmodified_by: human\nrules:\n  - directive: \"Single Active Worker Instance: Never run standalone pc_worker.js concurrently with server.js embedded worker on the same RTDB jobs path.\"\n    reason: \"sweepPendingJobs uses GET + PATCH without ETags, creating double-execution races.\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 7\nformal_accuracy: CERTIFIED_100\noutput_filename: evalSingleWorkerGate.js"
+      "yaml_spec": "id: room-exo-cloud-worker-mcp\ntitle: \"5. Cloud Mailbox Worker & Agent MCP Bridge (pc_worker.js, penny-mcp)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Document how remote cloud actions and AI-agent MCP calls reach local state and Lean 4.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-server-auth · build_penny_self_model_example\"\nnode_goal: Enforce unified MCP parity and single-worker auth security across Exocortex Penny.\nintention: \"Allow standalone worker when embedded worker running is false and worker auth present; forbid standalone worker when embedded worker running.\"\nbelief: Only one Firebase worker runs at a time and standalone execution requires valid worker auth.\nmodified_at: \"2026-12-30T04:57:29.851Z\"\nmodified_by: human\nrules:\n  - directive: \"Single Active Worker Instance: Never run standalone pc_worker.js concurrently with server.js embedded worker on the same RTDB jobs path.\"\n    reason: \"sweepPendingJobs uses GET + PATCH without ETags, creating double-execution races.\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 7\nformal_accuracy: CERTIFIED_100\noutput_filename: evalSingleWorkerGate.js"
     },
     "room-exo-visual-app": {
       "id": "room-exo-visual-app",
@@ -1004,6 +1075,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "3-Window Visual App (index.html 428 lines + app.js 19,712 lines) bridged onto exocortex_engine.js, /api/console/*, real /api/lean/verify + STE back-translation, and per-user /users/$uid RTDB isolat... — Explain how the 3-window visual app bridges onto exocortex_console.json, real Lean 4, and per-user cloud sync.",
+      "origin_ai_response": "",
       "reason": "Explain how the 3-window visual app bridges onto exocortex_console.json, real Lean 4, and per-user cloud sync.",
       "surprisal_note": "Live bridge bugs found: updateActiveUrlDisplayUI & copyActiveCloudflareUrl (L493-534) are nested inside updateUserBadgeUI() causing ReferenceError on localhost /health (L760); verifyLeanNodeCode (L15949-16018) omits collapse_on_pass then re-projects console_state, wiping its own verified badge; clearZoneContextWindow (L7669) & projectConsoleStateToVisualNodes (L153) ignore context_floor_seq; switchProject(\"all\") empties getProjectNodes() (L564); legacy pullCloudStateFromFirebase() (L622) overwrites active_project_id; sha256Sync (L5653) is non-cryptographic; mermaid_spec lives in localStorage; openScopedAiChat is at L11902 and computeLiveUrgency at L7325.",
       "rules": [
@@ -1029,6 +1110,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0.88,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 279,
       "lean_verification": {
         "backend": "lean4",
@@ -1080,7 +1162,7 @@
         "updated_at": "2026-12-25T10:22:58.557Z"
       },
       "updated_at": "2026-12-30T04:57:29.717Z",
-      "yaml_spec": "id: room-exo-visual-app\ntitle: \"6. Visual Exocortex App (index.html, app.js -> Console Bridge)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Explain how the 3-window visual app bridges onto exocortex_console.json, real Lean 4, and per-user cloud sync.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce unified Visual App and Console parity with safe focus handling across Exocortex Penny.\nintention: \"Mark ingest focus safe when focus snapshotted and focus restored; user clicked new room cannot bypass focus snapshotted.\"\nbelief: Ingesting into the visual app always snapshots and restores focus even when a user clicks a new room.\nmodified_at: \"2026-12-30T04:57:29.717Z\"\nmodified_by: human\nrules:\n  - directive: \"Preserve Zero-Focus-Mutation on Ingest: ingestIdea must snapshot and restore active focus rather than shifting focus mid-ingestion.\"\n    reason: Keeps user attention anchored while background splitting and urgency scoring run.\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100\noutput_filename: evalVisualAppIngestFocus.js"
+      "yaml_spec": "id: room-exo-visual-app\ntitle: \"6. Visual Exocortex App (index.html, app.js -> Console Bridge)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Explain how the 3-window visual app bridges onto exocortex_console.json, real Lean 4, and per-user cloud sync.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-codebase-root · build_penny_self_model_example\"\nnode_goal: Enforce unified Visual App and Console parity with safe focus handling across Exocortex Penny.\nintention: \"Mark ingest focus safe when focus snapshotted and focus restored; user clicked new room cannot bypass focus snapshotted.\"\nbelief: Ingesting into the visual app always snapshots and restores focus even when a user clicks a new room.\nmodified_at: \"2026-12-30T04:57:29.717Z\"\nmodified_by: human\nrules:\n  - directive: \"Preserve Zero-Focus-Mutation on Ingest: ingestIdea must snapshot and restore active focus rather than shifting focus mid-ingestion.\"\n    reason: Keeps user attention anchored while background splitting and urgency scoring run.\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100\noutput_filename: evalVisualAppIngestFocus.js"
     },
     "room-exo-qa-deploy": {
       "id": "room-exo-qa-deploy",
@@ -1137,6 +1219,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-engine-invariants",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-engine-invariants",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "13-suite automated QA harness (tests/run_all.js, 1,895 lines, 48 checks), Vault showcase, idempotent seed scripts, and Firebase Hosting + per-user RTDB rules. — Document how automated verification, fuzzing, seed scripts, and Firebase deployment operate.",
+      "origin_ai_response": "",
       "reason": "Document how automated verification, fuzzing, seed scripts, and Firebase deployment operate.",
       "surprisal_note": "Phase 1 fixed: node --check now covers app.js, penny_cli.js, lean_runner.js, mcp_http_oauth.js, and lean-verifier/server.js; Suite 6 title updated to 36 tools; added phase1_ai_connection_and_hardening suite (70/70 checks PASS, 0 warnings). Remaining: P2 Visual App behavioral flow checks (after Phase 3 Visual App fixes).",
       "rules": [
@@ -1162,7 +1254,8 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0.85,
-      "token_est": 410,
+      "grounding_status": "VERIFIED_GROUNDED",
+      "token_est": 413,
       "lean_verification": {
         "backend": "lean4",
         "engine": "local_lean4",
@@ -1213,7 +1306,7 @@
         "updated_at": "2026-12-25T10:22:59.809Z"
       },
       "updated_at": "2026-12-30T04:57:29.851Z",
-      "yaml_spec": "id: room-exo-qa-deploy\ntitle: \"7. QA Harness, Seed Scripts & Deployment (tests/, scripts/, Firebase)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Document how automated verification, fuzzing, seed scripts, and Firebase deployment operate.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-engine-invariants\nproject_id: proj-exocortex-codebase\nnode_goal: \"Enforce formal verification parity, QA gates, and atomic deployment checks across Exocortex Penny.\"\nintention: \"Mark release ready when public synced, qa failed count is 0, and orphan count is 0; forbid release ready when public synced is false.\"\nbelief: \"Releases require byte-identical public sync, zero QA failures, and zero orphaned rules.\"\nmodified_at: \"2026-12-30T04:57:29.851Z\"\nmodified_by: human\nrules:\n  - directive: \"Run 13-Suite Verification After State or Engine Changes: Verify zero failed assertions in tests/run_all.js and zero provenance errors via penny_audit_reasons.\"\n    reason: \"Catches invariant regressions, LWW drift, and public/ parity mismatches early.\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100\noutput_filename: evalQaReleaseGate.js"
+      "yaml_spec": "id: room-exo-qa-deploy\ntitle: \"7. QA Harness, Seed Scripts & Deployment (tests/, scripts/, Firebase)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Document how automated verification, fuzzing, seed scripts, and Firebase deployment operate.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-engine-invariants\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-engine-invariants · build_penny_self_model_example\"\nnode_goal: \"Enforce formal verification parity, QA gates, and atomic deployment checks across Exocortex Penny.\"\nintention: \"Mark release ready when public synced, qa failed count is 0, and orphan count is 0; forbid release ready when public synced is false.\"\nbelief: \"Releases require byte-identical public sync, zero QA failures, and zero orphaned rules.\"\nmodified_at: \"2026-12-30T04:57:29.851Z\"\nmodified_by: human\nrules:\n  - directive: \"Run 13-Suite Verification After State or Engine Changes: Verify zero failed assertions in tests/run_all.js and zero provenance errors via penny_audit_reasons.\"\n    reason: \"Catches invariant regressions, LWW drift, and public/ parity mismatches early.\"\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100\noutput_filename: evalQaReleaseGate.js"
     },
     "room-exo-clash-dual-store": {
       "id": "room-exo-clash-dual-store",
@@ -1263,6 +1356,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Resolved (2026-12-15): Visual App (index.html + app.js) bridged onto exocortex_engine.js, /api/console/*, real /api/lean/verify + STE back-translation, and per-user /users/$uid RTDB isolation. — Record the settled architectural decision and shipped bridge connecting the friendly Visual App to the real Console brain and real Lean 4 verifier.",
+      "origin_ai_response": "",
       "reason": "Record the settled architectural decision and shipped bridge connecting the friendly Visual App to the real Console brain and real Lean 4 verifier.",
       "surprisal_note": "",
       "rules": [
@@ -1297,6 +1400,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0.96,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 162,
       "lean_verification": {
         "backend": "lean4",
@@ -1348,7 +1452,7 @@
         "updated_at": "2026-12-25T10:23:01.003Z"
       },
       "updated_at": "2026-12-30T04:57:29.668Z",
-      "yaml_spec": "id: room-exo-clash-dual-store\ntitle: \"8. [RESOLVED] Friendly Visual App Bridged onto Real Brain\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Record the settled architectural decision and shipped bridge connecting the friendly Visual App to the real Console brain and real Lean 4 verifier.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce unified Console and Visual App parity with real Lean 4 proof conformance across Exocortex Penny.\nintention: \"Show verified badge when real lean receipt and regex only check is false; allow friend cloud sync when per user rtdb isolated.\"\nbelief: \"Verified badges require genuine Lean 4 receipts, never regex checks, and cloud sync requires per-user RTDB isolation.\"\nmodified_at: \"2026-12-30T04:57:29.668Z\"\nmodified_by: human\nrules:\n  - directive: \"No Fake Lean Verified Badges: Client-only regex checks must never claim real Lean 4 verification parity with /api/lean/verify.\"\n    reason: Prevents tautological exact h_inv stubs in exocortex_nodes.json from masquerading as formal proofs.\n  - directive: \"Single Real Brain Behind Visual UI: Route Visual App state and proof checks through exocortex_engine.js and /api/lean/verify with per-user cloud isolation for friends.\"\n    reason: Delivers a user-friendly frontend for friends without sacrificing real proof verification or account privacy.\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100\noutput_filename: evalVisualAppBrainBridge.js"
+      "yaml_spec": "id: room-exo-clash-dual-store\ntitle: \"8. [RESOLVED] Friendly Visual App Bridged onto Real Brain\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Record the settled architectural decision and shipped bridge connecting the friendly Visual App to the real Console brain and real Lean 4 verifier.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-codebase-root · build_penny_self_model_example\"\nnode_goal: Enforce unified Console and Visual App parity with real Lean 4 proof conformance across Exocortex Penny.\nintention: \"Show verified badge when real lean receipt and regex only check is false; allow friend cloud sync when per user rtdb isolated.\"\nbelief: \"Verified badges require genuine Lean 4 receipts, never regex checks, and cloud sync requires per-user RTDB isolation.\"\nmodified_at: \"2026-12-30T04:57:29.668Z\"\nmodified_by: human\nrules:\n  - directive: \"No Fake Lean Verified Badges: Client-only regex checks must never claim real Lean 4 verification parity with /api/lean/verify.\"\n    reason: Prevents tautological exact h_inv stubs in exocortex_nodes.json from masquerading as formal proofs.\n  - directive: \"Single Real Brain Behind Visual UI: Route Visual App state and proof checks through exocortex_engine.js and /api/lean/verify with per-user cloud isolation for friends.\"\n    reason: Delivers a user-friendly frontend for friends without sacrificing real proof verification or account privacy.\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100\noutput_filename: evalVisualAppBrainBridge.js"
     },
     "room-exo-clash-sync-security": {
       "id": "room-exo-clash-sync-security",
@@ -1398,6 +1502,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Resolved (2026-12-15): POST /api/run-test sandboxed via runZeroEgressSandbox, PID/timestamp atomic writes added, hardcoded keys scrubbed, per-user /users/$uid RTDB isolation added, and clash edge r... — Record security and sync hardening completion across server, CLI, Console, Visual App, and RTDB rules.",
+      "origin_ai_response": "",
       "reason": "Record security and sync hardening completion across server, CLI, Console, Visual App, and RTDB rules.",
       "surprisal_note": "Phase 1 hardened: null-prototype sandbox blocks constructor.constructor escapes; POST /api/session gates _global to owner; body size caps enforced on all POST routes; withConsoleLock prevents concurrent async write races; HTTP /mcp RPC calls serialized. Remaining: per-user state isolation for allowlisted friends & /users/ worker queues.",
       "rules": [
@@ -1423,6 +1537,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0.94,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 139,
       "lean_verification": {
         "backend": "lean4",
@@ -1474,7 +1589,7 @@
         "updated_at": "2026-12-25T10:23:02.243Z"
       },
       "updated_at": "2026-12-30T04:57:29.668Z",
-      "yaml_spec": "id: room-exo-clash-sync-security\ntitle: \"9. [RESOLVED] Sync Races, Per-User RTDB & Zero-Egress Sandbox\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Record security and sync hardening completion across server, CLI, Console, Visual App, and RTDB rules.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\nnode_goal: \"Enforce atomic storage, auth security, and zero-egress sandbox hardening across Exocortex Penny.\"\nintention: \"Mark security hardening ok when sandbox zero egress, atomic pid write, and hardcoded key present is false.\"\nbelief: Security hardening forbids hardcoded keys and enforces zero-egress sandboxing and atomic PID writes.\nmodified_at: \"2026-12-30T04:57:29.668Z\"\nmodified_by: human\nrules:\n  - directive: \"Eliminate Un-sandboxed Code Execution & Sync Races: Route test execution through zero-egress sandboxes and use PID-scoped atomic writes + SSE sync.\"\n    reason: Aligns /api/run-test and MCP/CLI disk writes with /sandbox-exec and LWW integrity guarantees.\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100\noutput_filename: evalSyncSecurityHardening.js"
+      "yaml_spec": "id: room-exo-clash-sync-security\ntitle: \"9. [RESOLVED] Sync Races, Per-User RTDB & Zero-Egress Sandbox\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Record security and sync hardening completion across server, CLI, Console, Visual App, and RTDB rules.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-codebase-root · build_penny_self_model_example\"\nnode_goal: \"Enforce atomic storage, auth security, and zero-egress sandbox hardening across Exocortex Penny.\"\nintention: \"Mark security hardening ok when sandbox zero egress, atomic pid write, and hardcoded key present is false.\"\nbelief: Security hardening forbids hardcoded keys and enforces zero-egress sandboxing and atomic PID writes.\nmodified_at: \"2026-12-30T04:57:29.668Z\"\nmodified_by: human\nrules:\n  - directive: \"Eliminate Un-sandboxed Code Execution & Sync Races: Route test execution through zero-egress sandboxes and use PID-scoped atomic writes + SSE sync.\"\n    reason: Aligns /api/run-test and MCP/CLI disk writes with /sandbox-exec and LWW integrity guarantees.\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100\noutput_filename: evalSyncSecurityHardening.js"
     },
     "room-exo-stale-legacy": {
       "id": "room-exo-stale-legacy",
@@ -1495,6 +1610,16 @@
       "audit_history": [],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": null,
+        "captured_at": "2026-12-16T13:21:51.973Z"
+      },
+      "origin_user_verbatim": "",
+      "origin_ai_response": "",
       "reason": "Retain superseded 5-tab hidden DOM and regex-only Lean patterns as STALE so INV_3 prevents regression.",
       "surprisal_note": "",
       "rules": [],
@@ -1510,6 +1635,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0,
+      "grounding_status": "PROBATION",
       "token_est": 121,
       "lean_verification": null,
       "last_lean_attempt": null,
@@ -1517,7 +1643,7 @@
       "formal_certificate": null,
       "output_artifact": null,
       "updated_at": "2026-12-16T13:21:51.973Z",
-      "yaml_spec": "id: room-exo-stale-legacy\ntitle: \"10. [RETIRED] Legacy 5-Tab Panels & Client-Only Regex Lean Check\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Retain superseded 5-tab hidden DOM and regex-only Lean patterns as STALE so INV_3 prevents regression.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\nmodified_at: \"2026-12-16T13:21:51.973Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED"
+      "yaml_spec": "id: room-exo-stale-legacy\ntitle: \"10. [RETIRED] Legacy 5-Tab Panels & Client-Only Regex Lean Check\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Retain superseded 5-tab hidden DOM and regex-only Lean patterns as STALE so INV_3 prevents regression.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\ngrounding_status: PROBATION\norigin_pointer: room-exo-codebase-root\nmodified_at: \"2026-12-16T13:21:51.973Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED"
     },
     "room-exo-leaf-lean-discovery-server": {
       "id": "room-exo-leaf-lean-discovery-server",
@@ -1567,6 +1693,16 @@
       ],
       "parent_room_id": "room-exo-lean-conformance",
       "derived_from_id": "room-exo-lean-conformance",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-lean-conformance",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Single source of truth for discovering local Lean 4 toolchain async. — Single source of truth for discovering local Lean 4 toolchain async.",
+      "origin_ai_response": "",
       "reason": "Single source of truth for discovering local Lean 4 toolchain async.",
       "surprisal_note": "Live Node I/O wrapper: Exocortex Project/lean_runner.js (findLocalLeanBinary async discovery + caching). Room artifact holds the Lean 4.37.0 verified-by-construction decision gate.",
       "rules": [],
@@ -1589,7 +1725,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 0,
       "lean_verification": {
         "backend": "lean4",
@@ -1643,7 +1780,7 @@
         "updated_at": "2026-12-26T19:02:12.270Z"
       },
       "updated_at": "2026-12-30T04:57:29.887Z",
-      "yaml_spec": "id: room-exo-leaf-lean-discovery-server\ntitle: \"Leaf: Lean 4 Async Binary Discovery\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Single source of truth for discovering local Lean 4 toolchain async.\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce Lean 4 proof conformance for Exocortex Penny.\nintention: Lean 4 binary located when direct installed Lean 4 toolchain exists or fallback elan shim exists.\nbelief: Lean 4 binary discovery succeeds only via a real installed toolchain or fallback elan shim.\nmodified_at: \"2026-12-30T04:57:29.887Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [\"LEAN_BIN or ~/.elan\"]\n  do_action: discover direct Lean 4 binary async\n  then_outputs: [findLocalLeanBinaryAsync]\n  allowed_side_effects: [process_exec, fs_write]\nanchors: [top]\nlean_status: VERIFIED\nste_spec_lines: 5\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_lean_discovery_ser.js"
+      "yaml_spec": "id: room-exo-leaf-lean-discovery-server\ntitle: \"Leaf: Lean 4 Async Binary Discovery\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Single source of truth for discovering local Lean 4 toolchain async.\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-lean-conformance · build_penny_self_model_example\"\nnode_goal: Enforce Lean 4 proof conformance for Exocortex Penny.\nintention: Lean 4 binary located when direct installed Lean 4 toolchain exists or fallback elan shim exists.\nbelief: Lean 4 binary discovery succeeds only via a real installed toolchain or fallback elan shim.\nmodified_at: \"2026-12-30T04:57:29.887Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [\"LEAN_BIN or ~/.elan\"]\n  do_action: discover direct Lean 4 binary async\n  then_outputs: [findLocalLeanBinaryAsync]\n  allowed_side_effects: [process_exec, fs_write]\nanchors: [top]\nlean_status: VERIFIED\nste_spec_lines: 5\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_lean_discovery_ser.js"
     },
     "room-exo-leaf-lean-verify-server": {
       "id": "room-exo-leaf-lean-verify-server",
@@ -1693,6 +1830,16 @@
       ],
       "parent_room_id": "room-exo-lean-conformance",
       "derived_from_id": "room-exo-lean-conformance",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-lean-conformance",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Unified non-blocking Lean 4 compiler runner with precheck, cache, and Cloud Run fallback. — Unified non-blocking Lean 4 compiler runner with precheck, cache, and Cloud Run fallback.",
+      "origin_ai_response": "",
       "reason": "Unified non-blocking Lean 4 compiler runner with precheck, cache, and Cloud Run fallback.",
       "surprisal_note": "Live Node I/O wrapper: Exocortex Project/lean_runner.js (runRealLean4Verify async spawn + Cloud Run fallback). Room artifact holds the Lean 4.37.0 verified-by-construction decision gate.",
       "rules": [],
@@ -1716,7 +1863,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 0,
       "lean_verification": {
         "backend": "lean4",
@@ -1768,7 +1916,7 @@
         "updated_at": "2026-12-26T19:02:13.793Z"
       },
       "updated_at": "2026-12-30T04:57:29.887Z",
-      "yaml_spec": "id: room-exo-leaf-lean-verify-server\ntitle: \"Leaf: Unified Async Cached Lean Verifier\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Unified non-blocking Lean 4 compiler runner with precheck, cache, and Cloud Run fallback.\"\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce Lean 4 proof conformance and formal verification in Exocortex Penny.\nintention: \"Allowed to invoke async Lean 4 kernel when proof has no sorry, admit, or empty stub and uses blocking synchronous process call is false.\"\nbelief: The async Lean verifier rejects sorry/admit/empty stubs and forbids blocking synchronous process calls.\nmodified_at: \"2026-12-30T04:57:29.887Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [leanCode]\n  do_action: verify Lean 4 code async with cache\n  then_outputs: [runRealLean4Verify]\n  allowed_side_effects: [process_exec, fs_write, network]\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 7\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_lean_verify_server.js"
+      "yaml_spec": "id: room-exo-leaf-lean-verify-server\ntitle: \"Leaf: Unified Async Cached Lean Verifier\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Unified non-blocking Lean 4 compiler runner with precheck, cache, and Cloud Run fallback.\"\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-lean-conformance · build_penny_self_model_example\"\nnode_goal: Enforce Lean 4 proof conformance and formal verification in Exocortex Penny.\nintention: \"Allowed to invoke async Lean 4 kernel when proof has no sorry, admit, or empty stub and uses blocking synchronous process call is false.\"\nbelief: The async Lean verifier rejects sorry/admit/empty stubs and forbids blocking synchronous process calls.\nmodified_at: \"2026-12-30T04:57:29.887Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [leanCode]\n  do_action: verify Lean 4 code async with cache\n  then_outputs: [runRealLean4Verify]\n  allowed_side_effects: [process_exec, fs_write, network]\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 7\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_lean_verify_server.js"
     },
     "room-exo-leaf-lean-verify-mcp-dup": {
       "id": "room-exo-leaf-lean-verify-mcp-dup",
@@ -1789,6 +1937,16 @@
       "audit_history": [],
       "parent_room_id": "room-exo-lean-conformance",
       "derived_from_id": "room-exo-lean-conformance",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-lean-conformance",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": null,
+        "captured_at": "2026-12-25T11:13:48.809Z"
+      },
+      "origin_user_verbatim": "",
+      "origin_ai_response": "",
       "reason": "Ingested live duplicate from penny-mcp/server.js L275-375 for dedup check.",
       "surprisal_note": "",
       "rules": [],
@@ -1809,6 +1967,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0,
+      "grounding_status": "PROBATION",
       "token_est": 0,
       "lean_verification": null,
       "last_lean_attempt": null,
@@ -1832,7 +1991,7 @@
         "updated_at": "2026-12-25T11:13:48.809Z"
       },
       "updated_at": "2026-12-25T11:13:48.809Z",
-      "yaml_spec": "id: room-exo-leaf-lean-verify-mcp-dup\ntitle: \"Leaf (DUP): penny-mcp blocking Lean verifier\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Ingested live duplicate from penny-mcp/server.js L275-375 for dedup check.\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\nmodified_at: \"2026-12-25T11:13:48.809Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: [process_exec, fs_write, network]\nanchors: []\nlean_status: UNVERIFIED\noutput_filename: lean_runner_mcp_dup.js"
+      "yaml_spec": "id: room-exo-leaf-lean-verify-mcp-dup\ntitle: \"Leaf (DUP): penny-mcp blocking Lean verifier\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Ingested live duplicate from penny-mcp/server.js L275-375 for dedup check.\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\ngrounding_status: PROBATION\norigin_pointer: room-exo-lean-conformance\nmodified_at: \"2026-12-25T11:13:48.809Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: [process_exec, fs_write, network]\nanchors: []\nlean_status: UNVERIFIED\noutput_filename: lean_runner_mcp_dup.js"
     },
     "room-exo-leaf-lean-discovery-tests-dup": {
       "id": "room-exo-leaf-lean-discovery-tests-dup",
@@ -1853,6 +2012,16 @@
       "audit_history": [],
       "parent_room_id": "room-exo-lean-conformance",
       "derived_from_id": "room-exo-lean-conformance",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-lean-conformance",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": null,
+        "captured_at": "2026-12-25T11:13:48.826Z"
+      },
+      "origin_user_verbatim": "",
+      "origin_ai_response": "",
       "reason": "Ingested live duplicate from tests/run_all.js L21-63 for dedup check.",
       "surprisal_note": "",
       "rules": [],
@@ -1871,6 +2040,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0,
+      "grounding_status": "PROBATION",
       "token_est": 0,
       "lean_verification": null,
       "last_lean_attempt": null,
@@ -1894,7 +2064,7 @@
         "updated_at": "2026-12-25T11:13:48.826Z"
       },
       "updated_at": "2026-12-25T11:13:48.826Z",
-      "yaml_spec": "id: room-exo-leaf-lean-discovery-tests-dup\ntitle: \"Leaf (DUP): tests blocking findLocalLeanBinary\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Ingested live duplicate from tests/run_all.js L21-63 for dedup check.\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\nmodified_at: \"2026-12-25T11:13:48.826Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: [process_exec]\nanchors: []\nlean_status: UNVERIFIED\noutput_filename: lean_runner_tests_dup.js"
+      "yaml_spec": "id: room-exo-leaf-lean-discovery-tests-dup\ntitle: \"Leaf (DUP): tests blocking findLocalLeanBinary\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Ingested live duplicate from tests/run_all.js L21-63 for dedup check.\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\ngrounding_status: PROBATION\norigin_pointer: room-exo-lean-conformance\nmodified_at: \"2026-12-25T11:13:48.826Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: [process_exec]\nanchors: []\nlean_status: UNVERIFIED\noutput_filename: lean_runner_tests_dup.js"
     },
     "room-exo-leaf-lean-cache": {
       "id": "room-exo-leaf-lean-cache",
@@ -1944,6 +2114,16 @@
       ],
       "parent_room_id": "room-exo-lean-conformance",
       "derived_from_id": "room-exo-lean-conformance",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-lean-conformance",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Avoid recompiling identical Lean 4 proofs (returns in ~0ms on cache hit). — Avoid recompiling identical Lean 4 proofs (returns in ~0ms on cache hit).",
+      "origin_ai_response": "",
       "reason": "Avoid recompiling identical Lean 4 proofs (returns in ~0ms on cache hit).",
       "surprisal_note": "Live Node I/O wrapper: Exocortex Project/lean_runner.js (256-entry SHA-256 LRU cache). Room artifact holds the Lean 4.37.0 verified-by-construction decision gate.",
       "rules": [],
@@ -1965,7 +2145,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 0,
       "lean_verification": {
         "backend": "lean4",
@@ -2017,7 +2198,7 @@
         "updated_at": "2026-12-26T19:02:15.416Z"
       },
       "updated_at": "2026-12-30T04:57:29.888Z",
-      "yaml_spec": "id: room-exo-leaf-lean-cache\ntitle: \"Leaf: SHA-256 Lean Proof Cache (LRU)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Avoid recompiling identical Lean 4 proofs (returns in ~0ms on cache hit).\"\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce deterministic Lean 4 proof conformance in Exocortex Penny.\nintention: Skip Lean process and reuse cached pass when identical proof already compiled and passed and caller forced a fresh compile is false.\nbelief: Cached Lean passes are reused only for identical proofs when the caller did not force a fresh compile.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [leanCode, leanVersion]\n  do_action: LRU cache verified Lean 4 results by SHA-256\n  then_outputs: [getLeanCacheKey, getCachedLeanResult, setCachedLeanResult]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 6\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_lean_cache.js"
+      "yaml_spec": "id: room-exo-leaf-lean-cache\ntitle: \"Leaf: SHA-256 Lean Proof Cache (LRU)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Avoid recompiling identical Lean 4 proofs (returns in ~0ms on cache hit).\"\nparent_room_id: room-exo-lean-conformance\nderived_from_id: room-exo-lean-conformance\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-lean-conformance · build_penny_self_model_example\"\nnode_goal: Enforce deterministic Lean 4 proof conformance in Exocortex Penny.\nintention: Skip Lean process and reuse cached pass when identical proof already compiled and passed and caller forced a fresh compile is false.\nbelief: Cached Lean passes are reused only for identical proofs when the caller did not force a fresh compile.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [leanCode, leanVersion]\n  do_action: LRU cache verified Lean 4 results by SHA-256\n  then_outputs: [getLeanCacheKey, getCachedLeanResult, setCachedLeanResult]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 6\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_lean_cache.js"
     },
     "room-exo-leaf-io-atomic-state": {
       "id": "room-exo-leaf-io-atomic-state",
@@ -2067,6 +2248,16 @@
       ],
       "parent_room_id": "room-exo-server-auth",
       "derived_from_id": "room-exo-server-auth",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-server-auth",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Consolidates writeJsonAtomic, readConsoleStateSafe, writeConsoleStateSafe, readLocalConsoleState, writeLocalConsoleState. — Single canonical atomic temp-write + renameSync state-file helper replacing 4 duplicated copies.",
+      "origin_ai_response": "",
       "reason": "Single canonical atomic temp-write + renameSync state-file helper replacing 4 duplicated copies.",
       "surprisal_note": "Live Node I/O wrapper: Exocortex Project/penny_io.js (writeJsonAtomic, readConsoleStateFile, writeConsoleStateFile). Room artifact holds the Lean 4.37.0 verified-by-construction decision gate.",
       "rules": [],
@@ -2081,7 +2272,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 31,
       "lean_verification": {
         "backend": "lean4",
@@ -2135,7 +2327,7 @@
         "updated_at": "2026-12-26T19:02:17.659Z"
       },
       "updated_at": "2026-12-30T04:57:29.888Z",
-      "yaml_spec": "id: room-exo-leaf-io-atomic-state\ntitle: \"Leaf: Atomic JSON & Console State I/O\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Single canonical atomic temp-write + renameSync state-file helper replacing 4 duplicated copies.\"\nparent_room_id: room-exo-server-auth\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce atomic storage integrity in Exocortex Penny.\nintention: \"Commit state when temp write ok and rename ok; run cleanup temp when temp write ok or rename ok is false.\"\nbelief: \"State commits atomically only after temp write and rename succeed, cleaning up temps on any failure.\"\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: [top]\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_io_atomic_state.js"
+      "yaml_spec": "id: room-exo-leaf-io-atomic-state\ntitle: \"Leaf: Atomic JSON & Console State I/O\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Single canonical atomic temp-write + renameSync state-file helper replacing 4 duplicated copies.\"\nparent_room_id: room-exo-server-auth\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-server-auth · build_penny_self_model_example\"\nnode_goal: Enforce atomic storage integrity in Exocortex Penny.\nintention: \"Commit state when temp write ok and rename ok; run cleanup temp when temp write ok or rename ok is false.\"\nbelief: \"State commits atomically only after temp write and rename succeed, cleaning up temps on any failure.\"\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: [top]\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_io_atomic_state.js"
     },
     "room-exo-leaf-io-http-json": {
       "id": "room-exo-leaf-io-http-json",
@@ -2185,6 +2377,16 @@
       ],
       "parent_room_id": "room-exo-server-auth",
       "derived_from_id": "room-exo-server-auth",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-server-auth",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Consolidates httpsPostJson (server.js), probeHttpJson (penny-mcp), httpsRequestRaw (pc_worker.js), httpRequestJson (penny_cli.js & tests/run_all.js). — Single canonical HTTP/HTTPS request, JSON wrapper, and non-throwing probe replacing 4 duplicated copies.",
+      "origin_ai_response": "",
       "reason": "Single canonical HTTP/HTTPS request, JSON wrapper, and non-throwing probe replacing 4 duplicated copies.",
       "surprisal_note": "Live Node I/O wrapper: Exocortex Project/penny_io.js (httpRequestRaw, httpRequestJson). Room artifact holds the Lean 4.37.0 verified-by-construction decision gate.",
       "rules": [],
@@ -2199,7 +2401,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 38,
       "lean_verification": {
         "backend": "lean4",
@@ -2253,7 +2456,7 @@
         "updated_at": "2026-12-26T19:02:19.530Z"
       },
       "updated_at": "2026-12-30T04:57:29.888Z",
-      "yaml_spec": "id: room-exo-leaf-io-http-json\ntitle: \"Leaf: Shared HTTP/HTTPS JSON & Probe Client\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Single canonical HTTP/HTTPS request, JSON wrapper, and non-throwing probe replacing 4 duplicated copies.\"\nparent_room_id: room-exo-server-auth\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\nnode_goal: Enforce atomic storage and unified parity in Exocortex Penny.\nintention: \"Set HttpOutcome NETWORK_ERROR when request failed, OK_JSON and probe ok when request failed is false and status ok, and HTTP_ERROR when status ok is false.\"\nbelief: \"HTTP JSON probes never report probe ok after a failed request and classify outcomes cleanly into OK_JSON, HTTP_ERROR, or NETWORK_ERROR.\"\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: [body]\nlean_status: VERIFIED\nste_spec_lines: 10\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_io_http_json.js"
+      "yaml_spec": "id: room-exo-leaf-io-http-json\ntitle: \"Leaf: Shared HTTP/HTTPS JSON & Probe Client\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Single canonical HTTP/HTTPS request, JSON wrapper, and non-throwing probe replacing 4 duplicated copies.\"\nparent_room_id: room-exo-server-auth\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-server-auth · build_penny_self_model_example\"\nnode_goal: Enforce atomic storage and unified parity in Exocortex Penny.\nintention: \"Set HttpOutcome NETWORK_ERROR when request failed, OK_JSON and probe ok when request failed is false and status ok, and HTTP_ERROR when status ok is false.\"\nbelief: \"HTTP JSON probes never report probe ok after a failed request and classify outcomes cleanly into OK_JSON, HTTP_ERROR, or NETWORK_ERROR.\"\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: [body]\nlean_status: VERIFIED\nste_spec_lines: 10\nformal_accuracy: CERTIFIED_100\noutput_filename: eval_room_exo_leaf_io_http_json.js"
     },
     "room-exo-leaf-io-mcp-dup": {
       "id": "room-exo-leaf-io-mcp-dup",
@@ -2274,6 +2477,16 @@
       "audit_history": [],
       "parent_room_id": "room-exo-server-auth",
       "derived_from_id": "room-exo-server-auth",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-server-auth",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": null,
+        "captured_at": "2026-12-25T12:39:50.123Z"
+      },
+      "origin_user_verbatim": "",
+      "origin_ai_response": "",
       "reason": "Represents duplicated readConsoleStateSafe/writeConsoleStateSafe/probeHttpJson in penny-mcp/server.js.",
       "surprisal_note": "",
       "rules": [],
@@ -2289,6 +2502,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0,
+      "grounding_status": "PROBATION",
       "token_est": 0,
       "lean_verification": null,
       "last_lean_attempt": null,
@@ -2313,7 +2527,7 @@
         "updated_at": "2026-12-25T12:39:50.123Z"
       },
       "updated_at": "2026-12-25T12:39:50.123Z",
-      "yaml_spec": "id: room-exo-leaf-io-mcp-dup\ntitle: \"Leaf (DUP): penny-mcp state/probe helpers\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Represents duplicated readConsoleStateSafe/writeConsoleStateSafe/probeHttpJson in penny-mcp/server.js.\nparent_room_id: room-exo-server-auth\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\nmodified_at: \"2026-12-25T12:39:50.123Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\noutput_filename: mcp_io_dup.js"
+      "yaml_spec": "id: room-exo-leaf-io-mcp-dup\ntitle: \"Leaf (DUP): penny-mcp state/probe helpers\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Represents duplicated readConsoleStateSafe/writeConsoleStateSafe/probeHttpJson in penny-mcp/server.js.\nparent_room_id: room-exo-server-auth\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\ngrounding_status: PROBATION\norigin_pointer: room-exo-server-auth\nmodified_at: \"2026-12-25T12:39:50.123Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\noutput_filename: mcp_io_dup.js"
     },
     "room-exo-leaf-io-cli-dup": {
       "id": "room-exo-leaf-io-cli-dup",
@@ -2334,6 +2548,16 @@
       "audit_history": [],
       "parent_room_id": "room-exo-server-auth",
       "derived_from_id": "room-exo-server-auth",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-server-auth",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": null,
+        "captured_at": "2026-12-25T12:39:50.123Z"
+      },
+      "origin_user_verbatim": "",
+      "origin_ai_response": "",
       "reason": "Represents duplicated readLocalConsoleState/writeLocalConsoleState/httpRequestJson in penny_cli.js.",
       "surprisal_note": "",
       "rules": [],
@@ -2349,6 +2573,7 @@
       "message_seqs": [],
       "premises": [],
       "salience_base": 0,
+      "grounding_status": "PROBATION",
       "token_est": 0,
       "lean_verification": null,
       "last_lean_attempt": null,
@@ -2372,7 +2597,7 @@
         "updated_at": "2026-12-25T12:39:50.123Z"
       },
       "updated_at": "2026-12-25T12:39:50.123Z",
-      "yaml_spec": "id: room-exo-leaf-io-cli-dup\ntitle: \"Leaf (DUP): penny_cli state/HTTP helpers\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Represents duplicated readLocalConsoleState/writeLocalConsoleState/httpRequestJson in penny_cli.js.\nparent_room_id: room-exo-server-auth\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\nmodified_at: \"2026-12-25T12:39:50.123Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\noutput_filename: cli_io_dup.js"
+      "yaml_spec": "id: room-exo-leaf-io-cli-dup\ntitle: \"Leaf (DUP): penny_cli state/HTTP helpers\"\nstate: STALE\nvisibility: PRIVATE_TOKENIZED\nreason: Represents duplicated readLocalConsoleState/writeLocalConsoleState/httpRequestJson in penny_cli.js.\nparent_room_id: room-exo-server-auth\nderived_from_id: room-exo-server-auth\nproject_id: proj-exocortex-codebase\ngrounding_status: PROBATION\norigin_pointer: room-exo-server-auth\nmodified_at: \"2026-12-25T12:39:50.123Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: []\n  do_action: \"\"\n  then_outputs: []\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\noutput_filename: cli_io_dup.js"
     },
     "room-exo-emotion-compass": {
       "id": "room-exo-emotion-compass",
@@ -2443,6 +2668,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "Deterministic Emotion Pillar scoring, 2D scatter quadrants, dependency cycle guard, 5 lenses, and Focus Compass UI. — Externalize attentional control deterministically across Alignment (X) vs Rigor (Y), Blast Radius, Readiness, Freshness, Human Sign-Off, Convergence, Uncertainty, Churn, Split Pressure, and Build Readiness.",
+      "origin_ai_response": "",
       "reason": "Externalize attentional control deterministically across Alignment (X) vs Rigor (Y), Blast Radius, Readiness, Freshness, Human Sign-Off, Convergence, Uncertainty, Churn, Split Pressure, and Build Readiness.",
       "surprisal_note": "",
       "rules": [],
@@ -2469,7 +2704,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 396,
       "lean_verification": {
         "backend": "lean4",
@@ -2580,7 +2816,7 @@
         "updated_at": "2026-12-30T04:57:22.491Z"
       },
       "updated_at": "2026-12-30T04:57:29.668Z",
-      "yaml_spec": "id: room-exo-emotion-compass\ntitle: \"10. 6-Metric Emotion Comparator, 9 Extended Metrics & 5 Emotion Lenses\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Externalize attentional control deterministically across Alignment (X) vs Rigor (Y), Blast Radius, Readiness, Freshness, Human Sign-Off, Convergence, Uncertainty, Churn, Split Pressure, and Build Readiness.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\narch_tier: subsystem\nnode_goal: \"Enforce deterministic 6+9 Emotion Focus diagnostics and owner routing across Exocortex Penny.\"\nintention: \"Assign FocusOwner COLLAPSE_READY, PENNY, HUMAN, or ZONE from whether human goal alignment meets threshold and formal proof IO rigor meets threshold.\"\nbelief: \"Deterministic 2D quadrant routing assigns every room to COLLAPSE_READY, PENNY, HUMAN, or ZONE without LLM guesswork.\"\nmodified_at: \"2026-12-30T04:57:29.668Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [room_metrics, dependency_graph, audit_history, active_lens]\n  do_action: filter and rank rooms deterministically without SUPPORTS ancestor back-edge cycles\n  then_outputs: [focus_queue, scatter_quadrant, lens_counts]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100\noutput_filename: evalEmotionCompassGate.js"
+      "yaml_spec": "id: room-exo-emotion-compass\ntitle: \"10. 6-Metric Emotion Comparator, 9 Extended Metrics & 5 Emotion Lenses\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Externalize attentional control deterministically across Alignment (X) vs Rigor (Y), Blast Radius, Readiness, Freshness, Human Sign-Off, Convergence, Uncertainty, Churn, Split Pressure, and Build Readiness.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\narch_tier: subsystem\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-codebase-root · build_penny_self_model_example\"\nnode_goal: \"Enforce deterministic 6+9 Emotion Focus diagnostics and owner routing across Exocortex Penny.\"\nintention: \"Assign FocusOwner COLLAPSE_READY, PENNY, HUMAN, or ZONE from whether human goal alignment meets threshold and formal proof IO rigor meets threshold.\"\nbelief: \"Deterministic 2D quadrant routing assigns every room to COLLAPSE_READY, PENNY, HUMAN, or ZONE without LLM guesswork.\"\nmodified_at: \"2026-12-30T04:57:29.668Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [room_metrics, dependency_graph, audit_history, active_lens]\n  do_action: filter and rank rooms deterministically without SUPPORTS ancestor back-edge cycles\n  then_outputs: [focus_queue, scatter_quadrant, lens_counts]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100\noutput_filename: evalEmotionCompassGate.js"
     },
     "room-exo-locked-lean-abduction-gates": {
       "id": "room-exo-locked-lean-abduction-gates",
@@ -2651,6 +2887,16 @@
       ],
       "parent_room_id": "room-exo-codebase-root",
       "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "ERR_LOCKED_LEAN_COLUMN, non-monotonic abduction/SUPERSEDES audit trail, and deterministic entailment/STALE gates. — Prevent proof-cheating by Chat AI, support non-destructive hypothesis retraction with audit custody, and block lossy boolean or false-STALE passes.",
+      "origin_ai_response": "",
       "reason": "Prevent proof-cheating by Chat AI, support non-destructive hypothesis retraction with audit custody, and block lossy boolean or false-STALE passes.",
       "surprisal_note": "",
       "rules": [],
@@ -2676,7 +2922,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 342,
       "lean_verification": {
         "backend": "lean4",
@@ -2793,7 +3040,7 @@
         "updated_at": "2026-12-30T04:57:23.644Z"
       },
       "updated_at": "2026-12-30T04:57:29.668Z",
-      "yaml_spec": "id: room-exo-locked-lean-abduction-gates\ntitle: \"11. Locked Lean Column, Peircean Abduction & Benchmark Routing Gates\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Prevent proof-cheating by Chat AI, support non-destructive hypothesis retraction with audit custody, and block lossy boolean or false-STALE passes.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\narch_tier: subsystem\nnode_goal: \"Enforce Locked Lean Column integrity, non-monotonic abduction tracking, and benchmark routing across Exocortex Penny.\"\nintention: \"Block allow direct lean when caller is chat AI, block allow classical entailment on puzzle default or exception reasoning, and block allow stale overlay on memory query static counting without updates.\"\nbelief: \"Chat AI cannot directly edit Lean, non-monotonic puzzles stay out of classical boolean entailment, and static counts stay free of false STALE suppression.\"\nmodified_at: \"2026-12-30T04:57:29.668Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [is_chat_ai, is_non_monotonic, is_static_agg]\n  do_action: \"enforce Locked Lean Column, non-monotonic entailment gate, and static-aggregation STALE guard\"\n  then_outputs: [allow_direct_lean, allow_classical_entailment, allow_stale_overlay]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLockedLeanAbductionGate.js"
+      "yaml_spec": "id: room-exo-locked-lean-abduction-gates\ntitle: \"11. Locked Lean Column, Peircean Abduction & Benchmark Routing Gates\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Prevent proof-cheating by Chat AI, support non-destructive hypothesis retraction with audit custody, and block lossy boolean or false-STALE passes.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\narch_tier: subsystem\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-codebase-root · build_penny_self_model_example\"\nnode_goal: \"Enforce Locked Lean Column integrity, non-monotonic abduction tracking, and benchmark routing across Exocortex Penny.\"\nintention: \"Block allow direct lean when caller is chat AI, block allow classical entailment on puzzle default or exception reasoning, and block allow stale overlay on memory query static counting without updates.\"\nbelief: \"Chat AI cannot directly edit Lean, non-monotonic puzzles stay out of classical boolean entailment, and static counts stay free of false STALE suppression.\"\nmodified_at: \"2026-12-30T04:57:29.668Z\"\nmodified_by: human\nrules: []\nlogic_contract:\n  if_inputs: [is_chat_ai, is_non_monotonic, is_static_agg]\n  do_action: \"enforce Locked Lean Column, non-monotonic entailment gate, and static-aggregation STALE guard\"\n  then_outputs: [allow_direct_lean, allow_classical_entailment, allow_stale_overlay]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLockedLeanAbductionGate.js"
     },
     "room-exo-leaf-emotion-diagnostics": {
       "id": "room-exo-leaf-emotion-diagnostics",
@@ -2843,6 +3090,16 @@
       ],
       "parent_room_id": "room-exo-emotion-compass",
       "derived_from_id": "room-exo-emotion-compass",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-emotion-compass",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "exocortex_engine.js diagnostic scoring (lexicalSteFidelityPct, lexicalGoalContainmentPct, computeRoomDiagnostics), SUPPORTS/BRIDGES_TO cycle-free graph builder, and 5 Emotion Lenses. — Model the deterministic 6+9 Emotion Pillar math and cycle-safe dependency graph as a verified leaf module.",
+      "origin_ai_response": "",
       "reason": "Model the deterministic 6+9 Emotion Pillar math and cycle-safe dependency graph as a verified leaf module.",
       "surprisal_note": "SUPPORTS child-to-ancestor back-edges created 2-cycles that poisoned silently_outdated and blast_radius_pct; fixed in buildProjectDependencyGraphs. STE boilerplate stripping and sub-pillar goal containment fixed dogfooding compression on natural-language rooms.",
       "rules": [
@@ -2884,7 +3141,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 179,
       "lean_verification": {
         "backend": "lean4",
@@ -3019,7 +3277,7 @@
         "updated_at": "2026-12-30T04:57:24.716Z"
       },
       "updated_at": "2026-12-30T04:57:29.888Z",
-      "yaml_spec": "id: room-exo-leaf-emotion-diagnostics\ntitle: \"Leaf: 6+9 Emotion Diagnostics, Cycle Guard & 5 Lenses\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Model the deterministic 6+9 Emotion Pillar math and cycle-safe dependency graph as a verified leaf module.\"\nparent_room_id: room-exo-emotion-compass\nderived_from_id: room-exo-emotion-compass\nproject_id: proj-exocortex-codebase\narch_tier: detail\nnode_goal: \"Enforce deterministic 6+9 Emotion Focus diagnostics in Exocortex Penny.\"\nintention: \"Ensure dependency graph cycle free when ancestor back-edge skipped; emotion lens assignment valid when ancestor back-edge skipped, upstream dependencies ready, upstream freshness current, and human signoff present.\"\nbelief: Cycle-free dependency graphs and boilerplate-free semantic checks keep all 5 Emotion Lenses deterministic.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules:\n  - directive: Skip child-to-ancestor SUPPORTS/BRIDGES_TO back-edges in buildProjectDependencyGraphs.\n    reason: \"Prevents 2-cycles from falsely flagging roots as silently_outdated or inflating leaf blast_radius_pct to 100%.\"\n  - directive: \"Strip pure STE back-translation boilerplate words when measuring Semantic Fidelity %.\"\n    reason: \"Prevents framing words like input, fact, type, Bool from capping faithful plain-English intentions around 50%.\"\nlogic_contract:\n  if_inputs: [cycle_backedge_skipped, upstream_ready, freshness_ok, human_signed]\n  do_action: Compute cycle-free dependency graph and deterministic Emotion Lens assignment\n  then_outputs: [lens_assignment_valid, cycle_free]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 12\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeafEmotionDiagnosticsGate.js"
+      "yaml_spec": "id: room-exo-leaf-emotion-diagnostics\ntitle: \"Leaf: 6+9 Emotion Diagnostics, Cycle Guard & 5 Lenses\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: \"Model the deterministic 6+9 Emotion Pillar math and cycle-safe dependency graph as a verified leaf module.\"\nparent_room_id: room-exo-emotion-compass\nderived_from_id: room-exo-emotion-compass\nproject_id: proj-exocortex-codebase\narch_tier: detail\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-emotion-compass · build_penny_self_model_example\"\nnode_goal: \"Enforce deterministic 6+9 Emotion Focus diagnostics in Exocortex Penny.\"\nintention: \"Ensure dependency graph cycle free when ancestor back-edge skipped; emotion lens assignment valid when ancestor back-edge skipped, upstream dependencies ready, upstream freshness current, and human signoff present.\"\nbelief: Cycle-free dependency graphs and boilerplate-free semantic checks keep all 5 Emotion Lenses deterministic.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules:\n  - directive: Skip child-to-ancestor SUPPORTS/BRIDGES_TO back-edges in buildProjectDependencyGraphs.\n    reason: \"Prevents 2-cycles from falsely flagging roots as silently_outdated or inflating leaf blast_radius_pct to 100%.\"\n  - directive: \"Strip pure STE back-translation boilerplate words when measuring Semantic Fidelity %.\"\n    reason: \"Prevents framing words like input, fact, type, Bool from capping faithful plain-English intentions around 50%.\"\nlogic_contract:\n  if_inputs: [cycle_backedge_skipped, upstream_ready, freshness_ok, human_signed]\n  do_action: Compute cycle-free dependency graph and deterministic Emotion Lens assignment\n  then_outputs: [lens_assignment_valid, cycle_free]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 12\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeafEmotionDiagnosticsGate.js"
     },
     "room-exo-leaf-focus-compass-ui": {
       "id": "room-exo-leaf-focus-compass-ui",
@@ -3069,6 +3327,16 @@
       ],
       "parent_room_id": "room-exo-emotion-compass",
       "derived_from_id": "room-exo-emotion-compass",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-emotion-compass",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "server.js GET /api/console/diagnostics endpoint plus console.html/console.js/console.css Focus Compass 2D scatter SVG, 5 lens pills, and sortable 15-column table (mirrored to public/). — Verify the human-facing Focus Compass surface stays synced with root/public parity and valid diagnostics payloads.",
+      "origin_ai_response": "",
       "reason": "Verify the human-facing Focus Compass surface stays synced with root/public parity and valid diagnostics payloads.",
       "surprisal_note": "Focus Compass renders live quadrant scatter, 5 one-click Emotion Lens pills with counts, owner/entropy filters, and sortable 15-column table inside /console.",
       "rules": [
@@ -3099,7 +3367,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 108,
       "lean_verification": {
         "backend": "lean4",
@@ -3212,7 +3481,7 @@
         "updated_at": "2026-12-30T04:57:25.806Z"
       },
       "updated_at": "2026-12-30T04:57:29.888Z",
-      "yaml_spec": "id: room-exo-leaf-focus-compass-ui\ntitle: \"Leaf: Focus Compass UI & Diagnostics API Parity\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Verify the human-facing Focus Compass surface stays synced with root/public parity and valid diagnostics payloads.\nparent_room_id: room-exo-emotion-compass\nderived_from_id: room-exo-emotion-compass\nproject_id: proj-exocortex-codebase\narch_tier: detail\nnode_goal: Enforce Emotion Focus diagnostics and Console UI parity across Exocortex Penny.\nintention: \"Render focus compass when public mirror synced, diagnostics payload valid, and lens filter known.\"\nbelief: Focus Compass renders only synced public mirror assets with valid diagnostics payloads and known lens filters.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules:\n  - directive: \"Keep Focus Compass console.html, console.js, and console.css byte-identical in public/.\"\n    reason: Ensures local /console and deployed Firebase Hosting display identical diagnostics math and filters.\nlogic_contract:\n  if_inputs: [public_mirror_synced, diagnostics_payload_valid, lens_filter_known]\n  do_action: \"Render Focus Compass 2D scatter SVG, 5 lens pills, and sortable 15-column diagnostics table\"\n  then_outputs: [render_focus_compass]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeafFocusCompassUiGate.js"
+      "yaml_spec": "id: room-exo-leaf-focus-compass-ui\ntitle: \"Leaf: Focus Compass UI & Diagnostics API Parity\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Verify the human-facing Focus Compass surface stays synced with root/public parity and valid diagnostics payloads.\nparent_room_id: room-exo-emotion-compass\nderived_from_id: room-exo-emotion-compass\nproject_id: proj-exocortex-codebase\narch_tier: detail\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-emotion-compass · build_penny_self_model_example\"\nnode_goal: Enforce Emotion Focus diagnostics and Console UI parity across Exocortex Penny.\nintention: \"Render focus compass when public mirror synced, diagnostics payload valid, and lens filter known.\"\nbelief: Focus Compass renders only synced public mirror assets with valid diagnostics payloads and known lens filters.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules:\n  - directive: \"Keep Focus Compass console.html, console.js, and console.css byte-identical in public/.\"\n    reason: Ensures local /console and deployed Firebase Hosting display identical diagnostics math and filters.\nlogic_contract:\n  if_inputs: [public_mirror_synced, diagnostics_payload_valid, lens_filter_known]\n  do_action: \"Render Focus Compass 2D scatter SVG, 5 lens pills, and sortable 15-column diagnostics table\"\n  then_outputs: [render_focus_compass]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeafFocusCompassUiGate.js"
     },
     "room-exo-leaf-locked-lean-abduction": {
       "id": "room-exo-leaf-locked-lean-abduction",
@@ -3262,6 +3531,16 @@
       ],
       "parent_room_id": "room-exo-locked-lean-abduction-gates",
       "derived_from_id": "room-exo-locked-lean-abduction-gates",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-locked-lean-abduction-gates",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "ERR_LOCKED_LEAN_COLUMN write guard, core_goal/node_goal/intention/ste column APIs, non-destructive Peircean abduction supersession, and appendRoomAudit columns. — Isolate proof-cheating prevention and non-destructive abductive history tracking as a formally verified leaf.",
+      "origin_ai_response": "",
       "reason": "Isolate proof-cheating prevention and non-destructive abductive history tracking as a formally verified leaf.",
       "surprisal_note": "Chat AI callers are strictly blocked from directly writing lean_code or lean_verification; all hypothesis revisions keep Timestamp and Modified By audit trails via SUPERSEDES.",
       "rules": [
@@ -3303,7 +3582,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 141,
       "lean_verification": {
         "backend": "lean4",
@@ -3438,7 +3718,7 @@
         "updated_at": "2026-12-30T04:57:27.996Z"
       },
       "updated_at": "2026-12-30T04:57:29.888Z",
-      "yaml_spec": "id: room-exo-leaf-locked-lean-abduction\ntitle: \"Leaf: Locked Lean Column, Abduction & SUPERSEDES Audit\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Isolate proof-cheating prevention and non-destructive abductive history tracking as a formally verified leaf.\nparent_room_id: room-exo-locked-lean-abduction-gates\nderived_from_id: room-exo-locked-lean-abduction-gates\nproject_id: proj-exocortex-codebase\narch_tier: detail\nnode_goal: Enforce Locked Lean Column integrity and non-monotonic abduction tracking in Exocortex Penny.\nintention: \"Forbid allow column write when caller is chat AI and target is lean column; preserve abduction history when hypothesis superseded and audit column recorded.\"\nbelief: Locked Lean guards block Chat AI writes to Lean columns while every superseded hypothesis preserves an audited record.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules:\n  - directive: Reject direct lean_code or lean_verification edits from chat_ai with ERR_LOCKED_LEAN_COLUMN.\n    reason: Only the isolated STE-to-Lean compiler may emit Lean code so Chat AI cannot bypass formal proof checks.\n  - directive: Supersede abductive hypotheses non-destructively with Timestamp and Modified By audit rows.\n    reason: Preserves full epistemic lineage and drives deterministic belief_persistence_pct and churn_pct tracking.\nlogic_contract:\n  if_inputs: [caller_is_chat_ai, target_is_lean_column, hypothesis_superseded, audit_recorded]\n  do_action: Enforce Locked Lean Column protection and preserve non-destructive abduction audit history\n  then_outputs: [allow_column_write, preserve_abduction_history]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 12\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeafLockedLeanAbductionGate.js"
+      "yaml_spec": "id: room-exo-leaf-locked-lean-abduction\ntitle: \"Leaf: Locked Lean Column, Abduction & SUPERSEDES Audit\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Isolate proof-cheating prevention and non-destructive abductive history tracking as a formally verified leaf.\nparent_room_id: room-exo-locked-lean-abduction-gates\nderived_from_id: room-exo-locked-lean-abduction-gates\nproject_id: proj-exocortex-codebase\narch_tier: detail\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-locked-lean-abduction-gates · build_penny_self_model_example\"\nnode_goal: Enforce Locked Lean Column integrity and non-monotonic abduction tracking in Exocortex Penny.\nintention: \"Forbid allow column write when caller is chat AI and target is lean column; preserve abduction history when hypothesis superseded and audit column recorded.\"\nbelief: Locked Lean guards block Chat AI writes to Lean columns while every superseded hypothesis preserves an audited record.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules:\n  - directive: Reject direct lean_code or lean_verification edits from chat_ai with ERR_LOCKED_LEAN_COLUMN.\n    reason: Only the isolated STE-to-Lean compiler may emit Lean code so Chat AI cannot bypass formal proof checks.\n  - directive: Supersede abductive hypotheses non-destructively with Timestamp and Modified By audit rows.\n    reason: Preserves full epistemic lineage and drives deterministic belief_persistence_pct and churn_pct tracking.\nlogic_contract:\n  if_inputs: [caller_is_chat_ai, target_is_lean_column, hypothesis_superseded, audit_recorded]\n  do_action: Enforce Locked Lean Column protection and preserve non-destructive abduction audit history\n  then_outputs: [allow_column_write, preserve_abduction_history]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 12\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeafLockedLeanAbductionGate.js"
     },
     "room-exo-leaf-benchmark-routing-gates": {
       "id": "room-exo-leaf-benchmark-routing-gates",
@@ -3488,6 +3768,16 @@
       ],
       "parent_room_id": "room-exo-locked-lean-abduction-gates",
       "derived_from_id": "room-exo-locked-lean-abduction-gates",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-locked-lean-abduction-gates",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.304Z"
+      },
+      "origin_user_verbatim": "classifyEntailmentReasoningMode (ERR_NON_MONOTONIC_DEFERRED) and classifyMemoryQueryMode (ERR_STALE_STATIC_AGGREGATION_GUARD) across exocortex_engine.js and 41-tool penny-mcp/server.js. — Protect non-monotonic default reasoning and static counting memory queries from lossy tool routing.",
+      "origin_ai_response": "",
       "reason": "Protect non-monotonic default reasoning and static counting memory queries from lossy tool routing.",
       "surprisal_note": "Verified in v7 Colab benchmarks (gemini-3.5-flash-lite): LogicBench 88.0% -> 96.0% (0 regressions), LongMemEval 43.8% -> 68.8% (-42.9% tokens), Emotion Focus 4.9x fewer tokens.",
       "rules": [
@@ -3528,7 +3818,8 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 127,
       "lean_verification": {
         "backend": "lean4",
@@ -3657,7 +3948,457 @@
         "updated_at": "2026-12-30T04:57:29.618Z"
       },
       "updated_at": "2026-12-30T04:57:29.888Z",
-      "yaml_spec": "id: room-exo-leaf-benchmark-routing-gates\ntitle: \"Leaf: Benchmark Routing Gates (Entailment & Static-Agg STALE)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Protect non-monotonic default reasoning and static counting memory queries from lossy tool routing.\nparent_room_id: room-exo-locked-lean-abduction-gates\nderived_from_id: room-exo-locked-lean-abduction-gates\nproject_id: proj-exocortex-codebase\narch_tier: detail\nnode_goal: Enforce deterministic formal verification gating for non-monotonic abduction and MCP parity in Exocortex Penny.\nintention: \"Forbid run classical entailment on non monotonic default reasoning; forbid apply stale suppression on static counting query without update signal present.\"\nbelief: Benchmark routing gates preserve v7 accuracy gains by deferring non-monotonic puzzles and guarding static counting queries.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules:\n  - directive: \"Defer default/exception puzzles out of classical boolean entailment (ERR_NON_MONOTONIC_DEFERRED).\"\n    reason: \"Prevents lossy classical reductions from corrupting non-monotonic benchmark answers (10/10 default_reasoning_default in v7).\"\n  - directive: \"Guard static counting queries without update signals from STALE suppression (ERR_STALE_STATIC_AGGREGATION_GUARD).\"\n    reason: Stops memory-update filters from erasing valid historical items during multi-session counting queries.\nlogic_contract:\n  if_inputs: [is_non_monotonic_default, is_static_counting_query, update_signal_present]\n  do_action: Gate classical entailment and STALE suppression based on reasoning and memory query mode\n  then_outputs: [run_classical_entailment, apply_stale_suppression]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeafBenchmarkRoutingGate.js"
+      "yaml_spec": "id: room-exo-leaf-benchmark-routing-gates\ntitle: \"Leaf: Benchmark Routing Gates (Entailment & Static-Agg STALE)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PRIVATE_TOKENIZED\nreason: Protect non-monotonic default reasoning and static counting memory queries from lossy tool routing.\nparent_room_id: room-exo-locked-lean-abduction-gates\nderived_from_id: room-exo-locked-lean-abduction-gates\nproject_id: proj-exocortex-codebase\narch_tier: detail\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-locked-lean-abduction-gates · build_penny_self_model_example\"\nnode_goal: Enforce deterministic formal verification gating for non-monotonic abduction and MCP parity in Exocortex Penny.\nintention: \"Forbid run classical entailment on non monotonic default reasoning; forbid apply stale suppression on static counting query without update signal present.\"\nbelief: Benchmark routing gates preserve v7 accuracy gains by deferring non-monotonic puzzles and guarding static counting queries.\nmodified_at: \"2026-12-30T04:57:29.888Z\"\nmodified_by: human\nrules:\n  - directive: \"Defer default/exception puzzles out of classical boolean entailment (ERR_NON_MONOTONIC_DEFERRED).\"\n    reason: \"Prevents lossy classical reductions from corrupting non-monotonic benchmark answers (10/10 default_reasoning_default in v7).\"\n  - directive: \"Guard static counting queries without update signals from STALE suppression (ERR_STALE_STATIC_AGGREGATION_GUARD).\"\n    reason: Stops memory-update filters from erasing valid historical items during multi-session counting queries.\nlogic_contract:\n  if_inputs: [is_non_monotonic_default, is_static_counting_query, update_signal_present]\n  do_action: Gate classical entailment and STALE suppression based on reasoning and memory query mode\n  then_outputs: [run_classical_entailment, apply_stale_suppression]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100\noutput_filename: evalLeafBenchmarkRoutingGate.js"
+    },
+    "room-exo-graph-bolt-storage": {
+      "id": "room-exo-graph-bolt-storage",
+      "project_id": "proj-exocortex-codebase",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "12. Graph-Bolt Tokenizer & Swappable Storage (storage_adapter.js)",
+      "subject": "Tokenizes private rooms, verbatim chat receipts, edges, proposals, and logs at rest across local JSON, SQLite, Firebase RTDB, or SQL HTTP with an AES-256-GCM encrypted vault.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2027-01-01T01:02:41.305Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2027-01-01T01:02:41.305Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"12. Graph-Bolt Tokenizer & Swappable Storage (storage_adapter.js)\" [GROUNDED, sal=0.72]"
+        }
+      ],
+      "parent_room_id": "room-exo-codebase-root",
+      "derived_from_id": "room-exo-codebase-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-codebase-root",
+        "chat_seq": 1,
+        "message_id": "msg-mycagbkq-ms3ys9",
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:41.305Z"
+      },
+      "origin_user_verbatim": "Save private rooms, messages, edges, proposals, and verbatim receipts tokenized-at-rest across swappable storage backends with an AES-256-GCM reverse-map vault unlocked only by the user account salt.",
+      "origin_ai_response": "",
+      "reason": "Prevent plaintext leaks across swappable local and cloud storage backends using deterministic HMAC tokens and account-salt vault encryption.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "salt_present",
+          "leak_check_clean",
+          "is_public_shared"
+        ],
+        "do_action": "Gate storage writes so private records remain tokenized with zero plaintext leaks before committing vault_ready.",
+        "then_outputs": [
+          "vault_ready"
+        ],
+        "limitations": [
+          "Optional Microsoft Presidio HTTP detector sidecar is opt-in via PENNY_PRESIDIO_URL."
+        ],
+        "unbound_ifs": [
+          "salt_present",
+          "leak_check_clean",
+          "is_public_shared"
+        ],
+        "allowed_side_effects": [],
+        "contract_pushbacks": [
+          {
+            "input": "salt_present",
+            "target_room_id": "room-exo-swappable-llm",
+            "target_title": "13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)",
+            "edge_id": "edge-mycagfp2-7e345t",
+            "reason": "Target \"13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)\" does not output \"salt_present\" (outputs: [outbound_prompt_safe]; limitations: Does not validate upstream model response factual accuracy; handled by downstream write-path and Lean 4 gates.).",
+            "updated_at": "2027-01-01T01:02:46.646Z"
+          },
+          {
+            "input": "leak_check_clean",
+            "target_room_id": "room-exo-swappable-llm",
+            "target_title": "13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)",
+            "edge_id": "edge-mycagfp2-7e345t",
+            "reason": "Target \"13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)\" does not output \"leak_check_clean\" (outputs: [outbound_prompt_safe]; limitations: Does not validate upstream model response factual accuracy; handled by downstream write-path and Lean 4 gates.).",
+            "updated_at": "2027-01-01T01:02:46.646Z"
+          },
+          {
+            "input": "is_public_shared",
+            "target_room_id": "room-exo-swappable-llm",
+            "target_title": "13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)",
+            "edge_id": "edge-mycagfp2-7e345t",
+            "reason": "Target \"13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)\" does not output \"is_public_shared\" (outputs: [outbound_prompt_safe]; limitations: Does not validate upstream model response factual accuracy; handled by downstream write-path and Lean 4 gates.).",
+            "updated_at": "2027-01-01T01:02:46.646Z"
+          }
+        ]
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [
+        2
+      ],
+      "premises": [],
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 3788,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: ef3d77612b7ae6a8)\nstructure RoomExoGraphBoltStorageInput where\n  salt_present : Bool\n  leak_check_clean : Bool\n  is_public_shared : Bool\nderiving DecidableEq, Repr\n\nstructure RoomExoGraphBoltStorageOutput where\n  vault_ready : Bool\nderiving DecidableEq, Repr\n\ndef room_exo_graph_bolt_storage_eval (s : RoomExoGraphBoltStorageInput) : RoomExoGraphBoltStorageOutput :=\n  {\n  vault_ready := if ((s.is_public_shared == false) && (s.salt_present == false)) then false else if ((s.is_public_shared == false) && (s.leak_check_clean == false)) then false else if (((s.is_public_shared == false) && (s.salt_present == true)) && (s.leak_check_clean == true)) then true else if (s.is_public_shared == true) then true else false\n  }\n\ntheorem room_exo_graph_bolt_storage_disjoint_vault_ready_1_3 (s : RoomExoGraphBoltStorageInput) :\n    (((s.is_public_shared == false) && (s.salt_present == false)) && (((s.is_public_shared == false) && (s.salt_present == true)) && (s.leak_check_clean == true))) = false := by\n  grind\n\ntheorem room_exo_graph_bolt_storage_disjoint_vault_ready_1_4 (s : RoomExoGraphBoltStorageInput) :\n    (((s.is_public_shared == false) && (s.salt_present == false)) && (s.is_public_shared == true)) = false := by\n  grind\n\ntheorem room_exo_graph_bolt_storage_disjoint_vault_ready_2_3 (s : RoomExoGraphBoltStorageInput) :\n    (((s.is_public_shared == false) && (s.leak_check_clean == false)) && (((s.is_public_shared == false) && (s.salt_present == true)) && (s.leak_check_clean == true))) = false := by\n  grind\n\ntheorem room_exo_graph_bolt_storage_disjoint_vault_ready_2_4 (s : RoomExoGraphBoltStorageInput) :\n    (((s.is_public_shared == false) && (s.leak_check_clean == false)) && (s.is_public_shared == true)) = false := by\n  grind\n\ntheorem room_exo_graph_bolt_storage_inv_never_1 (s : RoomExoGraphBoltStorageInput) :\n    (((s.is_public_shared == false) && (s.leak_check_clean == false)) && ((room_exo_graph_bolt_storage_eval s).vault_ready == true)) = false := by\n  grind [room_exo_graph_bolt_storage_eval]\n",
+        "spec_hash": "ef3d77612b7ae6a8",
+        "verified_at": "2027-01-01T01:02:45.413Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT salt_present : Bool\nINPUT leak_check_clean : Bool\nINPUT is_public_shared : Bool\nOUTPUT vault_ready : Bool DEFAULT false\nFORBID vault_ready WHEN is_public_shared IS false AND salt_present IS false\nFORBID vault_ready WHEN is_public_shared IS false AND leak_check_clean IS false\nWHEN is_public_shared IS false AND salt_present IS true AND leak_check_clean IS true THEN vault_ready MUST BE true\nWHEN is_public_shared IS true THEN vault_ready MUST BE true\nNEVER is_public_shared IS false AND leak_check_clean IS false AND vault_ready IS true",
+      "formal_certificate": {
+        "room_id": "room-exo-graph-bolt-storage",
+        "spec_hash": "ef3d77612b7ae6a8",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2027-01-01T01:02:45.413Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2027-01-01T01:02:45.413Z",
+      "yaml_spec": "id: room-exo-graph-bolt-storage\ntitle: \"12. Graph-Bolt Tokenizer & Swappable Storage (storage_adapter.js)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Prevent plaintext leaks across swappable local and cloud storage backends using deterministic HMAC tokens and account-salt vault encryption.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-codebase-root\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-codebase-root @ #1 · build_penny_self_model_example\"\nmodified_at: \"2027-01-01T01:02:41.305Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [salt_present, leak_check_clean, is_public_shared]\n  do_action: Gate storage writes so private records remain tokenized with zero plaintext leaks before committing vault_ready.\n  then_outputs: [vault_ready]\n  limitations: [Optional Microsoft Presidio HTTP detector sidecar is opt-in via PENNY_PRESIDIO_URL.]\n  unbound_ifs: [salt_present, leak_check_clean, is_public_shared]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-exo-swappable-llm": {
+      "id": "room-exo-swappable-llm",
+      "project_id": "proj-exocortex-codebase",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)",
+      "subject": "Routes inference across Gemini, OpenAI-compatible APIs, or offline local Ollama with optional Graph-Bolt outbound prompt scrubbing and local token unlock.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2027-01-01T01:02:45.413Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2027-01-01T01:02:45.413Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)\" [GROUNDED, sal=0.72]"
+        }
+      ],
+      "parent_room_id": "room-exo-codebase-root",
+      "derived_from_id": "room-exo-graph-bolt-storage",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-graph-bolt-storage",
+        "chat_seq": 2,
+        "message_id": "msg-mycageqt-od7fv9",
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:45.413Z"
+      },
+      "origin_user_verbatim": "Support swappable LLM providers (Gemini, OpenAI-compatible, local Ollama) with optional Graph-Bolt outbound prompt scrubbing before cloud calls and local unlock on replies.",
+      "origin_ai_response": "",
+      "reason": "Decouple Penny from any single LLM vendor while protecting private names, emails, phones, and dollar amounts before prompts leave the PC.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "vault_ready",
+          "provider_configured",
+          "scrub_enabled",
+          "is_local_ollama"
+        ],
+        "do_action": "Approve outbound prompt execution only when vault_ready holds and cloud calls are scrubbed or running locally on Ollama.",
+        "then_outputs": [
+          "outbound_prompt_safe"
+        ],
+        "limitations": [
+          "Does not validate upstream model response factual accuracy; handled by downstream write-path and Lean 4 gates."
+        ],
+        "unbound_ifs": [
+          "provider_configured",
+          "scrub_enabled",
+          "is_local_ollama"
+        ],
+        "allowed_side_effects": [],
+        "contract_pushbacks": [
+          {
+            "input": "provider_configured",
+            "target_room_id": "room-exo-v37-provenance-ledger",
+            "target_title": "14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience",
+            "edge_id": "edge-mycagglb-blo67o",
+            "reason": "Target \"14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience\" does not output \"provider_configured\" (outputs: [write_grounded_ok]; limitations: Subtle semantic paraphrases beyond explicit negation keywords still benefit from human approval or optional 2nd-model checks.).",
+            "updated_at": "2027-01-01T01:02:47.808Z"
+          },
+          {
+            "input": "scrub_enabled",
+            "target_room_id": "room-exo-v37-provenance-ledger",
+            "target_title": "14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience",
+            "edge_id": "edge-mycagglb-blo67o",
+            "reason": "Target \"14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience\" does not output \"scrub_enabled\" (outputs: [write_grounded_ok]; limitations: Subtle semantic paraphrases beyond explicit negation keywords still benefit from human approval or optional 2nd-model checks.).",
+            "updated_at": "2027-01-01T01:02:47.808Z"
+          },
+          {
+            "input": "is_local_ollama",
+            "target_room_id": "room-exo-v37-provenance-ledger",
+            "target_title": "14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience",
+            "edge_id": "edge-mycagglb-blo67o",
+            "reason": "Target \"14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience\" does not output \"is_local_ollama\" (outputs: [write_grounded_ok]; limitations: Subtle semantic paraphrases beyond explicit negation keywords still benefit from human approval or optional 2nd-model checks.).",
+            "updated_at": "2027-01-01T01:02:47.808Z"
+          }
+        ]
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [
+        3
+      ],
+      "premises": [],
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1229,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 9712ef0b0894393c)\nstructure RoomExoSwappableLlmInput where\n  vault_ready : Bool\n  provider_configured : Bool\n  scrub_enabled : Bool\n  is_local_ollama : Bool\nderiving DecidableEq, Repr\n\nstructure RoomExoSwappableLlmOutput where\n  outbound_prompt_safe : Bool\nderiving DecidableEq, Repr\n\ndef room_exo_swappable_llm_eval (s : RoomExoSwappableLlmInput) : RoomExoSwappableLlmOutput :=\n  {\n  outbound_prompt_safe := if ((s.vault_ready == false) || (s.provider_configured == false)) then false else if ((s.is_local_ollama == false) && (s.scrub_enabled == false)) then false else if (((s.vault_ready == true) && (s.provider_configured == true)) && (s.is_local_ollama == true)) then true else if ((((s.vault_ready == true) && (s.provider_configured == true)) && (s.is_local_ollama == false)) && (s.scrub_enabled == true)) then true else false\n  }\n\ntheorem room_exo_swappable_llm_disjoint_outbound_prompt_safe_1_3 (s : RoomExoSwappableLlmInput) :\n    (((s.vault_ready == false) || (s.provider_configured == false)) && (((s.vault_ready == true) && (s.provider_configured == true)) && (s.is_local_ollama == true))) = false := by\n  grind\n\ntheorem room_exo_swappable_llm_disjoint_outbound_prompt_safe_1_4 (s : RoomExoSwappableLlmInput) :\n    (((s.vault_ready == false) || (s.provider_configured == false)) && ((((s.vault_ready == true) && (s.provider_configured == true)) && (s.is_local_ollama == false)) && (s.scrub_enabled == true))) = false := by\n  grind\n\ntheorem room_exo_swappable_llm_disjoint_outbound_prompt_safe_2_3 (s : RoomExoSwappableLlmInput) :\n    (((s.is_local_ollama == false) && (s.scrub_enabled == false)) && (((s.vault_ready == true) && (s.provider_configured == true)) && (s.is_local_ollama == true))) = false := by\n  grind\n\ntheorem room_exo_swappable_llm_disjoint_outbound_prompt_safe_2_4 (s : RoomExoSwappableLlmInput) :\n    (((s.is_local_ollama == false) && (s.scrub_enabled == false)) && ((((s.vault_ready == true) && (s.provider_configured == true)) && (s.is_local_ollama == false)) && (s.scrub_enabled == true))) = false := by\n  grind\n\ntheorem room_exo_swappable_llm_inv_never_1 (s : RoomExoSwappableLlmInput) :\n    (((s.is_local_ollama == false) && (s.scrub_enabled == false)) && ((room_exo_swappable_llm_eval s).outbound_prompt_safe == true)) = false := by\n  grind [room_exo_swappable_llm_eval]\n",
+        "spec_hash": "9712ef0b0894393c",
+        "verified_at": "2027-01-01T01:02:46.645Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT vault_ready : Bool\nINPUT provider_configured : Bool\nINPUT scrub_enabled : Bool\nINPUT is_local_ollama : Bool\nOUTPUT outbound_prompt_safe : Bool DEFAULT false\nFORBID outbound_prompt_safe WHEN vault_ready IS false OR provider_configured IS false\nFORBID outbound_prompt_safe WHEN is_local_ollama IS false AND scrub_enabled IS false\nWHEN vault_ready IS true AND provider_configured IS true AND is_local_ollama IS true THEN outbound_prompt_safe MUST BE true\nWHEN vault_ready IS true AND provider_configured IS true AND is_local_ollama IS false AND scrub_enabled IS true THEN outbound_prompt_safe MUST BE true\nNEVER is_local_ollama IS false AND scrub_enabled IS false AND outbound_prompt_safe IS true",
+      "formal_certificate": {
+        "room_id": "room-exo-swappable-llm",
+        "spec_hash": "9712ef0b0894393c",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2027-01-01T01:02:46.645Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2027-01-01T01:02:46.647Z",
+      "yaml_spec": "id: room-exo-swappable-llm\ntitle: \"13. Swappable LLM Provider & Outbound Scrub Gate (llm_provider.js)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Decouple Penny from any single LLM vendor while protecting private names, emails, phones, and dollar amounts before prompts leave the PC.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-graph-bolt-storage\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-graph-bolt-storage @ #2 · build_penny_self_model_example\"\nmodified_at: \"2027-01-01T01:02:45.413Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [vault_ready, provider_configured, scrub_enabled, is_local_ollama]\n  do_action: Approve outbound prompt execution only when vault_ready holds and cloud calls are scrubbed or running locally on Ollama.\n  then_outputs: [outbound_prompt_safe]\n  limitations: [\"Does not validate upstream model response factual accuracy; handled by downstream write-path and Lean 4 gates.\"]\n  unbound_ifs: [provider_configured, scrub_enabled, is_local_ollama]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 10\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-exo-v37-provenance-ledger": {
+      "id": "room-exo-v37-provenance-ledger",
+      "project_id": "proj-exocortex-codebase",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience",
+      "subject": "Records origin_pointer (node @ #seq + tool), verbatim user/AI receipts, room-filterable cleared chat history, deterministic polarity/negation checks, and 0.45 probation salience cap.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2027-01-01T01:02:46.647Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2027-01-01T01:02:46.647Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience\" [GROUNDED, sal=0.72]"
+        }
+      ],
+      "parent_room_id": "room-exo-codebase-root",
+      "derived_from_id": "room-exo-swappable-llm",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-swappable-llm",
+        "chat_seq": 3,
+        "message_id": "msg-mycagfp3-tt7o92",
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:46.647Z"
+      },
+      "origin_user_verbatim": "Keep every Room tied to its origin_pointer and verbatim user/AI receipt, preserve cleared chat history by room_id, catch polarity flips (Always vs Never), and cap ungrounded AI drafts at 0.45 salience until grounded or approved.",
+      "origin_ai_response": "",
+      "reason": "Stop hallucinated or negation-flipped AI summaries from silently inheriting high trust salience before matching raw source text or receiving human approval.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "outbound_prompt_safe",
+          "keyword_overlap_ok",
+          "polarity_mismatch",
+          "human_approved"
+        ],
+        "do_action": "Gate promotion from PROBATION (0.45) to GROUNDED (0.72+) using keyword overlap, negation polarity guard, or human approval.",
+        "then_outputs": [
+          "write_grounded_ok"
+        ],
+        "limitations": [
+          "Subtle semantic paraphrases beyond explicit negation keywords still benefit from human approval or optional 2nd-model checks."
+        ],
+        "unbound_ifs": [
+          "keyword_overlap_ok",
+          "polarity_mismatch",
+          "human_approved"
+        ],
+        "allowed_side_effects": [],
+        "contract_pushbacks": [
+          {
+            "input": "keyword_overlap_ok",
+            "target_room_id": "room-exo-v37-search-mincut",
+            "target_title": "15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools",
+            "edge_id": "edge-mycaghlg-pp34e1",
+            "reason": "Target \"15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools\" does not output \"keyword_overlap_ok\" (outputs: [search_rank_boosted]; limitations: Pure-JS TF-IDF cosine runs offline; dense embedding_vector cosine is opt-in when external embeddings are attached.).",
+            "updated_at": "2027-01-01T01:02:49.108Z"
+          },
+          {
+            "input": "polarity_mismatch",
+            "target_room_id": "room-exo-v37-search-mincut",
+            "target_title": "15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools",
+            "edge_id": "edge-mycaghlg-pp34e1",
+            "reason": "Target \"15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools\" does not output \"polarity_mismatch\" (outputs: [search_rank_boosted]; limitations: Pure-JS TF-IDF cosine runs offline; dense embedding_vector cosine is opt-in when external embeddings are attached.).",
+            "updated_at": "2027-01-01T01:02:49.108Z"
+          },
+          {
+            "input": "human_approved",
+            "target_room_id": "room-exo-v37-search-mincut",
+            "target_title": "15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools",
+            "edge_id": "edge-mycaghlg-pp34e1",
+            "reason": "Target \"15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools\" does not output \"human_approved\" (outputs: [search_rank_boosted]; limitations: Pure-JS TF-IDF cosine runs offline; dense embedding_vector cosine is opt-in when external embeddings are attached.).",
+            "updated_at": "2027-01-01T01:02:49.108Z"
+          }
+        ]
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [
+        4
+      ],
+      "premises": [],
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1157,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 79cd5ab609453737)\nstructure RoomExoV37ProvenanceLedgerInput where\n  outbound_prompt_safe : Bool\n  keyword_overlap_ok : Bool\n  polarity_mismatch : Bool\n  human_approved : Bool\nderiving DecidableEq, Repr\n\nstructure RoomExoV37ProvenanceLedgerOutput where\n  write_grounded_ok : Bool\nderiving DecidableEq, Repr\n\ndef room_exo_v37_provenance_ledger_eval (s : RoomExoV37ProvenanceLedgerInput) : RoomExoV37ProvenanceLedgerOutput :=\n  {\n  write_grounded_ok := if (s.outbound_prompt_safe == false) then false else if ((s.polarity_mismatch == true) && (s.human_approved == false)) then false else if ((s.keyword_overlap_ok == false) && (s.human_approved == false)) then false else if ((s.outbound_prompt_safe == true) && (s.human_approved == true)) then true else if ((((s.outbound_prompt_safe == true) && (s.keyword_overlap_ok == true)) && (s.polarity_mismatch == false)) && (s.human_approved == false)) then true else false\n  }\n\ntheorem room_exo_v37_provenance_ledger_disjoint_write_grounded_ok_1_4 (s : RoomExoV37ProvenanceLedgerInput) :\n    ((s.outbound_prompt_safe == false) && ((s.outbound_prompt_safe == true) && (s.human_approved == true))) = false := by\n  grind\n\ntheorem room_exo_v37_provenance_ledger_disjoint_write_grounded_ok_1_5 (s : RoomExoV37ProvenanceLedgerInput) :\n    ((s.outbound_prompt_safe == false) && ((((s.outbound_prompt_safe == true) && (s.keyword_overlap_ok == true)) && (s.polarity_mismatch == false)) && (s.human_approved == false))) = false := by\n  grind\n\ntheorem room_exo_v37_provenance_ledger_disjoint_write_grounded_ok_2_4 (s : RoomExoV37ProvenanceLedgerInput) :\n    (((s.polarity_mismatch == true) && (s.human_approved == false)) && ((s.outbound_prompt_safe == true) && (s.human_approved == true))) = false := by\n  grind\n\ntheorem room_exo_v37_provenance_ledger_disjoint_write_grounded_ok_2_5 (s : RoomExoV37ProvenanceLedgerInput) :\n    (((s.polarity_mismatch == true) && (s.human_approved == false)) && ((((s.outbound_prompt_safe == true) && (s.keyword_overlap_ok == true)) && (s.polarity_mismatch == false)) && (s.human_approved == false))) = false := by\n  grind\n\ntheorem room_exo_v37_provenance_ledger_disjoint_write_grounded_ok_3_4 (s : RoomExoV37ProvenanceLedgerInput) :\n    (((s.keyword_overlap_ok == false) && (s.human_approved == false)) && ((s.outbound_prompt_safe == true) && (s.human_approved == true))) = false := by\n  grind\n\ntheorem room_exo_v37_provenance_ledger_disjoint_write_grounded_ok_3_5 (s : RoomExoV37ProvenanceLedgerInput) :\n    (((s.keyword_overlap_ok == false) && (s.human_approved == false)) && ((((s.outbound_prompt_safe == true) && (s.keyword_overlap_ok == true)) && (s.polarity_mismatch == false)) && (s.human_approved == false))) = false := by\n  grind\n\ntheorem room_exo_v37_provenance_ledger_inv_never_1 (s : RoomExoV37ProvenanceLedgerInput) :\n    (((s.polarity_mismatch == true) && (s.human_approved == false)) && ((room_exo_v37_provenance_ledger_eval s).write_grounded_ok == true)) = false := by\n  grind [room_exo_v37_provenance_ledger_eval]\n",
+        "spec_hash": "79cd5ab609453737",
+        "verified_at": "2027-01-01T01:02:47.807Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT outbound_prompt_safe : Bool\nINPUT keyword_overlap_ok : Bool\nINPUT polarity_mismatch : Bool\nINPUT human_approved : Bool\nOUTPUT write_grounded_ok : Bool DEFAULT false\nFORBID write_grounded_ok WHEN outbound_prompt_safe IS false\nFORBID write_grounded_ok WHEN polarity_mismatch IS true AND human_approved IS false\nFORBID write_grounded_ok WHEN keyword_overlap_ok IS false AND human_approved IS false\nWHEN outbound_prompt_safe IS true AND human_approved IS true THEN write_grounded_ok MUST BE true\nWHEN outbound_prompt_safe IS true AND keyword_overlap_ok IS true AND polarity_mismatch IS false AND human_approved IS false THEN write_grounded_ok MUST BE true\nNEVER polarity_mismatch IS true AND human_approved IS false AND write_grounded_ok IS true",
+      "formal_certificate": {
+        "room_id": "room-exo-v37-provenance-ledger",
+        "spec_hash": "79cd5ab609453737",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2027-01-01T01:02:47.807Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2027-01-01T01:02:47.808Z",
+      "yaml_spec": "id: room-exo-v37-provenance-ledger\ntitle: \"14. V3.7 Write-Path Provenance, Polarity Guard & Probation Salience\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Stop hallucinated or negation-flipped AI summaries from silently inheriting high trust salience before matching raw source text or receiving human approval.\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-swappable-llm\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-swappable-llm @ #3 · build_penny_self_model_example\"\nmodified_at: \"2027-01-01T01:02:46.647Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [outbound_prompt_safe, keyword_overlap_ok, polarity_mismatch, human_approved]\n  do_action: \"Gate promotion from PROBATION (0.45) to GROUNDED (0.72+) using keyword overlap, negation polarity guard, or human approval.\"\n  then_outputs: [write_grounded_ok]\n  limitations: [Subtle semantic paraphrases beyond explicit negation keywords still benefit from human approval or optional 2nd-model checks.]\n  unbound_ifs: [keyword_overlap_ok, polarity_mismatch, human_approved]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 11\nformal_accuracy: CERTIFIED_100"
+    },
+    "room-exo-v37-search-mincut": {
+      "id": "room-exo-v37-search-mincut",
+      "project_id": "proj-exocortex-codebase",
+      "arch_tier": "auto",
+      "room_role": "auto",
+      "forbidden_patterns": [],
+      "title": "15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools",
+      "subject": "Provides weighted topic search (INV_2 snippet-only, INV_3 STALE hidden), 0-100% contract relatedness ranking, smart min-cut INV_4 splitting with sibling BRIDGES_TO edges, and 49 MCP tools.",
+      "body": "",
+      "node_goal": "",
+      "intention": "",
+      "belief": "",
+      "founding_contradiction": "",
+      "abductive_hypotheses": [],
+      "modified_at": "2027-01-01T01:02:47.808Z",
+      "modified_by": "system",
+      "audit_history": [
+        {
+          "ts": "2027-01-01T01:02:47.808Z",
+          "modified_by": "system",
+          "action": "create_room",
+          "field": "room",
+          "summary": "Created \"15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools\" [GROUNDED, sal=0.72]"
+        }
+      ],
+      "parent_room_id": "room-exo-codebase-root",
+      "derived_from_id": "room-exo-v37-provenance-ledger",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-exo-v37-provenance-ledger",
+        "chat_seq": 4,
+        "message_id": "msg-mycagglc-cfx7cp",
+        "tool_name": "build_penny_self_model_example",
+        "captured_at": "2027-01-01T01:02:47.808Z"
+      },
+      "origin_user_verbatim": "Allow any entity to search nodes and cleared chat by topic, compute 0-100% contract relatedness across nodes, cleave oversized rooms on semantic min-cut seams with sibling BRIDGES_TO edges, and expose penny_pull_chat_history, penny_search_rooms, and penny_get_related_rooms via MCP.",
+      "origin_ai_response": "",
+      "reason": "Keep large graphs fast and semantically coherent across engine, HTTP API, Console UI, and MCP agents without dumping raw transcripts or breaking topic boundaries.",
+      "surprisal_note": "",
+      "rules": [],
+      "logic_contract": {
+        "if_inputs": [
+          "write_grounded_ok",
+          "is_stale_room",
+          "include_stale_requested"
+        ],
+        "do_action": "Boost grounded matches in search ranking while suppressing STALE rooms unless explicitly requested.",
+        "then_outputs": [
+          "search_rank_boosted"
+        ],
+        "limitations": [
+          "Pure-JS TF-IDF cosine runs offline; dense embedding_vector cosine is opt-in when external embeddings are attached."
+        ],
+        "unbound_ifs": [],
+        "allowed_side_effects": []
+      },
+      "child_room_ids": [],
+      "state": "VERIFIED_COLLAPSED",
+      "visibility": "PUBLIC_SHARED",
+      "kind": "topic",
+      "message_seqs": [],
+      "premises": [],
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
+      "token_est": 0,
+      "lean_verification": {
+        "status": "VERIFIED",
+        "engine": "local_lean4",
+        "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+        "exit_code": 0,
+        "duration_ms": 1298,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 9acddb88ecc82348)\nstructure RoomExoV37SearchMincutInput where\n  write_grounded_ok : Bool\n  is_stale_room : Bool\n  include_stale_requested : Bool\nderiving DecidableEq, Repr\n\nstructure RoomExoV37SearchMincutOutput where\n  search_rank_boosted : Bool\nderiving DecidableEq, Repr\n\ndef room_exo_v37_search_mincut_eval (s : RoomExoV37SearchMincutInput) : RoomExoV37SearchMincutOutput :=\n  {\n  search_rank_boosted := if ((s.is_stale_room == true) && (s.include_stale_requested == false)) then false else if (s.write_grounded_ok == false) then false else if ((s.write_grounded_ok == true) && (s.is_stale_room == false)) then true else if (((s.write_grounded_ok == true) && (s.is_stale_room == true)) && (s.include_stale_requested == true)) then true else false\n  }\n\ntheorem room_exo_v37_search_mincut_disjoint_search_rank_boosted_1_3 (s : RoomExoV37SearchMincutInput) :\n    (((s.is_stale_room == true) && (s.include_stale_requested == false)) && ((s.write_grounded_ok == true) && (s.is_stale_room == false))) = false := by\n  grind\n\ntheorem room_exo_v37_search_mincut_disjoint_search_rank_boosted_1_4 (s : RoomExoV37SearchMincutInput) :\n    (((s.is_stale_room == true) && (s.include_stale_requested == false)) && (((s.write_grounded_ok == true) && (s.is_stale_room == true)) && (s.include_stale_requested == true))) = false := by\n  grind\n\ntheorem room_exo_v37_search_mincut_disjoint_search_rank_boosted_2_3 (s : RoomExoV37SearchMincutInput) :\n    ((s.write_grounded_ok == false) && ((s.write_grounded_ok == true) && (s.is_stale_room == false))) = false := by\n  grind\n\ntheorem room_exo_v37_search_mincut_disjoint_search_rank_boosted_2_4 (s : RoomExoV37SearchMincutInput) :\n    ((s.write_grounded_ok == false) && (((s.write_grounded_ok == true) && (s.is_stale_room == true)) && (s.include_stale_requested == true))) = false := by\n  grind\n\ntheorem room_exo_v37_search_mincut_inv_never_1 (s : RoomExoV37SearchMincutInput) :\n    (((s.is_stale_room == true) && (s.include_stale_requested == false)) && ((room_exo_v37_search_mincut_eval s).search_rank_boosted == true)) = false := by\n  grind [room_exo_v37_search_mincut_eval]\n",
+        "spec_hash": "9acddb88ecc82348",
+        "verified_at": "2027-01-01T01:02:49.108Z"
+      },
+      "last_lean_attempt": null,
+      "ste_spec": "INPUT write_grounded_ok : Bool\nINPUT is_stale_room : Bool\nINPUT include_stale_requested : Bool\nOUTPUT search_rank_boosted : Bool DEFAULT false\nFORBID search_rank_boosted WHEN is_stale_room IS true AND include_stale_requested IS false\nFORBID search_rank_boosted WHEN write_grounded_ok IS false\nWHEN write_grounded_ok IS true AND is_stale_room IS false THEN search_rank_boosted MUST BE true\nWHEN write_grounded_ok IS true AND is_stale_room IS true AND include_stale_requested IS true THEN search_rank_boosted MUST BE true\nNEVER is_stale_room IS true AND include_stale_requested IS false AND search_rank_boosted IS true",
+      "formal_certificate": {
+        "room_id": "room-exo-v37-search-mincut",
+        "spec_hash": "9acddb88ecc82348",
+        "impl_status": "VERIFIED_BY_CONSTRUCTION",
+        "accuracy_100_certified": true,
+        "certified_at": "2027-01-01T01:02:49.108Z"
+      },
+      "output_artifact": null,
+      "updated_at": "2027-01-01T01:02:47.808Z",
+      "yaml_spec": "id: room-exo-v37-search-mincut\ntitle: \"15. Universal Node Search, Relatedness Math, Min-Cut Split & 49 MCP Tools\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Keep large graphs fast and semantically coherent across engine, HTTP API, Console UI, and MCP agents without dumping raw transcripts or breaking topic boundaries.\"\nparent_room_id: room-exo-codebase-root\nderived_from_id: room-exo-v37-provenance-ledger\nproject_id: proj-exocortex-codebase\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-exo-v37-provenance-ledger @ #4 · build_penny_self_model_example\"\nmodified_at: \"2027-01-01T01:02:47.808Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [write_grounded_ok, is_stale_room, include_stale_requested]\n  do_action: Boost grounded matches in search ranking while suppressing STALE rooms unless explicitly requested.\n  then_outputs: [search_rank_boosted]\n  limitations: [\"Pure-JS TF-IDF cosine runs offline; dense embedding_vector cosine is opt-in when external embeddings are attached.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 9\nformal_accuracy: CERTIFIED_100"
     }
   },
   "edges": [
@@ -3970,6 +4711,79 @@
       "reason": "Protect non-monotonic default reasoning and static counting memory queries from lossy tool routing.",
       "status": "approved",
       "updated_at": "2026-12-30T04:56:59.465Z"
+    },
+    {
+      "id": "edge-mycagbkq-2ocqq1",
+      "source_id": "room-exo-graph-bolt-storage",
+      "target_id": "room-exo-codebase-root",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Prevent plaintext leaks across swappable local and cloud storage backends using deterministic HMAC tokens and account-salt vault encryption.",
+      "status": "approved",
+      "updated_at": "2027-01-01T01:02:41.305Z"
+    },
+    {
+      "id": "edge-mycagequ-58924i",
+      "source_id": "room-exo-swappable-llm",
+      "target_id": "room-exo-graph-bolt-storage",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Decouple Penny from any single LLM vendor while protecting private names, emails, phones, and dollar amounts before prompts leave the PC.",
+      "status": "approved",
+      "updated_at": "2027-01-01T01:02:45.413Z"
+    },
+    {
+      "id": "edge-mycagfp2-7e345t",
+      "source_id": "room-exo-graph-bolt-storage",
+      "target_id": "room-exo-swappable-llm",
+      "type": "SUPPORTS",
+      "salience_weight": 0.85,
+      "reason": "Pipes vault_ready into swappable LLM outbound privacy gate.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2027-01-01T01:02:46.646Z"
+    },
+    {
+      "id": "edge-mycagfp3-citsw1",
+      "source_id": "room-exo-v37-provenance-ledger",
+      "target_id": "room-exo-swappable-llm",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Stop hallucinated or negation-flipped AI summaries from silently inheriting high trust salience before matching raw source text or receiving human approval.",
+      "status": "approved",
+      "updated_at": "2027-01-01T01:02:46.647Z"
+    },
+    {
+      "id": "edge-mycagglb-blo67o",
+      "source_id": "room-exo-swappable-llm",
+      "target_id": "room-exo-v37-provenance-ledger",
+      "type": "SUPPORTS",
+      "salience_weight": 0.85,
+      "reason": "Pipes outbound_prompt_safe into V3.7 write-path provenance and polarity guard.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2027-01-01T01:02:47.807Z"
+    },
+    {
+      "id": "edge-mycagglc-a97tpo",
+      "source_id": "room-exo-v37-search-mincut",
+      "target_id": "room-exo-v37-provenance-ledger",
+      "type": "DERIVED_FROM",
+      "salience_weight": 0.75,
+      "reason": "Keep large graphs fast and semantically coherent across engine, HTTP API, Console UI, and MCP agents without dumping raw transcripts or breaking topic boundaries.",
+      "status": "approved",
+      "updated_at": "2027-01-01T01:02:47.808Z"
+    },
+    {
+      "id": "edge-mycaghlg-pp34e1",
+      "source_id": "room-exo-v37-provenance-ledger",
+      "target_id": "room-exo-v37-search-mincut",
+      "type": "SUPPORTS",
+      "salience_weight": 0.85,
+      "reason": "Pipes write_grounded_ok into search salience boosting and min-cut relatedness ranking.",
+      "status": "approved",
+      "modified_by": "system",
+      "updated_at": "2027-01-01T01:02:49.108Z"
     }
   ],
   "messages": [],

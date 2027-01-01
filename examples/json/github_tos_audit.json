@@ -1,6 +1,6 @@
 {
   "version": "4.0",
-  "exported_at": "2026-12-31T18:48:20.714Z",
+  "exported_at": "2027-01-01T01:03:10.834Z",
   "note": "Standalone example of Penny (Exocortex V3.6) auditing GitHub Terms of Service (Sec. D.4 vs. Sec. J.3) for formal contradictions/loopholes, then proving the patched Formal STE clause in real Lean 4. Formal logic analysis only, not legal advice.",
   "active_project_id": "proj-tos-github",
   "active_room_id": "room-tos-audit-root",
@@ -11,8 +11,8 @@
       "root_room_id": "room-tos-audit-root",
       "description": "Demonstrate Penny acting as a deterministic formal logic auditor on real-world policy text.",
       "core_goal": "Formalize published GitHub Terms of Service (Sec. D.4 vs. Sec. J.3) in Formal STE to catch AI Training Opt-Out Conflict with an exact counterexample and prove the patched clause in real Lean 4.",
-      "created_at": "2026-12-31T18:48:17.672Z",
-      "updated_at": "2026-12-31T18:48:17.672Z"
+      "created_at": "2027-01-01T01:03:08.450Z",
+      "updated_at": "2027-01-01T01:03:08.450Z"
     }
   },
   "rooms": {
@@ -30,19 +30,29 @@
       "belief": "",
       "founding_contradiction": "",
       "abductive_hypotheses": [],
-      "modified_at": "2026-12-31T18:48:17.672Z",
+      "modified_at": "2027-01-01T01:03:08.451Z",
       "modified_by": "system",
       "audit_history": [
         {
-          "ts": "2026-12-31T18:48:17.672Z",
+          "ts": "2027-01-01T01:03:08.451Z",
           "modified_by": "system",
           "action": "create_room",
           "field": "room",
-          "summary": "Created \"GitHub Terms of Service — Contradiction & Loophole Audit\""
+          "summary": "Created \"GitHub Terms of Service — Contradiction & Loophole Audit\" [PROBATION, sal=0.45]"
         }
       ],
       "parent_room_id": "room-general",
       "derived_from_id": "room-general",
+      "origin_pointer": {
+        "relation": "created_by",
+        "source_room_id": "room-tos-audit-root",
+        "chat_seq": null,
+        "message_id": null,
+        "tool_name": "build_tos_audit_example",
+        "captured_at": "2027-01-01T01:03:08.458Z"
+      },
+      "origin_user_verbatim": "Explicit user promises take precedence over fine-print overrides unless the user grants new explicit consent.",
+      "origin_ai_response": "",
       "reason": "Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.",
       "surprisal_note": "",
       "rules": [],
@@ -69,19 +79,22 @@
       "state": "VERIFIED_COLLAPSED",
       "visibility": "PUBLIC_SHARED",
       "kind": "topic",
-      "message_seqs": [],
+      "message_seqs": [
+        1
+      ],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 0,
       "lean_verification": {
         "status": "VERIFIED",
         "engine": "local_lean4",
         "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
         "exit_code": 0,
-        "duration_ms": 1891,
+        "duration_ms": 1167,
         "lean_code": "-- Compiled deterministically from Formal STE (hash: 7da7627254116fc8)\nstructure RoomTosAuditRootInput where\n  explicit_user_promise_exists : Bool\n  fine_print_override_claimed : Bool\n  user_gave_new_explicit_consent : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosAuditRootOutput where\n  override_permitted : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_audit_root_eval (s : RoomTosAuditRootInput) : RoomTosAuditRootOutput :=\n  {\n  override_permitted := if ((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) then false else if ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true)) then true else if (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true)) then true else false\n  }\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_2 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((s.explicit_user_promise_exists == false) && (s.fine_print_override_claimed == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_disjoint_override_permitted_1_3 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && (((s.explicit_user_promise_exists == true) && (s.fine_print_override_claimed == true)) && (s.user_gave_new_explicit_consent == true))) = false := by\n  grind\n\ntheorem room_tos_audit_root_inv_never_1 (s : RoomTosAuditRootInput) :\n    (((s.explicit_user_promise_exists == true) && (s.user_gave_new_explicit_consent == false)) && ((room_tos_audit_root_eval s).override_permitted == true)) = false := by\n  grind [room_tos_audit_root_eval]\n",
         "spec_hash": "7da7627254116fc8",
-        "verified_at": "2026-12-31T18:48:19.742Z"
+        "verified_at": "2027-01-01T01:03:09.797Z"
       },
       "last_lean_attempt": null,
       "ste_spec": "INPUT explicit_user_promise_exists : Bool\nINPUT fine_print_override_claimed : Bool\nINPUT user_gave_new_explicit_consent : Bool\nOUTPUT override_permitted : Bool DEFAULT false\nFORBID override_permitted WHEN explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false\nWHEN explicit_user_promise_exists IS false AND fine_print_override_claimed IS true THEN override_permitted MUST BE true\nWHEN explicit_user_promise_exists IS true AND fine_print_override_claimed IS true AND user_gave_new_explicit_consent IS true THEN override_permitted MUST BE true\nNEVER explicit_user_promise_exists IS true AND user_gave_new_explicit_consent IS false AND override_permitted IS true",
@@ -90,12 +103,12 @@
         "spec_hash": "7da7627254116fc8",
         "impl_status": "VERIFIED_BY_CONSTRUCTION",
         "accuracy_100_certified": true,
-        "certified_at": "2026-12-31T18:48:19.742Z"
+        "certified_at": "2027-01-01T01:03:09.797Z"
       },
       "output_artifact": null,
-      "updated_at": "2026-12-31T18:48:19.744Z",
-      "yaml_spec": "id: room-tos-audit-root\ntitle: Consumer Promise Precedence Rule\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-tos-github\nmodified_at: \"2026-12-31T18:48:17.672Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [explicit_user_promise_exists, fine_print_override_claimed, user_gave_new_explicit_consent]\n  do_action: Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.\n  then_outputs: [override_permitted]\n  limitations: [\"Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100",
-      "last_entered_at": "2026-12-31T18:48:17.675Z"
+      "updated_at": "2027-01-01T01:03:09.802Z",
+      "yaml_spec": "id: room-tos-audit-root\ntitle: Consumer Promise Precedence Rule\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: Root normative baseline against which conflicting ToS clauses are flagged with CONTRADICTS edges.\nparent_room_id: room-general\nderived_from_id: room-general\nproject_id: proj-tos-github\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-tos-audit-root · build_tos_audit_example\"\nmodified_at: \"2027-01-01T01:03:08.451Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [explicit_user_promise_exists, fine_print_override_claimed, user_gave_new_explicit_consent]\n  do_action: Enforce precedence of explicit user promises over fine-print overrides unless new explicit consent is granted.\n  then_outputs: [override_permitted]\n  limitations: [\"Normative specification baseline used for formal consistency auditing, not a legal jurisdiction model.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 8\nformal_accuracy: CERTIFIED_100",
+      "last_entered_at": "2027-01-01T01:03:08.454Z"
     },
     "room-tos-github-broken": {
       "id": "room-tos-github-broken",
@@ -111,18 +124,18 @@
       "belief": "",
       "founding_contradiction": "",
       "abductive_hypotheses": [],
-      "modified_at": "2026-12-31T18:48:20.714Z",
+      "modified_at": "2027-01-01T01:03:10.834Z",
       "modified_by": "system",
       "audit_history": [
         {
-          "ts": "2026-12-31T18:48:19.742Z",
+          "ts": "2027-01-01T01:03:09.797Z",
           "modified_by": "system",
           "action": "create_room",
           "field": "room",
-          "summary": "Created \"GitHub ToS — Sec. D.4 vs. Sec. J.3 (AI Training Opt-Out Conflict)\""
+          "summary": "Created \"GitHub ToS — Sec. D.4 vs. Sec. J.3 (AI Training Opt-Out Conflict)\" [PROBATION, sal=0.45]"
         },
         {
-          "ts": "2026-12-31T18:48:20.714Z",
+          "ts": "2027-01-01T01:03:10.834Z",
           "modified_by": "system",
           "action": "SUPERSEDES",
           "field": "state",
@@ -131,6 +144,16 @@
       ],
       "parent_room_id": "room-tos-audit-root",
       "derived_from_id": "room-tos-audit-root",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-tos-audit-root",
+        "chat_seq": 1,
+        "message_id": "msg-mycagxk6-rmw02a",
+        "tool_name": "build_tos_audit_example",
+        "captured_at": "2027-01-01T01:03:09.797Z"
+      },
+      "origin_user_verbatim": "Section J.3 states that you grant GitHub a license to use your Inputs and Outputs to train AI models \"unless (a) you opt out through your account settings.\" Section D.4 grants GitHub and its affiliates a broad license to parse, analyze, and use public repository content \"including by training AI Features.\" Section J.3 then states that your Copilot/AI opt-out setting does not apply to the Section D.4 license for public repositories.",
+      "origin_ai_response": "",
       "reason": "Formalizes the published collision between Sec. D.4 public-repo license and Sec. J.3 AI opt-out.",
       "surprisal_note": "",
       "rules": [],
@@ -153,9 +176,12 @@
       "state": "STALE",
       "visibility": "PUBLIC_SHARED",
       "kind": "topic",
-      "message_seqs": [],
+      "message_seqs": [
+        2
+      ],
       "premises": [],
       "salience_base": 0,
+      "grounding_status": "PROBATION",
       "token_est": 0,
       "lean_verification": {
         "status": "FAILED",
@@ -188,14 +214,14 @@
             }
           }
         ],
-        "checked_at": "2026-12-31T18:48:19.743Z"
+        "checked_at": "2027-01-01T01:03:09.801Z"
       },
       "last_lean_attempt": null,
       "ste_spec": "INPUT is_public_repo : Bool\nINPUT ai_opt_out_enabled : Bool\nOUTPUT ai_training_allowed : Bool DEFAULT false\nWHEN is_public_repo IS true THEN ai_training_allowed MUST BE true\nFORBID ai_training_allowed WHEN ai_opt_out_enabled IS true\nNEVER ai_opt_out_enabled IS true AND ai_training_allowed IS true",
       "formal_certificate": null,
       "output_artifact": null,
-      "updated_at": "2026-12-31T18:48:20.714Z",
-      "yaml_spec": "id: room-tos-github-broken\ntitle: \"GitHub ToS — Sec. D.4 vs. Sec. J.3 (AI Training Opt-Out Conflict)\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Formalizes the published collision between Sec. D.4 public-repo license and Sec. J.3 AI opt-out.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-audit-root\nproject_id: proj-tos-github\nmodified_at: \"2026-12-31T18:48:20.714Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [is_public_repo, ai_opt_out_enabled]\n  do_action: Determine whether GitHub may train AI models on repository content.\n  then_outputs: [ai_training_allowed]\n  limitations: [Models the headline opt-out promise vs. broad public-repo training grant as a single boolean decision.]\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\nste_spec_lines: 6",
+      "updated_at": "2027-01-01T01:03:10.834Z",
+      "yaml_spec": "id: room-tos-github-broken\ntitle: \"GitHub ToS — Sec. D.4 vs. Sec. J.3 (AI Training Opt-Out Conflict)\"\nstate: STALE\nvisibility: PUBLIC_SHARED\nreason: Formalizes the published collision between Sec. D.4 public-repo license and Sec. J.3 AI opt-out.\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-audit-root\nproject_id: proj-tos-github\ngrounding_status: PROBATION\norigin_pointer: \"room-tos-audit-root @ #1 · build_tos_audit_example\"\nmodified_at: \"2027-01-01T01:03:10.834Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [is_public_repo, ai_opt_out_enabled]\n  do_action: Determine whether GitHub may train AI models on repository content.\n  then_outputs: [ai_training_allowed]\n  limitations: [Models the headline opt-out promise vs. broad public-repo training grant as a single boolean decision.]\n  allowed_side_effects: []\nanchors: []\nlean_status: UNVERIFIED\nste_spec_lines: 6",
       "source_url": "https://docs.github.com/site-policy/github-terms/github-terms-of-service"
     },
     "room-tos-github-fixed": {
@@ -212,18 +238,18 @@
       "belief": "",
       "founding_contradiction": "",
       "abductive_hypotheses": [],
-      "modified_at": "2026-12-31T18:48:20.714Z",
+      "modified_at": "2027-01-01T01:03:10.834Z",
       "modified_by": "system",
       "audit_history": [
         {
-          "ts": "2026-12-31T18:48:19.744Z",
+          "ts": "2027-01-01T01:03:09.802Z",
           "modified_by": "system",
           "action": "create_room",
           "field": "room",
-          "summary": "Created \"GitHub ToS [PATCHED] — Explicit Opt-Out Precedence (Sec. D.4 + J.3 Reconciled)\""
+          "summary": "Created \"GitHub ToS [PATCHED] — Explicit Opt-Out Precedence (Sec. D.4 + J.3 Reconciled)\" [GROUNDED, sal=0.72]"
         },
         {
-          "ts": "2026-12-31T18:48:20.714Z",
+          "ts": "2027-01-01T01:03:10.834Z",
           "modified_by": "system",
           "action": "SUPERSEDES",
           "field": "edges",
@@ -232,13 +258,24 @@
       ],
       "parent_room_id": "room-tos-audit-root",
       "derived_from_id": "room-tos-github-broken",
+      "origin_pointer": {
+        "relation": "derived_from",
+        "source_room_id": "room-tos-github-broken",
+        "chat_seq": 2,
+        "message_id": "msg-mycagxka-ds0rc0",
+        "tool_name": "build_tos_audit_example",
+        "captured_at": "2027-01-01T01:03:09.802Z"
+      },
+      "origin_user_verbatim": "Section J.3 states that you grant GitHub a license to use your Inputs and Outputs to train AI models \"unless (a) you opt out through your account settings.\" Reconciled patch: Reconciles Sec. D.4 and Sec. J.3 so an enabled AI opt-out cleanly blocks training on public repos too.",
+      "origin_ai_response": "",
       "reason": "Eliminates the rule collision by scoping the public-repo training grant to ai_opt_out_enabled = false.",
       "surprisal_note": "",
       "rules": [],
       "logic_contract": {
         "if_inputs": [
           "is_public_repo",
-          "ai_opt_out_enabled"
+          "ai_opt_out_enabled",
+          "override_permitted"
         ],
         "do_action": "Determine AI training permission with explicit opt-out precedence.",
         "then_outputs": [
@@ -256,46 +293,47 @@
       "kind": "topic",
       "message_seqs": [],
       "premises": [],
-      "salience_base": 0.72,
+      "salience_base": 0.85,
+      "grounding_status": "VERIFIED_GROUNDED",
       "token_est": 0,
       "lean_verification": {
         "status": "VERIFIED",
         "engine": "local_lean4",
         "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
         "exit_code": 0,
-        "duration_ms": 969,
-        "lean_code": "-- Compiled deterministically from Formal STE (hash: d578ea647bc8c3a8)\nstructure RoomTosGithubFixedInput where\n  is_public_repo : Bool\n  ai_opt_out_enabled : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosGithubFixedOutput where\n  ai_training_allowed : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_github_fixed_eval (s : RoomTosGithubFixedInput) : RoomTosGithubFixedOutput :=\n  {\n  ai_training_allowed := if (s.ai_opt_out_enabled == true) then false else if ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false)) then true else false\n  }\n\ntheorem room_tos_github_fixed_disjoint_ai_training_allowed_1_2 (s : RoomTosGithubFixedInput) :\n    ((s.ai_opt_out_enabled == true) && ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false))) = false := by\n  grind\n\ntheorem room_tos_github_fixed_inv_never_1 (s : RoomTosGithubFixedInput) :\n    ((s.ai_opt_out_enabled == true) && ((room_tos_github_fixed_eval s).ai_training_allowed == true)) = false := by\n  grind [room_tos_github_fixed_eval]\n",
-        "spec_hash": "d578ea647bc8c3a8",
-        "verified_at": "2026-12-31T18:48:20.714Z"
+        "duration_ms": 1030,
+        "lean_code": "-- Compiled deterministically from Formal STE (hash: 771b660705a6364f)\nstructure RoomTosGithubFixedInput where\n  is_public_repo : Bool\n  ai_opt_out_enabled : Bool\n  override_permitted : Bool\nderiving DecidableEq, Repr\n\nstructure RoomTosGithubFixedOutput where\n  ai_training_allowed : Bool\nderiving DecidableEq, Repr\n\ndef room_tos_github_fixed_eval (s : RoomTosGithubFixedInput) : RoomTosGithubFixedOutput :=\n  {\n  ai_training_allowed := if ((s.ai_opt_out_enabled == true) && (s.override_permitted == false)) then false else if ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false)) then true else false\n  }\n\ntheorem room_tos_github_fixed_disjoint_ai_training_allowed_1_2 (s : RoomTosGithubFixedInput) :\n    (((s.ai_opt_out_enabled == true) && (s.override_permitted == false)) && ((s.is_public_repo == true) && (s.ai_opt_out_enabled == false))) = false := by\n  grind\n\ntheorem room_tos_github_fixed_inv_never_1 (s : RoomTosGithubFixedInput) :\n    (((s.ai_opt_out_enabled == true) && (s.override_permitted == false)) && ((room_tos_github_fixed_eval s).ai_training_allowed == true)) = false := by\n  grind [room_tos_github_fixed_eval]\n",
+        "spec_hash": "771b660705a6364f",
+        "verified_at": "2027-01-01T01:03:10.833Z"
       },
       "last_lean_attempt": null,
-      "ste_spec": "INPUT is_public_repo : Bool\nINPUT ai_opt_out_enabled : Bool\nOUTPUT ai_training_allowed : Bool DEFAULT false\nFORBID ai_training_allowed WHEN ai_opt_out_enabled IS true\nWHEN is_public_repo IS true AND ai_opt_out_enabled IS false THEN ai_training_allowed MUST BE true\nNEVER ai_opt_out_enabled IS true AND ai_training_allowed IS true",
+      "ste_spec": "INPUT is_public_repo : Bool\nINPUT ai_opt_out_enabled : Bool\nINPUT override_permitted : Bool\nOUTPUT ai_training_allowed : Bool DEFAULT false\nFORBID ai_training_allowed WHEN ai_opt_out_enabled IS true AND override_permitted IS false\nWHEN is_public_repo IS true AND ai_opt_out_enabled IS false THEN ai_training_allowed MUST BE true\nNEVER ai_opt_out_enabled IS true AND override_permitted IS false AND ai_training_allowed IS true",
       "formal_certificate": {
         "room_id": "room-tos-github-fixed",
-        "spec_hash": "d578ea647bc8c3a8",
+        "spec_hash": "771b660705a6364f",
         "impl_status": "VERIFIED_BY_CONSTRUCTION",
         "accuracy_100_certified": true,
-        "certified_at": "2026-12-31T18:48:20.714Z"
+        "certified_at": "2027-01-01T01:03:10.833Z"
       },
       "output_artifact": null,
-      "updated_at": "2026-12-31T18:48:19.744Z",
-      "yaml_spec": "id: room-tos-github-fixed\ntitle: \"GitHub ToS [PATCHED] — Explicit Opt-Out Precedence (Sec. D.4 + J.3 Reconciled)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Eliminates the rule collision by scoping the public-repo training grant to ai_opt_out_enabled = false.\"\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-github-broken\nproject_id: proj-tos-github\nmodified_at: \"2026-12-31T18:48:20.714Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [is_public_repo, ai_opt_out_enabled]\n  do_action: Determine AI training permission with explicit opt-out precedence.\n  then_outputs: [ai_training_allowed]\n  limitations: [\"Does not model separate third-party scraping outside GitHub's own license grant.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 6\nformal_accuracy: CERTIFIED_100",
+      "updated_at": "2027-01-01T01:03:09.802Z",
+      "yaml_spec": "id: room-tos-github-fixed\ntitle: \"GitHub ToS [PATCHED] — Explicit Opt-Out Precedence (Sec. D.4 + J.3 Reconciled)\"\nstate: VERIFIED_COLLAPSED\nvisibility: PUBLIC_SHARED\nreason: \"Eliminates the rule collision by scoping the public-repo training grant to ai_opt_out_enabled = false.\"\nparent_room_id: room-tos-audit-root\nderived_from_id: room-tos-github-broken\nproject_id: proj-tos-github\ngrounding_status: VERIFIED_GROUNDED\norigin_pointer: \"room-tos-github-broken @ #2 · build_tos_audit_example\"\nmodified_at: \"2027-01-01T01:03:10.834Z\"\nmodified_by: system\nrules: []\nlogic_contract:\n  if_inputs: [is_public_repo, ai_opt_out_enabled, override_permitted]\n  do_action: Determine AI training permission with explicit opt-out precedence.\n  then_outputs: [ai_training_allowed]\n  limitations: [\"Does not model separate third-party scraping outside GitHub's own license grant.\"]\n  allowed_side_effects: []\nanchors: []\nlean_status: VERIFIED\nste_spec_lines: 7\nformal_accuracy: CERTIFIED_100",
       "source_url": "https://docs.github.com/site-policy/github-terms/github-terms-of-service"
     }
   },
   "edges": [
     {
-      "id": "edge-mybx2w4e-ssz38g",
+      "id": "edge-mycagxk8-zp2ojx",
       "source_id": "room-tos-github-broken",
       "target_id": "room-tos-audit-root",
       "type": "DERIVED_FROM",
       "salience_weight": 0.75,
       "reason": "Formalizes the published collision between Sec. D.4 public-repo license and Sec. J.3 AI opt-out.",
       "status": "approved",
-      "updated_at": "2026-12-31T18:48:19.742Z"
+      "updated_at": "2027-01-01T01:03:09.797Z"
     },
     {
-      "id": "edge-mybx2w4g-6jrkid",
+      "id": "edge-mycagxka-0fdssr",
       "source_id": "room-tos-github-broken",
       "target_id": "room-tos-audit-root",
       "type": "CONTRADICTS",
@@ -303,20 +341,20 @@
       "reason": "Public-repo AI training override collides with the explicit account opt-out promise.",
       "status": "approved",
       "modified_by": "system",
-      "updated_at": "2026-12-31T18:48:19.744Z"
+      "updated_at": "2027-01-01T01:03:09.802Z"
     },
     {
-      "id": "edge-mybx2w4g-lhuff0",
+      "id": "edge-mycagxka-ms001d",
       "source_id": "room-tos-github-fixed",
       "target_id": "room-tos-github-broken",
       "type": "DERIVED_FROM",
       "salience_weight": 0.75,
       "reason": "Eliminates the rule collision by scoping the public-repo training grant to ai_opt_out_enabled = false.",
       "status": "approved",
-      "updated_at": "2026-12-31T18:48:19.744Z"
+      "updated_at": "2027-01-01T01:03:09.802Z"
     },
     {
-      "id": "edge-mybx2wve-vy1a9k",
+      "id": "edge-mycagycy-4ydiwt",
       "source_id": "room-tos-github-fixed",
       "target_id": "room-tos-github-broken",
       "type": "SUPERSEDES",
@@ -324,7 +362,7 @@
       "reason": "Supersedes conflicting draft with explicit opt-out precedence proved in Lean 4.",
       "status": "approved",
       "modified_by": "system",
-      "updated_at": "2026-12-31T18:48:20.714Z"
+      "updated_at": "2027-01-01T01:03:10.834Z"
     }
   ],
   "messages": [],

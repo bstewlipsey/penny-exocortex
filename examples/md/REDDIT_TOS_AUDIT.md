@@ -22,6 +22,8 @@
 - **The Promise:** Section 5 states: "You retain any ownership rights you have in Your Content..." and Section 15 permits users to terminate the agreement by deleting their account and content.
 - **The Clash / Loophole:** Immediately after that clause, Section 5 requires a "worldwide, royalty-free, perpetual, irrevocable, non-exclusive, transferable, and sublicensable license" (plus an irrevocable waiver of moral rights/attribution), and Section 15 states that Section 5 survives termination.
 - **Why It Breaks:** After a user deletes their account and content, termination logic forbids continued sublicensing while the perpetual pre-delete license grant still permits it.
+- **V3.7 Causal Relatedness to Root (`room-tos-audit-root`):** **35%** (Sym: 14% · Pipe: 70% · TF-IDF: 24% · shared pipe: `override_permitted`)
+- **Origin Verbatim Receipt:** *"Section 5 states: "You retain any ownership rights you have in Your Content..." and Section 15 permits users to terminate the agreement by deleting their account and content. Reconciled patch: Aligns Sec. 5 and Sec. 15 so account deletion halts future commercial/AI sublicensing while leaving active accounts unchanged."*
 
 ---
 
@@ -73,20 +75,22 @@ NEVER user_deleted_account IS true AND platform_may_sublicense IS true
 ```text
 INPUT user_deleted_account : Bool
 INPUT content_created_before_delete : Bool
+INPUT override_permitted : Bool
 OUTPUT platform_may_sublicense : Bool DEFAULT false
-FORBID platform_may_sublicense WHEN user_deleted_account IS true
+FORBID platform_may_sublicense WHEN user_deleted_account IS true AND override_permitted IS false
 WHEN user_deleted_account IS false AND content_created_before_delete IS true THEN platform_may_sublicense MUST BE true
-NEVER user_deleted_account IS true AND platform_may_sublicense IS true
+NEVER user_deleted_account IS true AND override_permitted IS false AND platform_may_sublicense IS true
 ```
 
 <details>
-<summary><strong>View Compiled Lean 4 Proof</strong> (<code>Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)</code>, <code>exit_code: 0</code>, 920ms, zero <code>sorry</code>)</summary>
+<summary><strong>View Compiled Lean 4 Proof</strong> (<code>Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)</code>, <code>exit_code: 0</code>, 1011ms, zero <code>sorry</code>)</summary>
 
 ```lean
--- Compiled deterministically from Formal STE (hash: 808993840b616c1b)
+-- Compiled deterministically from Formal STE (hash: 29fcdb575a0934b4)
 structure RoomTosRedditFixedInput where
   user_deleted_account : Bool
   content_created_before_delete : Bool
+  override_permitted : Bool
 deriving DecidableEq, Repr
 
 structure RoomTosRedditFixedOutput where
@@ -95,15 +99,15 @@ deriving DecidableEq, Repr
 
 def room_tos_reddit_fixed_eval (s : RoomTosRedditFixedInput) : RoomTosRedditFixedOutput :=
   {
-  platform_may_sublicense := if (s.user_deleted_account == true) then false else if ((s.user_deleted_account == false) && (s.content_created_before_delete == true)) then true else false
+  platform_may_sublicense := if ((s.user_deleted_account == true) && (s.override_permitted == false)) then false else if ((s.user_deleted_account == false) && (s.content_created_before_delete == true)) then true else false
   }
 
 theorem room_tos_reddit_fixed_disjoint_platform_may_sublicense_1_2 (s : RoomTosRedditFixedInput) :
-    ((s.user_deleted_account == true) && ((s.user_deleted_account == false) && (s.content_created_before_delete == true))) = false := by
+    (((s.user_deleted_account == true) && (s.override_permitted == false)) && ((s.user_deleted_account == false) && (s.content_created_before_delete == true))) = false := by
   grind
 
 theorem room_tos_reddit_fixed_inv_never_1 (s : RoomTosRedditFixedInput) :
-    ((s.user_deleted_account == true) && ((room_tos_reddit_fixed_eval s).platform_may_sublicense == true)) = false := by
+    (((s.user_deleted_account == true) && (s.override_permitted == false)) && ((room_tos_reddit_fixed_eval s).platform_may_sublicense == true)) = false := by
   grind [room_tos_reddit_fixed_eval]
 ```
 

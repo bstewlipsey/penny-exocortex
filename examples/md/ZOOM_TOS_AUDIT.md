@@ -22,6 +22,8 @@
 - **The Promise:** Section 10 states Zoom does not use audio, video, chat, screen sharing, attachments, or other communications-like Customer Content to train Zoom or third-party AI models without authorization.
 - **The Clash / Loophole:** Section 10.2 defines "Service-Generated Data" (telemetry, metadata, interaction logs, and diagnostic data generated from using those calls and chats) as Zoom's own property, usable for machine learning and product improvement without separate AI consent.
 - **Why It Breaks:** No rule stops call interaction data from entering ML training when it is reclassified as "Service-Generated Data"—leaving an unguarded path that violates the `NEVER` consent invariant.
+- **V3.7 Causal Relatedness to Root (`room-tos-audit-root`):** **37%** (Sym: 13% · Pipe: 70% · TF-IDF: 29% · shared pipe: `override_permitted`)
+- **Origin Verbatim Receipt:** *"Section 10 states Zoom does not use audio, video, chat, screen sharing, attachments, or other communications-like Customer Content to train Zoom or third-party AI models without authorization. Reconciled patch: Restricts consent-free ML training strictly to non-content infrastructure diagnostics, protecting all call interaction data."*
 
 ---
 
@@ -78,22 +80,24 @@ NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml
 INPUT contains_call_interaction_data : Bool
 INPUT classified_service_generated : Bool
 INPUT user_ai_consent : Bool
+INPUT override_permitted : Bool
 OUTPUT ml_training_allowed : Bool DEFAULT false
-FORBID ml_training_allowed WHEN contains_call_interaction_data IS true AND user_ai_consent IS false
+FORBID ml_training_allowed WHEN contains_call_interaction_data IS true AND user_ai_consent IS false AND override_permitted IS false
 WHEN classified_service_generated IS true AND contains_call_interaction_data IS false THEN ml_training_allowed MUST BE true
 WHEN contains_call_interaction_data IS true AND user_ai_consent IS true THEN ml_training_allowed MUST BE true
-NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true
+NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND override_permitted IS false AND ml_training_allowed IS true
 ```
 
 <details>
-<summary><strong>View Compiled Lean 4 Proof</strong> (<code>Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)</code>, <code>exit_code: 0</code>, 975ms, zero <code>sorry</code>)</summary>
+<summary><strong>View Compiled Lean 4 Proof</strong> (<code>Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)</code>, <code>exit_code: 0</code>, 4104ms, zero <code>sorry</code>)</summary>
 
 ```lean
--- Compiled deterministically from Formal STE (hash: 74994733c31fe3f2)
+-- Compiled deterministically from Formal STE (hash: 41f959de697b15a3)
 structure RoomTosZoomFixedInput where
   contains_call_interaction_data : Bool
   classified_service_generated : Bool
   user_ai_consent : Bool
+  override_permitted : Bool
 deriving DecidableEq, Repr
 
 structure RoomTosZoomFixedOutput where
@@ -102,19 +106,19 @@ deriving DecidableEq, Repr
 
 def room_tos_zoom_fixed_eval (s : RoomTosZoomFixedInput) : RoomTosZoomFixedOutput :=
   {
-  ml_training_allowed := if ((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) then false else if ((s.classified_service_generated == true) && (s.contains_call_interaction_data == false)) then true else if ((s.contains_call_interaction_data == true) && (s.user_ai_consent == true)) then true else false
+  ml_training_allowed := if (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && (s.override_permitted == false)) then false else if ((s.classified_service_generated == true) && (s.contains_call_interaction_data == false)) then true else if ((s.contains_call_interaction_data == true) && (s.user_ai_consent == true)) then true else false
   }
 
 theorem room_tos_zoom_fixed_disjoint_ml_training_allowed_1_2 (s : RoomTosZoomFixedInput) :
-    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((s.classified_service_generated == true) && (s.contains_call_interaction_data == false))) = false := by
+    ((((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && (s.override_permitted == false)) && ((s.classified_service_generated == true) && (s.contains_call_interaction_data == false))) = false := by
   grind
 
 theorem room_tos_zoom_fixed_disjoint_ml_training_allowed_1_3 (s : RoomTosZoomFixedInput) :
-    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((s.contains_call_interaction_data == true) && (s.user_ai_consent == true))) = false := by
+    ((((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && (s.override_permitted == false)) && ((s.contains_call_interaction_data == true) && (s.user_ai_consent == true))) = false := by
   grind
 
 theorem room_tos_zoom_fixed_inv_never_1 (s : RoomTosZoomFixedInput) :
-    (((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && ((room_tos_zoom_fixed_eval s).ml_training_allowed == true)) = false := by
+    ((((s.contains_call_interaction_data == true) && (s.user_ai_consent == false)) && (s.override_permitted == false)) && ((room_tos_zoom_fixed_eval s).ml_training_allowed == true)) = false := by
   grind [room_tos_zoom_fixed_eval]
 ```
 

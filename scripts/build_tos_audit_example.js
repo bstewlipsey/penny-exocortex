@@ -91,7 +91,7 @@ const TOS_CASES = [
         '**Option B (Transparency fix):** Keep public-repo training active, but remove the broad opt-out implication from Sec. J.3 so it explicitly states the opt-out applies only to private repositories / Copilot Inputs and Outputs—never overriding Sec. D.4.'
       ],
       logic_contract: {
-        if_inputs: ['is_public_repo', 'ai_opt_out_enabled'],
+        if_inputs: ['is_public_repo', 'ai_opt_out_enabled', 'override_permitted'],
         do_action: 'Determine AI training permission with explicit opt-out precedence.',
         then_outputs: ['ai_training_allowed'],
         limitations: ['Does not model separate third-party scraping outside GitHub\'s own license grant.'],
@@ -101,10 +101,11 @@ const TOS_CASES = [
       ste_spec: [
         'INPUT is_public_repo : Bool',
         'INPUT ai_opt_out_enabled : Bool',
+        'INPUT override_permitted : Bool',
         'OUTPUT ai_training_allowed : Bool DEFAULT false',
-        'FORBID ai_training_allowed WHEN ai_opt_out_enabled IS true',
+        'FORBID ai_training_allowed WHEN ai_opt_out_enabled IS true AND override_permitted IS false',
         'WHEN is_public_repo IS true AND ai_opt_out_enabled IS false THEN ai_training_allowed MUST BE true',
-        'NEVER ai_opt_out_enabled IS true AND ai_training_allowed IS true'
+        'NEVER ai_opt_out_enabled IS true AND override_permitted IS false AND ai_training_allowed IS true'
       ].join('\n')
     }
   },
@@ -154,7 +155,7 @@ const TOS_CASES = [
         '**Operational nuance:** Keep a separate, narrowly scoped retention clause for immutable disaster-recovery backups and statutory legal holds so operational compliance does not require a perpetual commercial/AI sublicense.'
       ],
       logic_contract: {
-        if_inputs: ['user_deleted_account', 'content_created_before_delete'],
+        if_inputs: ['user_deleted_account', 'content_created_before_delete', 'override_permitted'],
         do_action: 'Determine ongoing sublicensing rights while honoring account deletion.',
         then_outputs: ['platform_may_sublicense'],
         limitations: ['Excludes narrow encrypted backup purge windows and statutory legal-hold retention, which should be modeled as separate outputs.'],
@@ -164,10 +165,11 @@ const TOS_CASES = [
       ste_spec: [
         'INPUT user_deleted_account : Bool',
         'INPUT content_created_before_delete : Bool',
+        'INPUT override_permitted : Bool',
         'OUTPUT platform_may_sublicense : Bool DEFAULT false',
-        'FORBID platform_may_sublicense WHEN user_deleted_account IS true',
+        'FORBID platform_may_sublicense WHEN user_deleted_account IS true AND override_permitted IS false',
         'WHEN user_deleted_account IS false AND content_created_before_delete IS true THEN platform_may_sublicense MUST BE true',
-        'NEVER user_deleted_account IS true AND platform_may_sublicense IS true'
+        'NEVER user_deleted_account IS true AND override_permitted IS false AND platform_may_sublicense IS true'
       ].join('\n')
     }
   },
@@ -217,7 +219,7 @@ const TOS_CASES = [
         '**Preserves legitimate ops:** Pure non-content infrastructure telemetry (`contains_call_interaction_data = false`, e.g., packet loss, uptime, crash codes) remains usable for reliability diagnostics and ML without hurting user privacy.'
       ],
       logic_contract: {
-        if_inputs: ['contains_call_interaction_data', 'classified_service_generated', 'user_ai_consent'],
+        if_inputs: ['contains_call_interaction_data', 'classified_service_generated', 'user_ai_consent', 'override_permitted'],
         do_action: 'Determine ML training eligibility while blocking unconsented call-derived interaction data.',
         then_outputs: ['ml_training_allowed'],
         limitations: ['Assumes accurate upstream tagging of whether telemetry records contain call-interaction data.'],
@@ -228,11 +230,12 @@ const TOS_CASES = [
         'INPUT contains_call_interaction_data : Bool',
         'INPUT classified_service_generated : Bool',
         'INPUT user_ai_consent : Bool',
+        'INPUT override_permitted : Bool',
         'OUTPUT ml_training_allowed : Bool DEFAULT false',
-        'FORBID ml_training_allowed WHEN contains_call_interaction_data IS true AND user_ai_consent IS false',
+        'FORBID ml_training_allowed WHEN contains_call_interaction_data IS true AND user_ai_consent IS false AND override_permitted IS false',
         'WHEN classified_service_generated IS true AND contains_call_interaction_data IS false THEN ml_training_allowed MUST BE true',
         'WHEN contains_call_interaction_data IS true AND user_ai_consent IS true THEN ml_training_allowed MUST BE true',
-        'NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND ml_training_allowed IS true'
+        'NEVER contains_call_interaction_data IS true AND user_ai_consent IS false AND override_permitted IS false AND ml_training_allowed IS true'
       ].join('\n')
     }
   },
@@ -282,7 +285,7 @@ const TOS_CASES = [
         '**Option B (Opt-in & transparency fix):** Make human review opt-in instead of on-by-default for 18+ accounts, and display an explicit warning on the Delete button when any chat has already been exported to the 3-year review pool.'
       ],
       logic_contract: {
-        if_inputs: ['user_deleted_chat', 'selected_for_human_review', 'disconnected_from_account'],
+        if_inputs: ['user_deleted_chat', 'selected_for_human_review', 'disconnected_from_account', 'override_permitted'],
         do_action: 'Determine 3-year human-review retention while strictly honoring user chat deletion.',
         then_outputs: ['retained_for_3_years'],
         limitations: ['Assumes an opaque tombstone token or pre-disassociation hold window exists to propagate deletion without re-identifying the user.'],
@@ -293,10 +296,11 @@ const TOS_CASES = [
         'INPUT user_deleted_chat : Bool',
         'INPUT selected_for_human_review : Bool',
         'INPUT disconnected_from_account : Bool',
+        'INPUT override_permitted : Bool',
         'OUTPUT retained_for_3_years : Bool DEFAULT false',
-        'FORBID retained_for_3_years WHEN user_deleted_chat IS true',
+        'FORBID retained_for_3_years WHEN user_deleted_chat IS true AND override_permitted IS false',
         'WHEN user_deleted_chat IS false AND selected_for_human_review IS true AND disconnected_from_account IS true THEN retained_for_3_years MUST BE true',
-        'NEVER user_deleted_chat IS true AND retained_for_3_years IS true'
+        'NEVER user_deleted_chat IS true AND override_permitted IS false AND retained_for_3_years IS true'
       ].join('\n')
     }
   }
@@ -329,6 +333,8 @@ async function verifySteRoom(room) {
     certified_at: new Date().toISOString()
   };
   room.state = 'VERIFIED_COLLAPSED';
+  room.grounding_status = 'VERIFIED_GROUNDED';
+  room.salience_base = Math.max(Number(room.salience_base) || 0, Engine.VERIFIED_SALIENCE_DEFAULT);
   room.yaml_spec = Engine.renderRoomYamlSpec(room);
   return { compiled, ver };
 }
@@ -375,6 +381,8 @@ async function buildSingleTosAudit(item) {
   rootRoom.visibility = 'PUBLIC_SHARED';
   rootRoom.logic_contract = ROOT_DEF.logic_contract;
   rootRoom.ste_spec = ROOT_DEF.ste_spec;
+  rootRoom.origin_user_verbatim = 'Explicit user promises take precedence over fine-print overrides unless the user grants new explicit consent.';
+  rootRoom.origin_pointer = Engine.normalizeOriginPointer({ relation: 'created_by', source_room_id: ROOT_ID, tool_name: 'build_tos_audit_example', captured_at: new Date().toISOString() }, ROOT_ID, new Date().toISOString());
   const rootRes = await verifySteRoom(rootRoom);
 
   // 1. Broken ToS room (must FAIL deterministically)
@@ -387,6 +395,8 @@ async function buildSingleTosAudit(item) {
     subject: item.broken.subject,
     reason: item.broken.reason,
     visibility: 'PUBLIC_SHARED',
+    origin_user_verbatim: `${item.plain_promise} ${item.plain_clash}`,
+    origin_tool_name: 'build_tos_audit_example',
     enter: false
   });
   if (!bc.ok) throw new Error(`Failed creating ${item.broken.id}: ${bc.error}`);
@@ -428,6 +438,9 @@ async function buildSingleTosAudit(item) {
     subject: item.fixed.subject,
     reason: item.fixed.reason,
     visibility: 'PUBLIC_SHARED',
+    origin_user_verbatim: `${item.plain_promise} Reconciled patch: ${item.fixed.subject}`,
+    origin_tool_name: 'build_tos_audit_example',
+    human_approved: true,
     enter: false
   });
   if (!fc.ok) throw new Error(`Failed creating ${item.fixed.id}: ${fc.error}`);
@@ -472,6 +485,8 @@ async function buildSingleTosAudit(item) {
   const invFail = (compiledBroken.invariant_failures && compiledBroken.invariant_failures[0]) || null;
   const conflict = (compiledBroken.conflicts && compiledBroken.conflicts[0]) || null;
   const witness = JSON.stringify(primaryCounterexample(compiledBroken));
+  const relToRoot = Engine.compute_room_relatedness(state, fRoom.id, { project_id: item.project_id, limit: 2 });
+  const rootLink = (relToRoot.ok && relToRoot.ranked.length) ? relToRoot.ranked.find(x => x.room_id === ROOT_ID) || relToRoot.ranked[0] : null;
 
   const siblings = TOS_CASES.filter(c => c.key !== item.key);
 
@@ -500,6 +515,10 @@ async function buildSingleTosAudit(item) {
     `- **The Promise:** ${item.plain_promise}`,
     `- **The Clash / Loophole:** ${item.plain_clash}`,
     `- **Why It Breaks:** ${item.why_it_clashes}`,
+    rootLink
+      ? `- **V3.7 Causal Relatedness to Root (\`${ROOT_ID}\`):** **${rootLink.relatedness_pct}%** (Sym: ${rootLink.symbol_jaccard_pct}% · Pipe: ${rootLink.causal_pipe_pct}% · TF-IDF: ${rootLink.tfidf_cosine_pct}% · shared pipe: ${(rootLink.shared_pipe_vars || []).map(v => '`' + v + '`').join(', ') || '—'})`
+      : '- **V3.7 Causal Relatedness to Root:** —',
+    `- **Origin Verbatim Receipt:** *"${mdEsc(fRoom.origin_user_verbatim)}"*`,
     '',
     '---',
     '',

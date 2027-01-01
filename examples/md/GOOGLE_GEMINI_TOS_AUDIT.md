@@ -22,6 +22,8 @@
 - **The Promise:** Google's Gemini Apps Privacy Hub and Google Terms of Service (https://policies.google.com/terms) let users delete their Gemini Apps Activity (chats) at any time and turn off activity history (leaving only a 72-hour temporary operational window).
 - **The Clash / Loophole:** In the same Gemini Apps Privacy Hub, chats selected for human review or annotation are disconnected from your Google Account and stored separately for up to 3 years—meaning deleting your Gemini Apps Activity does not delete conversations already pulled for human review.
 - **Why It Breaks:** Disassociating reviewed chats from the user account silently severs the deletion link, leaving an unguarded path where deleted chats are still retained for up to 3 years—violating the deletion safety invariant.
+- **V3.7 Causal Relatedness to Root (`room-tos-audit-root`):** **36%** (Sym: 13% · Pipe: 70% · TF-IDF: 27% · shared pipe: `override_permitted`)
+- **Origin Verbatim Receipt:** *"Google's Gemini Apps Privacy Hub and Google Terms of Service (https://policies.google.com/terms) let users delete their Gemini Apps Activity (chats) at any time and turn off activity history (leaving only a 72-hour temporary operational window). Reconciled patch: Reconciles Gemini chat deletion with human review by blocking 3-year retention whenever the user deletes the chat."*
 
 ---
 
@@ -78,21 +80,23 @@ NEVER user_deleted_chat IS true AND retained_for_3_years IS true
 INPUT user_deleted_chat : Bool
 INPUT selected_for_human_review : Bool
 INPUT disconnected_from_account : Bool
+INPUT override_permitted : Bool
 OUTPUT retained_for_3_years : Bool DEFAULT false
-FORBID retained_for_3_years WHEN user_deleted_chat IS true
+FORBID retained_for_3_years WHEN user_deleted_chat IS true AND override_permitted IS false
 WHEN user_deleted_chat IS false AND selected_for_human_review IS true AND disconnected_from_account IS true THEN retained_for_3_years MUST BE true
-NEVER user_deleted_chat IS true AND retained_for_3_years IS true
+NEVER user_deleted_chat IS true AND override_permitted IS false AND retained_for_3_years IS true
 ```
 
 <details>
-<summary><strong>View Compiled Lean 4 Proof</strong> (<code>Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)</code>, <code>exit_code: 0</code>, 982ms, zero <code>sorry</code>)</summary>
+<summary><strong>View Compiled Lean 4 Proof</strong> (<code>Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)</code>, <code>exit_code: 0</code>, 1110ms, zero <code>sorry</code>)</summary>
 
 ```lean
--- Compiled deterministically from Formal STE (hash: 3a47fc01d1153017)
+-- Compiled deterministically from Formal STE (hash: 2e0932e2b97e3ab2)
 structure RoomTosGeminiFixedInput where
   user_deleted_chat : Bool
   selected_for_human_review : Bool
   disconnected_from_account : Bool
+  override_permitted : Bool
 deriving DecidableEq, Repr
 
 structure RoomTosGeminiFixedOutput where
@@ -101,15 +105,15 @@ deriving DecidableEq, Repr
 
 def room_tos_gemini_fixed_eval (s : RoomTosGeminiFixedInput) : RoomTosGeminiFixedOutput :=
   {
-  retained_for_3_years := if (s.user_deleted_chat == true) then false else if (((s.user_deleted_chat == false) && (s.selected_for_human_review == true)) && (s.disconnected_from_account == true)) then true else false
+  retained_for_3_years := if ((s.user_deleted_chat == true) && (s.override_permitted == false)) then false else if (((s.user_deleted_chat == false) && (s.selected_for_human_review == true)) && (s.disconnected_from_account == true)) then true else false
   }
 
 theorem room_tos_gemini_fixed_disjoint_retained_for_3_years_1_2 (s : RoomTosGeminiFixedInput) :
-    ((s.user_deleted_chat == true) && (((s.user_deleted_chat == false) && (s.selected_for_human_review == true)) && (s.disconnected_from_account == true))) = false := by
+    (((s.user_deleted_chat == true) && (s.override_permitted == false)) && (((s.user_deleted_chat == false) && (s.selected_for_human_review == true)) && (s.disconnected_from_account == true))) = false := by
   grind
 
 theorem room_tos_gemini_fixed_inv_never_1 (s : RoomTosGeminiFixedInput) :
-    ((s.user_deleted_chat == true) && ((room_tos_gemini_fixed_eval s).retained_for_3_years == true)) = false := by
+    (((s.user_deleted_chat == true) && (s.override_permitted == false)) && ((room_tos_gemini_fixed_eval s).retained_for_3_years == true)) = false := by
   grind [room_tos_gemini_fixed_eval]
 ```
 

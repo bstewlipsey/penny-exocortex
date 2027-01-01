@@ -25,28 +25,41 @@ A public, browsable example of **Penny (Exocortex V3.6)** modeling core constitu
 
 ---
 
-## 2. All Rooms
+## 2. All Rooms (+ V3.7 Provenance)
 
-| Room ID | Title | State | STE | Lean 4 |
-| --- | --- | --- | --- | --- |
-| `room-u-s-constitution-formal-governance-graph` | U.S. Constitution — Supremacy & Amendment Framework | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-amend12-electoral` | 12th Amendment (1804) — Distinct Presidential & VP Electoral Ballots | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-amend14-apportionment` | 13th & 14th Amendments (1865–1868) — Abolition, Whole-Person Count & Equal Protection | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-voting-rights` | 15th, 19th, 24th & 26th Amendments — Federal Voting Rights Protection | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-amend17-senate` | 17th Amendment (1913) — Direct Popular Election of U.S. Senators | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-amend1-speech` | 1st Amendment — Free Speech, Press & Religion Safeguard | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-amend21-repeal` | 21st Amendment (1933) — Repeal of Federal Prohibition | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-amend4-warrant` | 4th Amendment — Search Warrant & Probable Cause Gate | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-amend5-due-process` | 5th Amendment — Double Jeopardy & Due Process Gate | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-art1-presentment` | Art. I, Sec. 7 — Presentment & Veto Override (How a Bill Becomes Law) | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-art2-pres-eligibility` | Art. II, Sec. 1 + 22nd Amend. — Presidential Eligibility & Two-Term Limit | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-art5-amendment` | Art. V — Amendment Ratification & Equal Senate Suffrage Entrenchment | `VERIFIED_COLLAPSED` | Yes | Verified |
-| `room-const-legacy-18th-prohibition` | [SUPERSEDED] 18th Amendment (1919) — Federal Prohibition of Alcohol | `STALE` | — | — |
-| `room-const-legacy-three-fifths` | [SUPERSEDED] Art. I, Sec. 2, Cl. 3 — Three-Fifths Apportionment Clause | `STALE` | — | — |
-| `room-const-legacy-senate-legislatures` | [SUPERSEDED] Art. I, Sec. 3, Cl. 1 — Senate Chosen by State Legislatures | `STALE` | — | — |
-| `room-const-legacy-no-term-limit` | [SUPERSEDED] Art. II (1789) — Unlimited Presidential Re-Election | `STALE` | — | — |
-| `room-const-legacy-runnerup-vp` | [SUPERSEDED] Art. II, Sec. 1, Cl. 3 — Electoral Runner-Up Becomes VP | `STALE` | — | — |
-| `room-const-legacy-pre-amendment-suffrage` | [SUPERSEDED] Pre-Amendment Voting Exclusions (Race, Sex, Poll Tax, Age 21) | `STALE` | — | — |
+| Room ID | Title | State | Sal% | Origin Pointer | STE | Lean 4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `room-u-s-constitution-formal-governance-graph` | U.S. Constitution — Supremacy & Amendment Framework | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph · build_us_constitution_example` | Yes | Verified |
+| `room-const-amend12-electoral` | 12th Amendment (1804) — Distinct Presidential & VP Electoral Ballots | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #7 · build_us_constitution_example` | Yes | Verified |
+| `room-const-amend14-apportionment` | 13th & 14th Amendments (1865–1868) — Abolition, Whole-Person Count & Equal Protection | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #8 · build_us_constitution_example` | Yes | Verified |
+| `room-const-voting-rights` | 15th, 19th, 24th & 26th Amendments — Federal Voting Rights Protection | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #11 · build_us_constitution_example` | Yes | Verified |
+| `room-const-amend17-senate` | 17th Amendment (1913) — Direct Popular Election of U.S. Senators | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #9 · build_us_constitution_example` | Yes | Verified |
+| `room-const-amend1-speech` | 1st Amendment — Free Speech, Press & Religion Safeguard | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #4 · build_us_constitution_example` | Yes | Verified |
+| `room-const-amend21-repeal` | 21st Amendment (1933) — Repeal of Federal Prohibition | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #10 · build_us_constitution_example` | Yes | Verified |
+| `room-const-amend4-warrant` | 4th Amendment — Search Warrant & Probable Cause Gate | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #5 · build_us_constitution_example` | Yes | Verified |
+| `room-const-amend5-due-process` | 5th Amendment — Double Jeopardy & Due Process Gate | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #6 · build_us_constitution_example` | Yes | Verified |
+| `room-const-art1-presentment` | Art. I, Sec. 7 — Presentment & Veto Override (How a Bill Becomes Law) | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #1 · build_us_constitution_example` | Yes | Verified |
+| `room-const-art2-pres-eligibility` | Art. II, Sec. 1 + 22nd Amend. — Presidential Eligibility & Two-Term Limit | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #2 · build_us_constitution_example` | Yes | Verified |
+| `room-const-art5-amendment` | Art. V — Amendment Ratification & Equal Senate Suffrage Entrenchment | `VERIFIED_COLLAPSED` | 85% | `room-u-s-constitution-formal-governance-graph @ #3 · build_us_constitution_example` | Yes | Verified |
+| `room-const-legacy-18th-prohibition` | [SUPERSEDED] 18th Amendment (1919) — Federal Prohibition of Alcohol | `STALE` | 0% | `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room` | — | — |
+| `room-const-legacy-three-fifths` | [SUPERSEDED] Art. I, Sec. 2, Cl. 3 — Three-Fifths Apportionment Clause | `STALE` | 0% | `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room` | — | — |
+| `room-const-legacy-senate-legislatures` | [SUPERSEDED] Art. I, Sec. 3, Cl. 1 — Senate Chosen by State Legislatures | `STALE` | 0% | `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room` | — | — |
+| `room-const-legacy-no-term-limit` | [SUPERSEDED] Art. II (1789) — Unlimited Presidential Re-Election | `STALE` | 0% | `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room` | — | — |
+| `room-const-legacy-runnerup-vp` | [SUPERSEDED] Art. II, Sec. 1, Cl. 3 — Electoral Runner-Up Becomes VP | `STALE` | 0% | `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room` | — | — |
+| `room-const-legacy-pre-amendment-suffrage` | [SUPERSEDED] Pre-Amendment Voting Exclusions (Race, Sex, Poll Tax, Age 21) | `STALE` | 0% | `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room` | — | — |
+
+---
+
+## 2b. V3.7 Causal Relatedness Map (`THEN -> IF` Constitutional Pipes)
+
+| Room A | Top Related Room B | Total % | Sym% | Pipe% | TF-IDF% | Shared Causal Pipe Vars |
+| --- | --- | --- | --- | --- | --- | --- |
+| `room-const-art2-pres-eligibility` | `room-const-amend12-electoral` | **33%** | 10% | 70% | 22% | `eligible_president` |
+| `room-const-amend12-electoral` | `room-const-art2-pres-eligibility` | **33%** | 10% | 70% | 22% | `eligible_president` |
+| `room-const-amend14-apportionment` | `room-const-voting-rights` | **33%** | 11% | 70% | 22% | `state_action_constitutional` |
+| `room-const-voting-rights` | `room-const-amend14-apportionment` | **33%** | 11% | 70% | 22% | `state_action_constitutional` |
+| `room-u-s-constitution-formal-governance-graph` | `room-const-art1-presentment` | **32%** | 10% | 70% | 21% | `becomes_law` |
+| `room-const-art1-presentment` | `room-u-s-constitution-formal-governance-graph` | **32%** | 10% | 70% | 21% | `becomes_law` |
 
 ---
 
@@ -57,28 +70,34 @@ A public, browsable example of **Penny (Exocortex V3.6)** modeling core constitu
 
 - **Summary:** Art. VI Supremacy Clause root: federal statutes and state laws conflicting with the Constitution are invalid.
 - **Reason:** Root invariant for the constitutional governance graph.
-- **Contract:** IF `[conflicts_with_constitution, is_federal_law, authorized_by_constitution]` → DO `Enforce Article VI Supremacy Clause validity check across federal and state laws.` → THEN `[law_valid_under_supremacy]`
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"This Constitution, and the Laws of the United States which shall be made in Pursuance thereof... shall be the supreme Law of the Land (Art. VI, Cl. 2)."*
+- **Contract:** IF `[conflicts_with_constitution, is_federal_law, becomes_law, authorized_by_constitution]` → DO `Enforce Article VI Supremacy Clause validity check across federal and state laws.` → THEN `[law_valid_under_supremacy]`
 - **Limitations:** Structural constitutional supremacy gate; specific rights/clauses live in child Rooms.
 
 **Formal STE Spec:**
 ```text
 INPUT conflicts_with_constitution : Bool
 INPUT is_federal_law : Bool
+INPUT becomes_law : Bool
 INPUT authorized_by_constitution : Bool
 OUTPUT law_valid_under_supremacy : Bool DEFAULT false
 FORBID law_valid_under_supremacy WHEN conflicts_with_constitution IS true
+FORBID law_valid_under_supremacy WHEN is_federal_law IS true AND becomes_law IS false
 FORBID law_valid_under_supremacy WHEN is_federal_law IS true AND authorized_by_constitution IS false
-WHEN conflicts_with_constitution IS false AND is_federal_law IS true AND authorized_by_constitution IS true THEN law_valid_under_supremacy MUST BE true
+WHEN conflicts_with_constitution IS false AND is_federal_law IS true AND becomes_law IS true AND authorized_by_constitution IS true THEN law_valid_under_supremacy MUST BE true
 WHEN conflicts_with_constitution IS false AND is_federal_law IS false THEN law_valid_under_supremacy MUST BE true
 NEVER conflicts_with_constitution IS true AND law_valid_under_supremacy IS true
+NEVER is_federal_law IS true AND becomes_law IS false AND law_valid_under_supremacy IS true
 ```
 
 **Compiled Lean 4 Proof (`exit_code: 0`, zero `sorry`):**
 ```lean
--- Compiled deterministically from Formal STE (hash: d56b2e3ac27a3c3d)
+-- Compiled deterministically from Formal STE (hash: 713c2df6eddfffcf)
 structure RoomUSConstitutionFormalGovInput where
   conflicts_with_constitution : Bool
   is_federal_law : Bool
+  becomes_law : Bool
   authorized_by_constitution : Bool
 deriving DecidableEq, Repr
 
@@ -88,11 +107,11 @@ deriving DecidableEq, Repr
 
 def room_u_s_constitution_formal_gov_eval (s : RoomUSConstitutionFormalGovInput) : RoomUSConstitutionFormalGovOutput :=
   {
-  law_valid_under_supremacy := if (s.conflicts_with_constitution == true) then false else if ((s.is_federal_law == true) && (s.authorized_by_constitution == false)) then false else if (((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.authorized_by_constitution == true)) then true else if ((s.conflicts_with_constitution == false) && (s.is_federal_law == false)) then true else false
+  law_valid_under_supremacy := if (s.conflicts_with_constitution == true) then false else if ((s.is_federal_law == true) && (s.becomes_law == false)) then false else if ((s.is_federal_law == true) && (s.authorized_by_constitution == false)) then false else if ((((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.becomes_law == true)) && (s.authorized_by_constitution == true)) then true else if ((s.conflicts_with_constitution == false) && (s.is_federal_law == false)) then true else false
   }
 
 theorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_suprem (s : RoomUSConstitutionFormalGovInput) :
-    ((s.conflicts_with_constitution == true) && (((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.authorized_by_constitution == true))) = false := by
+    ((s.conflicts_with_constitution == true) && ((((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.becomes_law == true)) && (s.authorized_by_constitution == true))) = false := by
   grind
 
 theorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_2 (s : RoomUSConstitutionFormalGovInput) :
@@ -100,15 +119,27 @@ theorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_2 (s : Ro
   grind
 
 theorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_3 (s : RoomUSConstitutionFormalGovInput) :
-    (((s.is_federal_law == true) && (s.authorized_by_constitution == false)) && (((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.authorized_by_constitution == true))) = false := by
+    (((s.is_federal_law == true) && (s.becomes_law == false)) && ((((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.becomes_law == true)) && (s.authorized_by_constitution == true))) = false := by
   grind
 
 theorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_4 (s : RoomUSConstitutionFormalGovInput) :
+    (((s.is_federal_law == true) && (s.becomes_law == false)) && ((s.conflicts_with_constitution == false) && (s.is_federal_law == false))) = false := by
+  grind
+
+theorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_5 (s : RoomUSConstitutionFormalGovInput) :
+    (((s.is_federal_law == true) && (s.authorized_by_constitution == false)) && ((((s.conflicts_with_constitution == false) && (s.is_federal_law == true)) && (s.becomes_law == true)) && (s.authorized_by_constitution == true))) = false := by
+  grind
+
+theorem room_u_s_constitution_formal_gov_disjoint_law_valid_under_supr_6 (s : RoomUSConstitutionFormalGovInput) :
     (((s.is_federal_law == true) && (s.authorized_by_constitution == false)) && ((s.conflicts_with_constitution == false) && (s.is_federal_law == false))) = false := by
   grind
 
 theorem room_u_s_constitution_formal_gov_inv_never_1 (s : RoomUSConstitutionFormalGovInput) :
     ((s.conflicts_with_constitution == true) && ((room_u_s_constitution_formal_gov_eval s).law_valid_under_supremacy == true)) = false := by
+  grind [room_u_s_constitution_formal_gov_eval]
+
+theorem room_u_s_constitution_formal_gov_inv_never_2 (s : RoomUSConstitutionFormalGovInput) :
+    (((s.is_federal_law == true) && (s.becomes_law == false)) && ((room_u_s_constitution_formal_gov_eval s).law_valid_under_supremacy == true)) = false := by
   grind [room_u_s_constitution_formal_gov_eval]
 ```
 
@@ -119,27 +150,32 @@ theorem room_u_s_constitution_formal_gov_inv_never_1 (s : RoomUSConstitutionForm
 
 - **Summary:** Electors cast distinct ballots for President and Vice President; a winning ticket requires a majority and an eligible VP.
 - **Reason:** Supersedes the original runner-up Vice President rule after the 1800 election deadlock.
-- **Contract:** IF `[distinct_pres_vp_ballots, majority_electoral_votes, eligible_vp]` → DO `Validate an Electoral College winning ticket under the 12th Amendment.` → THEN `[electoral_ticket_valid]`
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #7 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"12th Amendment (1804) — Distinct Presidential & VP Electoral Ballots: Electors cast distinct ballots for President and Vice President; a winning ticket requires a majority and an eligible VP."*
+- **Contract:** IF `[distinct_pres_vp_ballots, majority_electoral_votes, eligible_president, eligible_vp]` → DO `Validate an Electoral College winning ticket under the 12th Amendment.` → THEN `[electoral_ticket_valid]`
 - **Limitations:** Contingent House/Senate election path modeled separately if majority_electoral_votes is false.
 
 **Formal STE Spec:**
 ```text
 INPUT distinct_pres_vp_ballots : Bool
 INPUT majority_electoral_votes : Bool
+INPUT eligible_president : Bool
 INPUT eligible_vp : Bool
 OUTPUT electoral_ticket_valid : Bool DEFAULT false
-FORBID electoral_ticket_valid WHEN distinct_pres_vp_ballots IS false OR majority_electoral_votes IS false OR eligible_vp IS false
-WHEN distinct_pres_vp_ballots IS true AND majority_electoral_votes IS true AND eligible_vp IS true THEN electoral_ticket_valid MUST BE true
+FORBID electoral_ticket_valid WHEN distinct_pres_vp_ballots IS false OR majority_electoral_votes IS false OR eligible_president IS false OR eligible_vp IS false
+WHEN distinct_pres_vp_ballots IS true AND majority_electoral_votes IS true AND eligible_president IS true AND eligible_vp IS true THEN electoral_ticket_valid MUST BE true
 NEVER distinct_pres_vp_ballots IS false AND electoral_ticket_valid IS true
+NEVER eligible_president IS false AND electoral_ticket_valid IS true
 NEVER eligible_vp IS false AND electoral_ticket_valid IS true
 ```
 
 **Compiled Lean 4 Proof (`exit_code: 0`, zero `sorry`):**
 ```lean
--- Compiled deterministically from Formal STE (hash: 566b023e393f08c9)
+-- Compiled deterministically from Formal STE (hash: e6adaca81be6844e)
 structure RoomConstAmend12ElectoralInput where
   distinct_pres_vp_ballots : Bool
   majority_electoral_votes : Bool
+  eligible_president : Bool
   eligible_vp : Bool
 deriving DecidableEq, Repr
 
@@ -149,11 +185,11 @@ deriving DecidableEq, Repr
 
 def room_const_amend12_electoral_eval (s : RoomConstAmend12ElectoralInput) : RoomConstAmend12ElectoralOutput :=
   {
-  electoral_ticket_valid := if (((s.distinct_pres_vp_ballots == false) || (s.majority_electoral_votes == false)) || (s.eligible_vp == false)) then false else if (((s.distinct_pres_vp_ballots == true) && (s.majority_electoral_votes == true)) && (s.eligible_vp == true)) then true else false
+  electoral_ticket_valid := if ((((s.distinct_pres_vp_ballots == false) || (s.majority_electoral_votes == false)) || (s.eligible_president == false)) || (s.eligible_vp == false)) then false else if ((((s.distinct_pres_vp_ballots == true) && (s.majority_electoral_votes == true)) && (s.eligible_president == true)) && (s.eligible_vp == true)) then true else false
   }
 
 theorem room_const_amend12_electoral_disjoint_electoral_ticket_valid_1_2 (s : RoomConstAmend12ElectoralInput) :
-    ((((s.distinct_pres_vp_ballots == false) || (s.majority_electoral_votes == false)) || (s.eligible_vp == false)) && (((s.distinct_pres_vp_ballots == true) && (s.majority_electoral_votes == true)) && (s.eligible_vp == true))) = false := by
+    (((((s.distinct_pres_vp_ballots == false) || (s.majority_electoral_votes == false)) || (s.eligible_president == false)) || (s.eligible_vp == false)) && ((((s.distinct_pres_vp_ballots == true) && (s.majority_electoral_votes == true)) && (s.eligible_president == true)) && (s.eligible_vp == true))) = false := by
   grind
 
 theorem room_const_amend12_electoral_inv_never_1 (s : RoomConstAmend12ElectoralInput) :
@@ -161,6 +197,10 @@ theorem room_const_amend12_electoral_inv_never_1 (s : RoomConstAmend12ElectoralI
   grind [room_const_amend12_electoral_eval]
 
 theorem room_const_amend12_electoral_inv_never_2 (s : RoomConstAmend12ElectoralInput) :
+    ((s.eligible_president == false) && ((room_const_amend12_electoral_eval s).electoral_ticket_valid == true)) = false := by
+  grind [room_const_amend12_electoral_eval]
+
+theorem room_const_amend12_electoral_inv_never_3 (s : RoomConstAmend12ElectoralInput) :
     ((s.eligible_vp == false) && ((room_const_amend12_electoral_eval s).electoral_ticket_valid == true)) = false := by
   grind [room_const_amend12_electoral_eval]
 ```
@@ -172,6 +212,8 @@ theorem room_const_amend12_electoral_inv_never_2 (s : RoomConstAmend12ElectoralI
 
 - **Summary:** State action and apportionment must satisfy abolition, whole-person counting, and equal protection.
 - **Reason:** Abolishes slavery/involuntary servitude (except criminal punishment), supersedes the Three-Fifths Clause, and mandates equal protection.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #8 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"13th & 14th Amendments (1865–1868) — Abolition, Whole-Person Count & Equal Protection: State action and apportionment must satisfy abolition, whole-person counting, and equal protection."*
 - **Contract:** IF `[involuntary_servitude_non_punishment, whole_person_count, state_equal_protection]` → DO `Check state apportionment and legal action against core 13th and 14th Amendment mandates.` → THEN `[state_action_constitutional]`
 - **Limitations:** Does not encode judicial scrutiny tiers (strict/intermediate/rational basis).
 
@@ -225,28 +267,33 @@ theorem room_const_amend14_apportionment_inv_never_2 (s : RoomConstAmend14Apport
 
 - **Summary:** States may not deny the vote based on race, sex, poll tax, or age for U.S. citizens 18 or older.
 - **Reason:** Supersedes historical exclusions based on race, sex, poll taxes, or ages 18–20 in federal elections.
-- **Contract:** IF `[us_citizen, age_at_least_18, denied_by_race_or_sex, denied_by_poll_tax]` → DO `Determine whether a voting denial violates the 15th, 19th, 24th, or 26th Amendments.` → THEN `[voting_denial_valid]`
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #11 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"15th, 19th, 24th & 26th Amendments — Federal Voting Rights Protection: States may not deny the vote based on race, sex, poll tax, or age for U.S. citizens 18 or older."*
+- **Contract:** IF `[state_action_constitutional, us_citizen, age_at_least_18, denied_by_race_or_sex, denied_by_poll_tax]` → DO `Determine whether a voting denial violates the 15th, 19th, 24th, or 26th Amendments.` → THEN `[voting_denial_valid]`
 - **Limitations:** Models core categorical bans; excludes state-specific felony disenfranchisement doctrines under Sec. 2 of the 14th Amendment.
 
 **Formal STE Spec:**
 ```text
+INPUT state_action_constitutional : Bool
 INPUT us_citizen : Bool
 INPUT age_at_least_18 : Bool
 INPUT denied_by_race_or_sex : Bool
 INPUT denied_by_poll_tax : Bool
 OUTPUT voting_denial_valid : Bool DEFAULT false
-FORBID voting_denial_valid WHEN denied_by_race_or_sex IS true OR denied_by_poll_tax IS true
+FORBID voting_denial_valid WHEN state_action_constitutional IS false OR denied_by_race_or_sex IS true OR denied_by_poll_tax IS true
 FORBID voting_denial_valid WHEN us_citizen IS true AND age_at_least_18 IS true
-WHEN us_citizen IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true
-WHEN us_citizen IS true AND age_at_least_18 IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true
+WHEN state_action_constitutional IS true AND us_citizen IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true
+WHEN state_action_constitutional IS true AND us_citizen IS true AND age_at_least_18 IS false AND denied_by_race_or_sex IS false AND denied_by_poll_tax IS false THEN voting_denial_valid MUST BE true
+NEVER state_action_constitutional IS false AND voting_denial_valid IS true
 NEVER denied_by_race_or_sex IS true AND voting_denial_valid IS true
 NEVER denied_by_poll_tax IS true AND voting_denial_valid IS true
 ```
 
 **Compiled Lean 4 Proof (`exit_code: 0`, zero `sorry`):**
 ```lean
--- Compiled deterministically from Formal STE (hash: 0be3db93bbd877ea)
+-- Compiled deterministically from Formal STE (hash: a102d26077d8a6f3)
 structure RoomConstVotingRightsInput where
+  state_action_constitutional : Bool
   us_citizen : Bool
   age_at_least_18 : Bool
   denied_by_race_or_sex : Bool
@@ -259,30 +306,34 @@ deriving DecidableEq, Repr
 
 def room_const_voting_rights_eval (s : RoomConstVotingRightsInput) : RoomConstVotingRightsOutput :=
   {
-  voting_denial_valid := if ((s.denied_by_race_or_sex == true) || (s.denied_by_poll_tax == true)) then false else if ((s.us_citizen == true) && (s.age_at_least_18 == true)) then false else if (((s.us_citizen == false) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false)) then true else if ((((s.us_citizen == true) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false)) then true else false
+  voting_denial_valid := if (((s.state_action_constitutional == false) || (s.denied_by_race_or_sex == true)) || (s.denied_by_poll_tax == true)) then false else if ((s.us_citizen == true) && (s.age_at_least_18 == true)) then false else if ((((s.state_action_constitutional == true) && (s.us_citizen == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false)) then true else if (((((s.state_action_constitutional == true) && (s.us_citizen == true)) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false)) then true else false
   }
 
 theorem room_const_voting_rights_disjoint_voting_denial_valid_1_3 (s : RoomConstVotingRightsInput) :
-    (((s.denied_by_race_or_sex == true) || (s.denied_by_poll_tax == true)) && (((s.us_citizen == false) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by
+    ((((s.state_action_constitutional == false) || (s.denied_by_race_or_sex == true)) || (s.denied_by_poll_tax == true)) && ((((s.state_action_constitutional == true) && (s.us_citizen == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by
   grind
 
 theorem room_const_voting_rights_disjoint_voting_denial_valid_1_4 (s : RoomConstVotingRightsInput) :
-    (((s.denied_by_race_or_sex == true) || (s.denied_by_poll_tax == true)) && ((((s.us_citizen == true) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by
+    ((((s.state_action_constitutional == false) || (s.denied_by_race_or_sex == true)) || (s.denied_by_poll_tax == true)) && (((((s.state_action_constitutional == true) && (s.us_citizen == true)) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by
   grind
 
 theorem room_const_voting_rights_disjoint_voting_denial_valid_2_3 (s : RoomConstVotingRightsInput) :
-    (((s.us_citizen == true) && (s.age_at_least_18 == true)) && (((s.us_citizen == false) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by
+    (((s.us_citizen == true) && (s.age_at_least_18 == true)) && ((((s.state_action_constitutional == true) && (s.us_citizen == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by
   grind
 
 theorem room_const_voting_rights_disjoint_voting_denial_valid_2_4 (s : RoomConstVotingRightsInput) :
-    (((s.us_citizen == true) && (s.age_at_least_18 == true)) && ((((s.us_citizen == true) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by
+    (((s.us_citizen == true) && (s.age_at_least_18 == true)) && (((((s.state_action_constitutional == true) && (s.us_citizen == true)) && (s.age_at_least_18 == false)) && (s.denied_by_race_or_sex == false)) && (s.denied_by_poll_tax == false))) = false := by
   grind
 
 theorem room_const_voting_rights_inv_never_1 (s : RoomConstVotingRightsInput) :
-    ((s.denied_by_race_or_sex == true) && ((room_const_voting_rights_eval s).voting_denial_valid == true)) = false := by
+    ((s.state_action_constitutional == false) && ((room_const_voting_rights_eval s).voting_denial_valid == true)) = false := by
   grind [room_const_voting_rights_eval]
 
 theorem room_const_voting_rights_inv_never_2 (s : RoomConstVotingRightsInput) :
+    ((s.denied_by_race_or_sex == true) && ((room_const_voting_rights_eval s).voting_denial_valid == true)) = false := by
+  grind [room_const_voting_rights_eval]
+
+theorem room_const_voting_rights_inv_never_3 (s : RoomConstVotingRightsInput) :
     ((s.denied_by_poll_tax == true) && ((room_const_voting_rights_eval s).voting_denial_valid == true)) = false := by
   grind [room_const_voting_rights_eval]
 ```
@@ -294,6 +345,8 @@ theorem room_const_voting_rights_inv_never_2 (s : RoomConstVotingRightsInput) :
 
 - **Summary:** A U.S. Senator must be 30+, a 9-year citizen, inhabitant of the state, and elected by the people of that state.
 - **Reason:** Supersedes original selection of Senators by state legislatures with direct popular vote.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #9 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"17th Amendment (1913) — Direct Popular Election of U.S. Senators: A U.S. Senator must be 30+, a 9-year citizen, inhabitant of the state, and elected by the people of that state."*
 - **Contract:** IF `[age_at_least_30, citizen_9_years, inhabitant_of_state, elected_by_state_people]` → DO `Validate U.S. Senator eligibility and selection method under Art. I, Sec. 3 as amended by the 17th Amendment.` → THEN `[valid_senator]`
 - **Limitations:** Temporary gubernatorial vacancy appointments prior to special election are not modeled here.
 
@@ -344,6 +397,8 @@ theorem room_const_amend17_senate_inv_never_1 (s : RoomConstAmend17SenateInput) 
 
 - **Summary:** Government speech restrictions fail whenever they impose viewpoint prior restraint or compel state religion.
 - **Reason:** Encodes core prohibitions against viewpoint prior restraint and state-compelled religion while allowing content-neutral time/place/manner rules.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #4 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"1st Amendment — Free Speech, Press & Religion Safeguard: Government speech restrictions fail whenever they impose viewpoint prior restraint or compel state religion."*
 - **Contract:** IF `[prior_restraint_viewpoint, compels_state_religion, content_neutral_time_place_manner]` → DO `Evaluate whether a government speech or expression restriction passes core First Amendment bars.` → THEN `[speech_restriction_valid]`
 - **Limitations:** Simplified doctrinal gate; excludes narrow categorical exceptions such as true threats or imminent lawless action.
 
@@ -397,6 +452,8 @@ theorem room_const_amend1_speech_inv_never_2 (s : RoomConstAmend1SpeechInput) :
 
 - **Summary:** Federal alcohol prohibition under the 18th Amendment is repealed; states retain import restriction power.
 - **Reason:** Explicitly repeals the 18th Amendment while reserving state authority over intoxicating liquor imports.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #10 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"21st Amendment (1933) — Repeal of Federal Prohibition: Federal alcohol prohibition under the 18th Amendment is repealed; states retain import restriction power."*
 - **Contract:** IF `[federal_prohibition_claimed, violates_state_import_law]` → DO `Block reliance on repealed 18th Amendment authority while permitting valid state import restrictions.` → THEN `[federal_ban_valid, state_import_block_allowed]`
 - **Limitations:** Does not model dormant Commerce Clause limits on discriminatory state liquor laws.
 
@@ -442,6 +499,8 @@ theorem room_const_amend21_repeal_inv_never_1 (s : RoomConstAmend21RepealInput) 
 
 - **Summary:** A search is lawful only with a particularized warrant based on probable cause and oath, or a recognized exception.
 - **Reason:** Prevents unreasonable searches by requiring probable cause + oath + particularity or a recognized exception.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #5 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"4th Amendment — Search Warrant & Probable Cause Gate: A search is lawful only with a particularized warrant based on probable cause and oath, or a recognized exception."*
 - **Contract:** IF `[probable_cause, supported_by_oath, particular_place_and_items, recognized_exception]` → DO `Verify Fourth Amendment lawfulness of a government search.` → THEN `[search_lawful]`
 - **Limitations:** Abstracts warrant-exception doctrines into the recognized_exception input.
 
@@ -507,6 +566,8 @@ theorem room_const_amend4_warrant_inv_never_1 (s : RoomConstAmend4WarrantInput) 
 
 - **Summary:** Criminal prosecution is barred after prior acquittal for the same offense or without due process and grand jury/military channel.
 - **Reason:** Hard-blocks retrial after acquittal for the same offense and blocks prosecution lacking due process.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #6 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"5th Amendment — Double Jeopardy & Due Process Gate: Criminal prosecution is barred after prior acquittal for the same offense or without due process and grand jury/military channel."*
 - **Contract:** IF `[prior_acquittal_same_offense, due_process_provided, grand_jury_or_military]` → DO `Check Fifth Amendment bar against double jeopardy and requirement of due process.` → THEN `[prosecution_permitted]`
 - **Limitations:** Simplified federal criminal gate; excludes dual-sovereignty nuance.
 
@@ -560,6 +621,8 @@ theorem room_const_amend5_due_process_inv_never_2 (s : RoomConstAmend5DueProcess
 
 - **Summary:** A bill becomes federal law only after passing both the House and Senate, plus signature or two-thirds override.
 - **Reason:** Encodes bicameral passage, Presidential signature, two-thirds veto override, and pocket veto.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #1 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"Art. I, Sec. 7 — Presentment & Veto Override (How a Bill Becomes Law): A bill becomes federal law only after passing both the House and Senate, plus signature or two-thirds override."*
 - **Contract:** IF `[passed_house, passed_senate, president_signed, veto_overridden_two_thirds, pocket_veto_adjourned]` → DO `Determine whether a federal bill becomes law under Article I, Section 7.` → THEN `[becomes_law]`
 - **Limitations:** Does not model the ten-day non-adjournment automatic enactment window separately.
 
@@ -631,6 +694,8 @@ theorem room_const_art1_presentment_inv_never_2 (s : RoomConstArt1PresentmentInp
 
 - **Summary:** A candidate is eligible for President only if natural-born, age 35+, 14-year resident, fewer than 2 prior elected terms, and not disqualified.
 - **Reason:** Combines Article II age/citizenship/residency rules with the 22nd Amendment two-elected-term cap and impeachment disqualification.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #2 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"Art. II, Sec. 1 + 22nd Amend. — Presidential Eligibility & Two-Term Limit: A candidate is eligible for President only if natural-born, age 35+, 14-year resident, fewer than 2 prior elected terms, and not disqualified."*
 - **Contract:** IF `[natural_born_citizen, age_at_least_35, resident_14_years, prior_elected_terms_lt_2, impeached_and_disqualified]` → DO `Verify constitutional eligibility to serve as President of the United States.` → THEN `[eligible_president]`
 - **Limitations:** Uses pre-evaluated boolean for prior elected terms under the 22nd Amendment (including partial-term > 2 years equivalence).
 
@@ -688,6 +753,8 @@ theorem room_const_art2_pres_eligibility_inv_never_2 (s : RoomConstArt2PresEligi
 
 - **Summary:** An amendment requires proposal (2/3 Congress or convention), ratification by 3/4 of states, and cannot strip equal Senate suffrage without consent.
 - **Reason:** Models the two proposal paths, three-fourths state ratification, and the entrenched equal Senate suffrage limit.
+- **Grounding & Salience:** `VERIFIED_GROUNDED` (85%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #3 · build_us_constitution_example`
+- **Origin Verbatim Receipt:** *"Art. V — Amendment Ratification & Equal Senate Suffrage Entrenchment: An amendment requires proposal (2/3 Congress or convention), ratification by 3/4 of states, and cannot strip equal Senate suffrage without consent."*
 - **Contract:** IF `[proposed_two_thirds_congress, proposed_two_thirds_convention, ratified_three_fourths_states, deprives_equal_senate_suffrage]` → DO `Verify whether a proposed constitutional amendment is validly ratified under Article V.` → THEN `[amendment_ratified]`
 - **Limitations:** Assumes state consent has not been given when deprives_equal_senate_suffrage is true.
 
@@ -757,6 +824,7 @@ theorem room_const_art5_amendment_inv_never_2 (s : RoomConstArt5AmendmentInput) 
 
 - **Summary:** Banned manufacture, sale, and transportation of intoxicating liquors nationwide.
 - **Reason:** Preserved in immutable STALE history as the only amendment directly repealed in full by another amendment.
+- **Grounding & Salience:** `PROBATION` (0%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room`
 
 </details>
 
@@ -765,6 +833,7 @@ theorem room_const_art5_amendment_inv_never_2 (s : RoomConstArt5AmendmentInput) 
 
 - **Summary:** Original 1789 clause counting enslaved persons as three-fifths for representation; repealed by 13th/14th Amendments.
 - **Reason:** Preserved in immutable STALE history to prove INV_3 blocks repealed constitutional rules from entering active context.
+- **Grounding & Salience:** `PROBATION` (0%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room`
 
 </details>
 
@@ -773,6 +842,7 @@ theorem room_const_art5_amendment_inv_never_2 (s : RoomConstArt5AmendmentInput) 
 
 - **Summary:** Original 1789 rule directing state legislatures to select U.S. Senators; replaced by direct popular vote in 1913.
 - **Reason:** Preserved in immutable STALE history to demonstrate SUPERSEDES revision lineage.
+- **Grounding & Salience:** `PROBATION` (0%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room`
 
 </details>
 
@@ -781,6 +851,7 @@ theorem room_const_art5_amendment_inv_never_2 (s : RoomConstArt5AmendmentInput) 
 
 - **Summary:** Original Constitution imposed no hard cap on the number of Presidential terms.
 - **Reason:** Preserved in immutable STALE history after ratification of the two-term limit.
+- **Grounding & Salience:** `PROBATION` (0%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room`
 
 </details>
 
@@ -789,6 +860,7 @@ theorem room_const_art5_amendment_inv_never_2 (s : RoomConstArt5AmendmentInput) 
 
 - **Summary:** Original 1789 rule awarding the Vice Presidency to the Presidential electoral runner-up.
 - **Reason:** Preserved in immutable STALE history after the 1800 election tie prompted the 12th Amendment.
+- **Grounding & Salience:** `PROBATION` (0%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room`
 
 </details>
 
@@ -797,5 +869,6 @@ theorem room_const_art5_amendment_inv_never_2 (s : RoomConstArt5AmendmentInput) 
 
 - **Summary:** Historical restrictions permitting voting denial based on race, sex, poll taxes, or ages 18–20.
 - **Reason:** Preserved in immutable STALE history to track progressive suffrage amendments non-destructively.
+- **Grounding & Salience:** `PROBATION` (0%) · **Origin:** `room-u-s-constitution-formal-governance-graph @ #11 · create_fractal_room`
 
 </details>
