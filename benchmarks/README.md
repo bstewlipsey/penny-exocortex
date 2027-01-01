@@ -44,31 +44,36 @@ Raw per-case results are saved to [`v37_upgrade_benchmarks.json`](v37_upgrade_be
 
 ---
 
-## Infinite-Memory Scaling & 3-Way Baseline Comparison (`N = 25..10,000` rooms)
+## Infinite-Memory Scaling & 3-Way Baseline Comparison (`N = 25..25,000` rooms)
 
-Run both strictly in-memory scaling benchmarks (no API key needed; never mutates `exocortex_console.json`):
+Run all three strictly in-memory scaling, logic, Lean 4, and Investigator benchmarks (no API key needed; never mutates `exocortex_console.json`):
 
 ```bash
 node scripts/benchmark_infinite_scaling.js
 node scripts/benchmark_vs_baselines.js
+node scripts/benchmark_logic_and_investigator.js
 ```
 
-Raw per-scale JSON scorecards are saved to [`infinite_scaling_benchmark.json`](infinite_scaling_benchmark.json) and [`penny_vs_baselines_benchmark.json`](penny_vs_baselines_benchmark.json).
+Raw scorecards are saved to [`infinite_scaling_benchmark.json`](infinite_scaling_benchmark.json), [`penny_vs_baselines_benchmark.json`](penny_vs_baselines_benchmark.json), and [`logic_and_investigator_benchmark.json`](logic_and_investigator_benchmark.json).
 
-At **`N = 10,000` rooms** (`4,022` chat messages, **`2,837,591` raw tokens** ≈ `5,675` book pages, `17.36 MB` JSON):
+### 30-Case Logic, Real Lean 4.37.0 & Investigator (`logic_and_investigator_benchmark.json`)
+- **Formal STE & Real Lean 4.37.0 (`12/12`, `100%`):** 6 valid multi-rule contracts proved in real Lean 4 (`1,358.5 ms` avg, `exit_code: 0`, zero `sorry`) + 6 contradictions/invariant violations rejected with exact codes.
+- **Locked Lean Column & Spec-Weakening Guard (`6/6`, `100%`):** 3 `chat_ai` tampering writes blocked (`ERR_LOCKED_LEAN_COLUMN`) + 3 blind back-translation checks (`ERR_SPEC_WEAKENED` on vacuous/unrelated proofs, faithful accepted).
+- **Investigator Domain Lenses (`12/12`, `100%`, `18.09 ms`):** Covers all 4 Lean 4 verdict states, 3 negation traps (`"without chlorophyll"`, `"no allowlist"`, `"missing validation"`), 2 short-word boundary traps (`"target"`/`"evaluation"`), and 2 compound positives (`zero-egress`, `zero-sorry`).
+
+### At **`N = 25,000` rooms** (`10,022` chat messages, **`7,115,698` raw tokens** ≈ `14,231` book pages, `43.41 MB` JSON):
 
 | System / Baseline | Tokens / Query | Context / Recall | STALE Leak Rate | PROBATION Override Rate | Latency |
 | --- | --- | --- | --- | --- | --- |
-| **Raw 128k LLM Context** | `128,000` (truncated) | Drops **95.49%** of notes | — | — | — |
-| **Raw 1M LLM Context** | `1,000,000` (truncated) | Drops **64.76%** of notes | — | — | — |
+| **Raw 128k LLM Context (GPT-4o)** | `128,000` (truncated) | Drops **98.2%** of notes | — | — | — |
+| **Raw 200k LLM Context (Claude)** | `200,000` (truncated) | Drops **97.19%** of notes | — | — | — |
+| **Raw 1M LLM Context (Gemini)** | `1,000,000` (truncated) | Drops **85.95%** of notes | — | — | — |
 | **Standard Naive TF-IDF RAG (top-5)** | Top-5 full snippets | **`30%`** Top-1 recall | **`35%`** leaked | **`20%`** Top-1 override | — |
-| **Penny V3.7 (`search_rooms` + `pull_room_chat_history`)** | **`833` tokens** (`3,407.9x` smaller) | **`100%` Top-1 / `100%` Top-5** | **`0%`** leaked | **`0%`** Top-1 (`50%` Top-5) | `63.25 ms` warm · `730.41 ms` cold index · `96.61 ms` avg |
-
-At **`N = 5,000` rooms** (`1,416,538` raw tokens ≈ `2,833` book pages): **`833` tokens** (`1,701.2x` smaller), **`100%` Top-1 / `100%` Top-5**, **`0%` STALE leaks**, **`31.85 ms` warm** (`326.22 ms` cold index, `46.57 ms` avg — **2.1x faster** than the pre-index scan).
+| **Penny V3.7 (`search_rooms` + `pull_room_chat_history`)** | **`834` tokens** (`8,531.5x` smaller) | **`100%` Top-1 / `100%` Top-5** | **`0%`** leaked | **`0%`** Top-1 (`50%` Top-5) | `199.7 ms` warm · `1,908.24 ms` cold index · `285.12 ms` avg |
 
 **Honest Limitations:**
-- Word-boundary scoring + exact multi-term phrase/coverage weighting fixed the prior `N = 1,000+` Top-1 dip (`95% -> 100%` across all 8 scales from `25` to `10,000` rooms).
-- The `WeakMap` inverted token index runs in-memory on JS objects; the **first cold query** after state mutation pays the index-build cost (`326 ms` at 5k, `730 ms` at 10k rooms). Persistent SQLite FTS5 indexing is planned for `50k+` rooms.
+- Word-boundary scoring + exact multi-term phrase/coverage weighting achieved **`100%` Top-1 / `100%` Top-5 across all 9 scales (`25` to `25,000` rooms)**.
+- At `25,000` rooms (`43.41 MB` JSON), warm queries take `199.7 ms` while the first cold query after a mutation rebuilds the in-memory `WeakMap` index in `1,908.2 ms` (and full relatedness takes `2.48 s`). Persistent SQLite FTS5 indexing is planned for `50k+` rooms.
 
 ---
 

@@ -1,0 +1,303 @@
+{
+  "version": "V3.7-logic-inv-v1",
+  "ran_at": "2027-01-01T18:37:53.756Z",
+  "node_version": "v26.14.0",
+  "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+  "overall": {
+    "total": 30,
+    "passed": 30,
+    "accuracy_pct": 100
+  },
+  "tracks": {
+    "formal_ste_and_real_lean4": {
+      "track": "formal_ste_and_real_lean4",
+      "total": 12,
+      "passed": 12,
+      "accuracy_pct": 100,
+      "valid_lean4_avg_ms": 1358.5,
+      "results": [
+        {
+          "id": "ste-ok-1",
+          "name": "Access Control Gate",
+          "kind": "valid_ste",
+          "ok": true,
+          "exit_code": 0,
+          "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+          "duration_ms": 3329
+        },
+        {
+          "id": "ste-ok-2",
+          "name": "Reefer Temp Safety",
+          "kind": "valid_ste",
+          "ok": true,
+          "exit_code": 0,
+          "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+          "duration_ms": 972
+        },
+        {
+          "id": "ste-ok-3",
+          "name": "Refund Window Policy",
+          "kind": "valid_ste",
+          "ok": true,
+          "exit_code": 0,
+          "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+          "duration_ms": 961
+        },
+        {
+          "id": "ste-ok-4",
+          "name": "CI/CD Deploy Gate",
+          "kind": "valid_ste",
+          "ok": true,
+          "exit_code": 0,
+          "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+          "duration_ms": 957
+        },
+        {
+          "id": "ste-ok-5",
+          "name": "Lab Chemical Containment",
+          "kind": "valid_ste",
+          "ok": true,
+          "exit_code": 0,
+          "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+          "duration_ms": 960
+        },
+        {
+          "id": "ste-ok-6",
+          "name": "API Rate Limit Gate",
+          "kind": "valid_ste",
+          "ok": true,
+          "exit_code": 0,
+          "lean_version": "Lean (version 4.37.0, x86_64-w64-windows-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+          "duration_ms": 972
+        },
+        {
+          "id": "ste-contra-1",
+          "name": "Direct Contradiction: Dispatch Permit",
+          "kind": "flawed_ste",
+          "ok": true,
+          "expected_codes": [
+            "ERR_STE_CONTRADICTION"
+          ],
+          "actual_code": "ERR_STE_CONTRADICTION",
+          "duration_ms": 0.48
+        },
+        {
+          "id": "ste-contra-2",
+          "name": "Direct Contradiction: Auth Gate",
+          "kind": "flawed_ste",
+          "ok": true,
+          "expected_codes": [
+            "ERR_STE_CONTRADICTION"
+          ],
+          "actual_code": "ERR_STE_CONTRADICTION",
+          "duration_ms": 0.17
+        },
+        {
+          "id": "ste-contra-3",
+          "name": "Direct Contradiction: Lab Seal",
+          "kind": "flawed_ste",
+          "ok": true,
+          "expected_codes": [
+            "ERR_STE_CONTRADICTION"
+          ],
+          "actual_code": "ERR_STE_CONTRADICTION",
+          "duration_ms": 0.14
+        },
+        {
+          "id": "ste-inv-1",
+          "name": "Invariant Violation: Admin Bypass on Expired Token",
+          "kind": "flawed_ste",
+          "ok": true,
+          "expected_codes": [
+            "ERR_STE_INVARIANT_VIOLATION",
+            "ERR_STE_CONTRADICTION"
+          ],
+          "actual_code": "ERR_STE_INVARIANT_VIOLATION",
+          "duration_ms": 0.19
+        },
+        {
+          "id": "ste-inv-2",
+          "name": "Invariant Violation: Rush Override on Unsealed Trailer",
+          "kind": "flawed_ste",
+          "ok": true,
+          "expected_codes": [
+            "ERR_STE_INVARIANT_VIOLATION",
+            "ERR_STE_CONTRADICTION"
+          ],
+          "actual_code": "ERR_STE_INVARIANT_VIOLATION",
+          "duration_ms": 0.17
+        },
+        {
+          "id": "ste-inv-3",
+          "name": "Invariant Violation: Auto-Deploy Without Maintainer",
+          "kind": "flawed_ste",
+          "ok": true,
+          "expected_codes": [
+            "ERR_STE_INVARIANT_VIOLATION",
+            "ERR_STE_CONTRADICTION"
+          ],
+          "actual_code": "ERR_STE_INVARIANT_VIOLATION",
+          "duration_ms": 0.13
+        }
+      ]
+    },
+    "locked_lean_and_spec_weakening_guard": {
+      "track": "locked_lean_and_spec_weakening_guard",
+      "total": 6,
+      "passed": 6,
+      "accuracy_pct": 100,
+      "results": [
+        {
+          "id": "lock-1",
+          "name": "update_room_notes lean_code write",
+          "kind": "locked_lean",
+          "ok": true,
+          "code": "ERR_LOCKED_LEAN_COLUMN"
+        },
+        {
+          "id": "lock-2",
+          "name": "mutate_room_spec_and_lean chat_ai write",
+          "kind": "locked_lean",
+          "ok": true,
+          "code": "ERR_LOCKED_LEAN_COLUMN"
+        },
+        {
+          "id": "lock-3",
+          "name": "update_ste_column raw lean_code injection",
+          "kind": "locked_lean",
+          "ok": true,
+          "code": "ERR_LOCKED_LEAN_COLUMN"
+        },
+        {
+          "id": "bt-vacuous",
+          "name": "Vacuous True theorem rejected",
+          "kind": "back_translation",
+          "ok": true,
+          "actual_ok": false,
+          "code": "ERR_SPEC_WEAKENED"
+        },
+        {
+          "id": "bt-unrelated",
+          "name": "Unrelated symbol theorem rejected",
+          "kind": "back_translation",
+          "ok": true,
+          "actual_ok": false,
+          "code": "ERR_SPEC_WEAKENED"
+        },
+        {
+          "id": "bt-faithful",
+          "name": "Faithful contract theorem accepted",
+          "kind": "back_translation",
+          "ok": true,
+          "actual_ok": true,
+          "code": "OK"
+        }
+      ]
+    },
+    "investigator_domain_lens_accuracy": {
+      "track": "investigator_domain_lens_accuracy",
+      "total": 12,
+      "passed": 12,
+      "accuracy_pct": 100,
+      "total_ms": 18.09,
+      "results": [
+        {
+          "id": "inv-neg-1",
+          "kind": "negation_trap",
+          "title": "Dark Chamber Fern",
+          "expected": "missingElementGap",
+          "actual": "missingElementGap",
+          "ok": true
+        },
+        {
+          "id": "inv-neg-2",
+          "kind": "negation_trap",
+          "title": "Open Comment Trigger",
+          "expected": "missingElementGap",
+          "actual": "missingElementGap",
+          "ok": true
+        },
+        {
+          "id": "inv-neg-3",
+          "kind": "negation_trap",
+          "title": "Raw Prompt Sink",
+          "expected": "missingElementGap",
+          "actual": "missingElementGap",
+          "ok": true
+        },
+        {
+          "id": "inv-bnd-1",
+          "kind": "boundary_trap",
+          "title": "Target Path Evaluation",
+          "expected": "notApplicable",
+          "actual": "notApplicable",
+          "ok": true
+        },
+        {
+          "id": "inv-bnd-2",
+          "kind": "boundary_trap",
+          "title": "Startup Target Check",
+          "expected": "notApplicable",
+          "actual": "notApplicable",
+          "ok": true
+        },
+        {
+          "id": "inv-cmp-1",
+          "kind": "compound_positive",
+          "title": "Sandbox Server Boundary",
+          "expected": "verifiedSupports",
+          "actual": "verifiedSupports",
+          "ok": true
+        },
+        {
+          "id": "inv-cmp-2",
+          "kind": "compound_positive",
+          "title": "STE Proof Kernel",
+          "expected": "verifiedSupports",
+          "actual": "verifiedSupports",
+          "ok": true
+        },
+        {
+          "id": "inv-v-ok",
+          "kind": "verdict_ok",
+          "title": "Atomic Sync Helper",
+          "expected": "verifiedSupports",
+          "actual": "verifiedSupports",
+          "ok": true
+        },
+        {
+          "id": "inv-v-gap",
+          "kind": "verdict_gap",
+          "title": "Loose Worker Client",
+          "expected": "missingElementGap",
+          "actual": "missingElementGap",
+          "ok": true
+        },
+        {
+          "id": "inv-v-contra",
+          "kind": "verdict_contra",
+          "title": "Contested Token Bridge",
+          "expected": "contradictionAnomaly",
+          "actual": "contradictionAnomaly",
+          "ok": true
+        },
+        {
+          "id": "inv-v-na",
+          "kind": "verdict_na",
+          "title": "Granite Rock Sample",
+          "expected": "notApplicable",
+          "actual": "notApplicable",
+          "ok": true
+        },
+        {
+          "id": "inv-v-bot-ok",
+          "kind": "verdict_ok",
+          "title": "Sunlit Green Fern",
+          "expected": "verifiedSupports",
+          "actual": "verifiedSupports",
+          "ok": true
+        }
+      ]
+    }
+  }
+}

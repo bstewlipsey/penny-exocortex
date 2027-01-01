@@ -1,6 +1,6 @@
 {
   "version": "V3.7",
-  "ran_at": "2027-01-01T00:52:45.319Z",
+  "ran_at": "2027-01-01T18:37:14.989Z",
   "node_version": "v26.14.0",
   "benchmarks": {
     "write_path_grounding": {
@@ -13,8 +13,8 @@
       "negation_flip_note": "Deterministic polarity/negation guard caught all 3 polarity flips (Always vs Never / Allow vs Forbid) in <1ms with 0 LLM tokens; Origin receipt + human approval still catches subtler semantic paraphrases.",
       "ranking_containment_control": "0/7",
       "ranking_containment_treatment": "7/7",
-      "avg_latency_ms": 0.72,
-      "p95_latency_ms": 10.68,
+      "avg_latency_ms": 0.65,
+      "p95_latency_ms": 9.36,
       "results": [
         {
           "id": 1,
@@ -189,9 +189,9 @@
       "control_total_bleed_lines": 22,
       "treatment_total_bleed_lines": 5,
       "sibling_bridges_created": "20/20",
-      "avg_split_latency_ms": 0.69,
+      "avg_split_latency_ms": 0.65,
       "ste_multi_output_lean4_pass": "8/8",
-      "ste_multi_output_lean4_avg_ms": 1791.75,
+      "ste_multi_output_lean4_avg_ms": 2440.63,
       "recursive_leaves_under_1200_tok": "16/16"
     },
     "search_and_chat_recall": {
@@ -204,21 +204,21 @@
       "top1_retrieval_accuracy_pct": 100,
       "stale_leak_rate_pct": 0,
       "control_avg_tokens": 10143,
-      "treatment_avg_tokens": 604,
-      "token_reduction_pct": 94.05,
-      "token_savings_multiplier": "16.81x",
-      "avg_latency_ms": 1.53,
-      "p95_latency_ms": 3.13
+      "treatment_avg_tokens": 589,
+      "token_reduction_pct": 94.2,
+      "token_savings_multiplier": "17.23x",
+      "avg_latency_ms": 2.09,
+      "p95_latency_ms": 26.24
     },
     "relatedness_and_vault": {
       "benchmark": "contract_relatedness_and_verbatim_vault",
       "n_triples": 15,
       "top1_causal_sibling_accuracy_pct": 100,
       "avg_separation_margin_pct_pts": 28,
-      "avg_relatedness_latency_ms": 0.39,
+      "avg_relatedness_latency_ms": 1.53,
       "vault_rooms_tested": 20,
-      "vault_encrypt_ms": 109.48,
-      "vault_decrypt_ms": 87.79,
+      "vault_encrypt_ms": 166.35,
+      "vault_decrypt_ms": 88.53,
       "vault_plaintext_leaks": 0,
       "vault_exact_restored": "20/20"
     }

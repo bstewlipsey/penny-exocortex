@@ -1,6 +1,6 @@
 {
   "version": "V3.7-scaling-v1",
-  "ran_at": "2027-01-01T18:21:18.337Z",
+  "ran_at": "2027-01-01T18:37:18.807Z",
   "node_version": "v26.14.0",
   "scales": [
     25,
@@ -10,7 +10,8 @@
     1000,
     2500,
     5000,
-    10000
+    10000,
+    25000
   ],
   "methodology": "20 grounded needles (10 queried by cleared-chat marker code, 10 by topic title) + up to 10 STALE superseded twins + up to 10 PROBATION ungrounded drafts + realistic overlapping-vocabulary filler rooms and proportional archived chat turns. Strictly in-memory; live exocortex_console.json untouched.",
   "points": [
@@ -23,7 +24,7 @@
         "stale_twins": 1,
         "probation_distractors": 1
       },
-      "build_ms": 30.84,
+      "build_ms": 38.69,
       "json_state_mb": 0.1,
       "control_dump_tokens": 7694,
       "penny_avg_tokens": 522,
@@ -33,11 +34,11 @@
       "top5_accuracy_pct": 100,
       "stale_leak_rate_pct": 0,
       "probation_override_rate_pct": 0,
-      "avg_query_ms": 1.02,
-      "cold_query_ms": 6.37,
-      "warm_query_ms": 0.74,
-      "p95_query_ms": 1.99,
-      "avg_relatedness_ms": 3.28,
+      "avg_query_ms": 1.26,
+      "cold_query_ms": 10.68,
+      "warm_query_ms": 0.77,
+      "p95_query_ms": 1.74,
+      "avg_relatedness_ms": 3.41,
       "queries_run": 20
     },
     {
@@ -49,7 +50,7 @@
         "stale_twins": 10,
         "probation_distractors": 10
       },
-      "build_ms": 7.68,
+      "build_ms": 7.99,
       "json_state_mb": 0.25,
       "control_dump_tokens": 25222,
       "penny_avg_tokens": 799,
@@ -59,11 +60,11 @@
       "top5_accuracy_pct": 100,
       "stale_leak_rate_pct": 0,
       "probation_override_rate_pct": 0,
-      "avg_query_ms": 1.27,
-      "cold_query_ms": 7.39,
-      "warm_query_ms": 0.95,
-      "p95_query_ms": 2.45,
-      "avg_relatedness_ms": 8.49,
+      "avg_query_ms": 1.49,
+      "cold_query_ms": 9.28,
+      "warm_query_ms": 1.08,
+      "p95_query_ms": 4.02,
+      "avg_relatedness_ms": 10.55,
       "queries_run": 20
     },
     {
@@ -75,7 +76,7 @@
         "stale_twins": 10,
         "probation_distractors": 10
       },
-      "build_ms": 5.71,
+      "build_ms": 6.68,
       "json_state_mb": 0.5,
       "control_dump_tokens": 67647,
       "penny_avg_tokens": 830,
@@ -85,11 +86,11 @@
       "top5_accuracy_pct": 100,
       "stale_leak_rate_pct": 0,
       "probation_override_rate_pct": 0,
-      "avg_query_ms": 2.64,
-      "cold_query_ms": 17.24,
-      "warm_query_ms": 1.88,
-      "p95_query_ms": 6.1,
-      "avg_relatedness_ms": 19.97,
+      "avg_query_ms": 4.12,
+      "cold_query_ms": 18.31,
+      "warm_query_ms": 3.38,
+      "p95_query_ms": 10.23,
+      "avg_relatedness_ms": 35.89,
       "queries_run": 20
     },
     {
@@ -101,7 +102,7 @@
         "stale_twins": 10,
         "probation_distractors": 10
       },
-      "build_ms": 6.86,
+      "build_ms": 23.54,
       "json_state_mb": 0.93,
       "control_dump_tokens": 138393,
       "penny_avg_tokens": 831,
@@ -111,11 +112,11 @@
       "top5_accuracy_pct": 100,
       "stale_leak_rate_pct": 0,
       "probation_override_rate_pct": 0,
-      "avg_query_ms": 5.25,
-      "cold_query_ms": 35.08,
-      "warm_query_ms": 3.68,
-      "p95_query_ms": 12.49,
-      "avg_relatedness_ms": 50.45,
+      "avg_query_ms": 7.59,
+      "cold_query_ms": 83.84,
+      "warm_query_ms": 3.58,
+      "p95_query_ms": 12.39,
+      "avg_relatedness_ms": 42.53,
       "queries_run": 20
     },
     {
@@ -127,7 +128,7 @@
         "stale_twins": 10,
         "probation_distractors": 10
       },
-      "build_ms": 7.96,
+      "build_ms": 9.25,
       "json_state_mb": 1.79,
       "control_dump_tokens": 279937,
       "penny_avg_tokens": 831,
@@ -137,11 +138,11 @@
       "top5_accuracy_pct": 100,
       "stale_leak_rate_pct": 0,
       "probation_override_rate_pct": 0,
-      "avg_query_ms": 11.88,
-      "cold_query_ms": 82.3,
-      "warm_query_ms": 8.17,
-      "p95_query_ms": 29.94,
-      "avg_relatedness_ms": 99.84,
+      "avg_query_ms": 10.8,
+      "cold_query_ms": 79.52,
+      "warm_query_ms": 7.19,
+      "p95_query_ms": 24.64,
+      "avg_relatedness_ms": 98.12,
       "queries_run": 20
     },
     {
@@ -153,7 +154,7 @@
         "stale_twins": 10,
         "probation_distractors": 10
       },
-      "build_ms": 26.01,
+      "build_ms": 16.32,
       "json_state_mb": 4.39,
       "control_dump_tokens": 706019,
       "penny_avg_tokens": 833,
@@ -164,10 +165,10 @@
       "stale_leak_rate_pct": 0,
       "probation_override_rate_pct": 0,
       "avg_query_ms": 23.88,
-      "cold_query_ms": 166.77,
-      "warm_query_ms": 16.36,
-      "p95_query_ms": 63.87,
-      "avg_relatedness_ms": 159.64,
+      "cold_query_ms": 168.02,
+      "warm_query_ms": 16.29,
+      "p95_query_ms": 59.17,
+      "avg_relatedness_ms": 151.19,
       "queries_run": 20
     },
     {
@@ -179,7 +180,7 @@
         "stale_twins": 10,
         "probation_distractors": 10
       },
-      "build_ms": 16,
+      "build_ms": 22.25,
       "json_state_mb": 8.71,
       "control_dump_tokens": 1416538,
       "penny_avg_tokens": 833,
@@ -189,11 +190,11 @@
       "top5_accuracy_pct": 100,
       "stale_leak_rate_pct": 0,
       "probation_override_rate_pct": 0,
-      "avg_query_ms": 46.57,
-      "cold_query_ms": 326.22,
+      "avg_query_ms": 47.89,
+      "cold_query_ms": 352.69,
       "warm_query_ms": 31.85,
-      "p95_query_ms": 119.02,
-      "avg_relatedness_ms": 325.22,
+      "p95_query_ms": 120.58,
+      "avg_relatedness_ms": 389.71,
       "queries_run": 20
     },
     {
@@ -205,7 +206,7 @@
         "stale_twins": 10,
         "probation_distractors": 10
       },
-      "build_ms": 28.06,
+      "build_ms": 54.7,
       "json_state_mb": 17.36,
       "control_dump_tokens": 2837591,
       "penny_avg_tokens": 833,
@@ -215,11 +216,37 @@
       "top5_accuracy_pct": 100,
       "stale_leak_rate_pct": 0,
       "probation_override_rate_pct": 0,
-      "avg_query_ms": 96.61,
-      "cold_query_ms": 730.41,
-      "warm_query_ms": 63.25,
-      "p95_query_ms": 266.55,
-      "avg_relatedness_ms": 652.04,
+      "avg_query_ms": 101.58,
+      "cold_query_ms": 802.96,
+      "warm_query_ms": 64.67,
+      "p95_query_ms": 236.35,
+      "avg_relatedness_ms": 718.48,
+      "queries_run": 20
+    },
+    {
+      "target_rooms": 25000,
+      "total_rooms": 25000,
+      "total_messages": 10022,
+      "planted": {
+        "needles": 20,
+        "stale_twins": 10,
+        "probation_distractors": 10
+      },
+      "build_ms": 199.41,
+      "json_state_mb": 43.41,
+      "control_dump_tokens": 7115698,
+      "penny_avg_tokens": 834,
+      "token_reduction_pct": 99.99,
+      "token_savings_multiplier": 8531.5,
+      "top1_accuracy_pct": 100,
+      "top5_accuracy_pct": 100,
+      "stale_leak_rate_pct": 0,
+      "probation_override_rate_pct": 0,
+      "avg_query_ms": 285.12,
+      "cold_query_ms": 1908.24,
+      "warm_query_ms": 199.7,
+      "p95_query_ms": 921.84,
+      "avg_relatedness_ms": 2481.9,
       "queries_run": 20
     }
   ]

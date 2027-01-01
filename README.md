@@ -41,7 +41,8 @@ Evaluated via Google Colab + Inspect AI (`benchmarks/penny_colab_benchmarks.ipyn
 | **LogicBench (`n=50`)** | 88.0% (44/50) | **96.0% (48/50)** | **+8.0%**, 0 regressions (default reasoning `9/10 -> 10/10`) |
 | **LongMemEval (`n=16`)** | 43.8% (7/16) | **68.8% (11/16)** | **+25.0%** with **42.9% fewer tokens** (`1.75M -> 1.00M`) |
 | **Emotion Focus Triage (`n=12`)** | 31,830 tokens | **6,505 tokens** | **4.9x fewer tokens (-79.6%)** across 5 deterministic lenses |
-| **Infinite-Memory Scaling & Naive RAG Baseline (`N=10,000` rooms / `2.84M` tok)** | 128k drops 95.49% · 1M drops 64.76% · Naive RAG: 30% Top-1, 35% STALE leaks | **833 tokens** (`3,407.9x` smaller), **100% Top-1 / 100% Top-5**, **0% STALE leaks** | `0%` PROBATION Top-1 override, `63.25ms` warm / `730.41ms` cold ([full details](benchmarks/README.md)) |
+| **Infinite-Memory Scaling & Naive RAG Baseline (`N=25,000` rooms / `7.12M` tok)** | 128k drops 98.2% · 200k drops 97.19% · 1M drops 85.95% · Naive RAG: 30% Top-1, 35% STALE leaks | **834 tokens** (`8,531.5x` smaller), **100% Top-1 / 100% Top-5**, **0% STALE leaks** | `0%` PROBATION Top-1 override, `199.7ms` warm / `1,908.2ms` cold ([full details](benchmarks/README.md)) |
+| **30-Case Logic, Real Lean 4.37.0 & Investigator (`n=30`)** | — | **30/30 (100%)** | STE+Lean 4 `12/12` (`1.36s` avg), Lock+Spec Guard `6/6`, Investigator Lenses `12/12` (`18.1ms`) |
 | **Automated QA Suite (`npm test`)** | — | **100 passed, 0 failed** | Real Lean 4 proofs, 7/7 `public/` parity, zero-leak vault checks, V3.7 polarity guard, search, min-cut split & Investigator Domain Lens |
 
 *(The single expected local warning when Python is absent is `WARN_PYTHON_MISSING`.)*
